@@ -338,7 +338,7 @@ void MyClntMediaPocsThrdCls::UserVdoOtptFrmSzChg( int32_t VdoOtptStrmIdx, int32_
 //用户定义的读取音视频输入帧函数。
 void MyClntMediaPocsThrdCls::UserReadAdoVdoInptFrm( int16_t * AdoInptPcmSrcFrmPt, int16_t * AdoInptPcmRsltFrmPt, size_t AdoInptPcmFrmLenUnit, int32_t AdoInptPcmRsltFrmVoiceActSts,
 													uint8_t * AdoInptEncdRsltFrmPt, size_t AdoInptEncdRsltFrmLenByt, int32_t AdoInptEncdRsltFrmIsNeedTrans,
-													uint8_t * VdoInptBgraSrcFrmPt, int32_t VdoInptBgraSrcFrmWidth, int32_t VdoInptBgraSrcFrmHeight, size_t VdoInptBgraSrcFrmLenByt,
+													uint8_t * VdoInptBgra8888SrcFrmPt, int32_t VdoInptBgra8888SrcFrmWidth, int32_t VdoInptBgra8888SrcFrmHeight, size_t VdoInptBgra8888SrcFrmLenByt,
 													uint8_t * VdoInptYu12RsltFrmPt, int32_t VdoInptYu12RsltFrmWidth, int32_t VdoInptYu12RsltFrmHeight, size_t VdoInptYu12RsltFrmLenByt,
 													uint8_t * VdoInptEncdRsltFrmPt, size_t VdoInptEncdRsltFrmLenByt )
 {

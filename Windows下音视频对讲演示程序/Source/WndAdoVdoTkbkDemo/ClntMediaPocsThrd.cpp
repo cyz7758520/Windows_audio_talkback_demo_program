@@ -1346,7 +1346,7 @@ void __cdecl ClntMediaPocsThrdUserVdoOtptFrmSzChg( MediaPocsThrd * MediaPocsThrd
 void __cdecl ClntMediaPocsThrdUserReadAdoVdoInptFrm( MediaPocsThrd * MediaPocsThrdPt,
 													 int16_t * AdoInptPcmSrcFrmPt, int16_t * AdoInptPcmRsltFrmPt, size_t AdoInptPcmFrmLenUnit, int32_t AdoInptPcmRsltFrmVoiceActSts,
 													 uint8_t * AdoInptEncdRsltFrmPt, size_t AdoInptEncdRsltFrmLenByt, int32_t AdoInptEncdRsltFrmIsNeedTrans,
-													 uint8_t * VdoInptBgraSrcFrmPt, int32_t VdoInptBgraSrcFrmWidth, int32_t VdoInptBgraSrcFrmHeight, size_t VdoInptBgraSrcFrmLenByt,
+													 uint8_t * VdoInptBgra8888SrcFrmPt, int32_t VdoInptBgra8888SrcFrmWidth, int32_t VdoInptBgra8888SrcFrmHeight, size_t VdoInptBgra8888SrcFrmLenByt,
 													 uint8_t * VdoInptYu12RsltFrmPt, int32_t VdoInptYu12RsltFrmWidth, int32_t VdoInptYu12RsltFrmHeight, size_t VdoInptYu12RsltFrmLenByt,
 													 uint8_t * VdoInptEncdRsltFrmPt, size_t VdoInptEncdRsltFrmLenByt )
 {
@@ -1358,7 +1358,7 @@ void __cdecl ClntMediaPocsThrdUserReadAdoVdoInptFrm( MediaPocsThrd * MediaPocsTh
 		TkbkClntUserReadAdoVdoInptFrm( &p_ClntMediaPocsThrdPt->m_TkbkClnt, AdoInptPcmSrcFrmPt,
 									   AdoInptPcmRsltFrmPt, AdoInptPcmFrmLenUnit, AdoInptPcmRsltFrmVoiceActSts,
 									   AdoInptEncdRsltFrmPt, AdoInptEncdRsltFrmLenByt, AdoInptEncdRsltFrmIsNeedTrans,
-									   VdoInptBgraSrcFrmPt, VdoInptBgraSrcFrmWidth, VdoInptBgraSrcFrmHeight, VdoInptBgraSrcFrmLenByt,
+									   VdoInptBgra8888SrcFrmPt, VdoInptBgra8888SrcFrmWidth, VdoInptBgra8888SrcFrmHeight, VdoInptBgra8888SrcFrmLenByt,
 									   VdoInptYu12RsltFrmPt, VdoInptYu12RsltFrmWidth, VdoInptYu12RsltFrmHeight, VdoInptYu12RsltFrmLenByt,
 									   VdoInptEncdRsltFrmPt, VdoInptEncdRsltFrmLenByt );
 	}
@@ -1368,7 +1368,7 @@ void __cdecl ClntMediaPocsThrdUserReadAdoVdoInptFrm( MediaPocsThrd * MediaPocsTh
 		BdctClntUserReadAdoVdoInptFrm( &p_ClntMediaPocsThrdPt->m_BdctClnt,
 									   AdoInptPcmSrcFrmPt, AdoInptPcmRsltFrmPt, AdoInptPcmFrmLenUnit, AdoInptPcmRsltFrmVoiceActSts,
 									   AdoInptEncdRsltFrmPt, AdoInptEncdRsltFrmLenByt, AdoInptEncdRsltFrmIsNeedTrans,
-									   VdoInptBgraSrcFrmPt, VdoInptBgraSrcFrmWidth, VdoInptBgraSrcFrmHeight, VdoInptBgraSrcFrmLenByt,
+									   VdoInptBgra8888SrcFrmPt, VdoInptBgra8888SrcFrmWidth, VdoInptBgra8888SrcFrmHeight, VdoInptBgra8888SrcFrmLenByt,
 									   VdoInptYu12RsltFrmPt, VdoInptYu12RsltFrmWidth, VdoInptYu12RsltFrmHeight, VdoInptYu12RsltFrmLenByt,
 									   VdoInptEncdRsltFrmPt, VdoInptEncdRsltFrmLenByt );
 	}
@@ -1376,7 +1376,7 @@ void __cdecl ClntMediaPocsThrdUserReadAdoVdoInptFrm( MediaPocsThrd * MediaPocsTh
 	p_ClntMediaPocsThrdPt->m_UserReadAdoVdoInptFrmFuncPt( p_ClntMediaPocsThrdPt,
 														  AdoInptPcmSrcFrmPt, AdoInptPcmRsltFrmPt, AdoInptPcmFrmLenUnit, AdoInptPcmRsltFrmVoiceActSts,
 														  AdoInptEncdRsltFrmPt, AdoInptEncdRsltFrmLenByt, AdoInptEncdRsltFrmIsNeedTrans,
-														  VdoInptBgraSrcFrmPt, VdoInptBgraSrcFrmWidth, VdoInptBgraSrcFrmHeight, VdoInptBgraSrcFrmLenByt,
+														  VdoInptBgra8888SrcFrmPt, VdoInptBgra8888SrcFrmWidth, VdoInptBgra8888SrcFrmHeight, VdoInptBgra8888SrcFrmLenByt,
 														  VdoInptYu12RsltFrmPt, VdoInptYu12RsltFrmWidth, VdoInptYu12RsltFrmHeight, VdoInptYu12RsltFrmLenByt,
 														  VdoInptEncdRsltFrmPt, VdoInptEncdRsltFrmLenByt );
 }
@@ -1514,13 +1514,13 @@ extern "C" void __cdecl ClntMediaPocsThrdClsUserVdoOtptFrmSzChg( ClntMediaPocsTh
 extern "C" void __cdecl ClntMediaPocsThrdClsUserReadAdoVdoInptFrm( ClntMediaPocsThrd * ClntMediaPocsThrdPt,
 																int16_t * AdoInptPcmSrcFrmPt, int16_t * AdoInptPcmRsltFrmPt, size_t AdoInptPcmFrmLenUnit, int32_t AdoInptPcmRsltFrmVoiceActSts,
 																uint8_t * AdoInptEncdRsltFrmPt, size_t AdoInptEncdRsltFrmLenByt, int32_t AdoInptEncdRsltFrmIsNeedTrans,
-																uint8_t * VdoInptBgraSrcFrmPt, int32_t VdoInptBgraSrcFrmWidth, int32_t VdoInptBgraSrcFrmHeight, size_t VdoInptBgraSrcFrmLenByt,
+																uint8_t * VdoInptBgra8888SrcFrmPt, int32_t VdoInptBgra8888SrcFrmWidth, int32_t VdoInptBgra8888SrcFrmHeight, size_t VdoInptBgra8888SrcFrmLenByt,
 																uint8_t * VdoInptYu12RsltFrmPt, int32_t VdoInptYu12RsltFrmWidth, int32_t VdoInptYu12RsltFrmHeight, size_t VdoInptYu12RsltFrmLenByt,
 																uint8_t * VdoInptEncdRsltFrmPt, size_t VdoInptEncdRsltFrmLenByt )
 {
 	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserReadAdoVdoInptFrm( AdoInptPcmSrcFrmPt, AdoInptPcmRsltFrmPt, AdoInptPcmFrmLenUnit, AdoInptPcmRsltFrmVoiceActSts,
 																							AdoInptEncdRsltFrmPt, AdoInptEncdRsltFrmLenByt, AdoInptEncdRsltFrmIsNeedTrans,
-																							VdoInptBgraSrcFrmPt, VdoInptBgraSrcFrmWidth, VdoInptBgraSrcFrmHeight, VdoInptBgraSrcFrmLenByt,
+																							VdoInptBgra8888SrcFrmPt, VdoInptBgra8888SrcFrmWidth, VdoInptBgra8888SrcFrmHeight, VdoInptBgra8888SrcFrmLenByt,
 																							VdoInptYu12RsltFrmPt, VdoInptYu12RsltFrmWidth, VdoInptYu12RsltFrmHeight, VdoInptYu12RsltFrmLenByt,
 																							VdoInptEncdRsltFrmPt, VdoInptEncdRsltFrmLenByt );
 }
