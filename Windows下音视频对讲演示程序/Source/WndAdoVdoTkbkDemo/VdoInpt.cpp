@@ -28,15 +28,6 @@ void DeleteMediaType( AM_MEDIA_TYPE * pmt )
 	}
 }
 
-/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * 函数名称：VdoInptThrd
- * 功能说明：视频输入线程主类。
- * 参数说明：MediaPocsThrdPt：[输入]，存放媒体处理线程的指针，不能为NULL。
- * 返回说明：无。
- * 线程安全：是 或 否
- * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
- * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
-
 struct VdoInptThrd : public ISampleGrabberCB
 {
 public:
@@ -72,267 +63,7 @@ public:
 		return 0;
 	}
 
-	STDMETHODIMP BufferCB( double dblSampleTime, BYTE * pBuffer, long lBufferSize )
-	{
-		if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "视频输入线程：读取一个Bgra8888格式原始帧。" ) );
-
-		{
-			//丢弃采样频率过快的Bgra8888格式原始帧。
-			m_VdoInptPt->m_Thrd.m_LastTickMsec = FuncGetTickAsMsec();
-			if( m_VdoInptPt->m_Thrd.m_LastFrmTickMsec != 0 ) //如果已经设置过上一个帧的嘀嗒钟。
-			{
-				if( m_VdoInptPt->m_Thrd.m_LastTickMsec - m_VdoInptPt->m_Thrd.m_LastFrmTickMsec >= m_VdoInptPt->m_Thrd.m_FrmTimeStepMsec )
-				{
-					m_VdoInptPt->m_Thrd.m_LastFrmTickMsec += m_VdoInptPt->m_Thrd.m_FrmTimeStepMsec;
-				}
-				else
-				{
-					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "视频输入线程：采样频率过快，本次帧丢弃。" ) );
-					goto OutPocs;
-				}
-			}
-			else //如果没有设置过上一个帧的嘀嗒钟。
-			{
-				m_VdoInptPt->m_Thrd.m_LastFrmTickMsec = m_VdoInptPt->m_Thrd.m_LastTickMsec;
-			}
-
-			//获取一个空闲帧。
-			m_VdoInptPt->m_IdleFrmCntnr.GetTotal( &m_VdoInptPt->m_Thrd.m_ElmTotal, 1, NULL ); //获取空闲帧容器的元素总数。
-			if( m_VdoInptPt->m_Thrd.m_ElmTotal > 0 ) //如果空闲帧容器中有帧。
-			{
-				m_VdoInptPt->m_IdleFrmCntnr.GetHead( &m_VdoInptPt->m_Thrd.m_FrmPt, NULL, 1, 1, NULL ); //从空闲帧容器中取出并删除第一个帧。
-				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 )  LOGFI( Cu8vstr( "视频输入线程：从空闲帧容器中取出并删除第一个帧，空闲帧容器元素总数：%uzd。" ), m_VdoInptPt->m_Thrd.m_ElmTotal );
-			}
-			else //如果空闲帧容器中没有帧。
-			{
-				m_VdoInptPt->m_FrmCntnr.GetTotal( &m_VdoInptPt->m_Thrd.m_ElmTotal, 1, NULL ); //获取帧容器的元素总数。
-				if( m_VdoInptPt->m_Thrd.m_ElmTotal <= 20 )
-				{
-					//创建一个空闲帧。
-					{
-						int p_CreateVdoInptIdleFrmRslt = -1; //存放本处理段执行结果，为0表示成功，为非0表示失败。
-
-						m_VdoInptPt->m_Thrd.m_FrmPt = ( VdoInpt::Frm * )calloc( 1, sizeof( VdoInpt::Frm ) );
-						if( m_VdoInptPt->m_Thrd.m_FrmPt == NULL )
-						{
-							goto OutCreateVdoInptIdleFrm;
-						}
-						m_VdoInptPt->m_Thrd.m_FrmPt->m_BgraSrcFrmPt = ( uint8_t * )malloc( m_VdoInptPt->m_Dvc.m_BgraSrcFrmLenByt );
-						if( m_VdoInptPt->m_Thrd.m_FrmPt->m_BgraSrcFrmPt == NULL )
-						{
-							goto OutCreateVdoInptIdleFrm;
-						}
-						m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt = ( uint8_t * )malloc( m_VdoInptPt->m_Yu12FrmLenByt );
-						if( m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt == NULL )
-						{
-							goto OutCreateVdoInptIdleFrm;
-						}
-						if( m_VdoInptPt->m_UseWhatEncd != 0 )
-						{
-							m_VdoInptPt->m_Thrd.m_FrmPt->m_EncdRsltFrmPt = ( uint8_t * )malloc( m_VdoInptPt->m_Yu12FrmLenByt );
-							if( m_VdoInptPt->m_Thrd.m_FrmPt->m_EncdRsltFrmPt == NULL )
-							{
-								goto OutCreateVdoInptIdleFrm;
-							}
-						}
-
-						p_CreateVdoInptIdleFrmRslt = 0; //设置本处理段执行成功。
-
-						OutCreateVdoInptIdleFrm:
-						if( p_CreateVdoInptIdleFrmRslt != 0 ) //如果本处理段执行失败。
-						{
-							if( m_VdoInptPt->m_Thrd.m_FrmPt != NULL )
-							{
-								if( m_VdoInptPt->m_Thrd.m_FrmPt->m_BgraSrcFrmPt != NULL ) free( m_VdoInptPt->m_Thrd.m_FrmPt->m_BgraSrcFrmPt );
-								if( m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt != NULL ) free( m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt );
-								if( m_VdoInptPt->m_Thrd.m_FrmPt->m_EncdRsltFrmPt != NULL ) free( m_VdoInptPt->m_Thrd.m_FrmPt->m_EncdRsltFrmPt );
-								free( m_VdoInptPt->m_Thrd.m_FrmPt );
-								m_VdoInptPt->m_Thrd.m_FrmPt = NULL;
-							}
-						}
-					}
-
-					if( m_VdoInptPt->m_Thrd.m_FrmPt != NULL )
-					{
-						if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：空闲帧容器中没有帧，创建一个空闲帧成功。" ) );
-					}
-					else
-					{
-						if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：空闲帧容器中没有帧，创建一个空闲帧失败。原因：内存不足。" ) );
-						goto OutPocs;
-					}
-				}
-				else
-				{
-					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "视频输入线程：帧容器中帧总数为%uzd已经超过上限20，不再创建空闲帧，本次帧丢弃。" ), m_VdoInptPt->m_Thrd.m_ElmTotal );
-					goto OutPocs;
-				}
-			}
-
-			{
-				memcpy( m_VdoInptPt->m_Thrd.m_FrmPt->m_BgraSrcFrmPt, pBuffer, m_VdoInptPt->m_Dvc.m_BgraSrcFrmLenByt ); //复制Bgra8888格式原始帧。
-				memcpy( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, pBuffer, m_VdoInptPt->m_Dvc.m_BgraSrcFrmLenByt ); //将Bgra8888格式原始帧复制到临时帧，方便处理。
-			}
-
-			//裁剪Bgra8888格式原始帧。
-			if( m_VdoInptPt->m_Dvc.m_BgraSrcFrmIsCrop != 0 )
-			{
-				if( LibYUVPictrCrop( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, PictrFmtSrgbF8Bgra8888, m_VdoInptPt->m_Dvc.m_BgraSrcFrmWidth, m_VdoInptPt->m_Dvc.m_BgraSrcFrmHeight,
-									 m_VdoInptPt->m_Dvc.m_BgraSrcFrmCropX, m_VdoInptPt->m_Dvc.m_BgraSrcFrmCropY, m_VdoInptPt->m_Dvc.m_BgraSrcFrmCropWidth, m_VdoInptPt->m_Dvc.m_BgraSrcFrmCropHeight,
-									 m_VdoInptPt->m_Thrd.m_TmpFrm2Pt, m_VdoInptPt->m_Thrd.m_TmpFrmSzByt, &m_VdoInptPt->m_Thrd.m_TmpFrmLenByt, NULL, NULL,
-									 NULL ) == 0 )
-				{
-					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：裁剪Bgra8888格式原始帧成功。" ) );
-					SWAPPT( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, m_VdoInptPt->m_Thrd.m_TmpFrm2Pt ); //交换临时帧的指针。
-				}
-				else
-				{
-					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：裁剪Bgra8888格式原始帧失败，本次帧丢弃。" ) );
-					goto OutPocs;
-				}
-			}
-
-			//垂直翻转镜像Bgra8888格式原始帧。因为Bgra8888格式原始帧是自底向上的。
-			{
-				if( LibYUVPictrMirror( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, PictrFmtSrgbF8Bgra8888, m_VdoInptPt->m_Dvc.m_BgraSrcFrmCropWidth, m_VdoInptPt->m_Dvc.m_BgraSrcFrmCropHeight,
-									   1,
-									   m_VdoInptPt->m_Thrd.m_TmpFrm2Pt, m_VdoInptPt->m_Thrd.m_TmpFrmSzByt, &m_VdoInptPt->m_Thrd.m_TmpFrmLenByt, NULL, NULL,
-									   NULL ) == 0 )
-				{
-					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：垂直翻转镜像Bgra8888格式原始帧成功。" ) );
-					SWAPPT( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, m_VdoInptPt->m_Thrd.m_TmpFrm2Pt ); //交换临时帧的指针。
-				}
-				else
-				{
-					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：垂直翻转镜像Bgra8888格式原始帧失败，本次帧丢弃。" ) );
-					goto OutPocs;
-				}
-			}
-
-			//缩放Bgra8888格式原始帧。
-			if( m_VdoInptPt->m_Dvc.m_BgraSrcFrmIsScale != 0 )
-			{
-				if( LibYUVPictrScale( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, PictrFmtSrgbF8Bgra8888, m_VdoInptPt->m_Dvc.m_BgraSrcFrmCropWidth, m_VdoInptPt->m_Dvc.m_BgraSrcFrmCropHeight,
-									  3,
-									  m_VdoInptPt->m_Thrd.m_TmpFrm2Pt, m_VdoInptPt->m_Thrd.m_TmpFrmSzByt, &m_VdoInptPt->m_Thrd.m_TmpFrmLenByt, m_VdoInptPt->m_Dvc.m_BgraSrcFrmScaleWidth, m_VdoInptPt->m_Dvc.m_BgraSrcFrmScaleHeight,
-									  NULL ) == 0 )
-				{
-					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：缩放Bgra8888格式原始帧成功。" ) );
-					SWAPPT( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, m_VdoInptPt->m_Thrd.m_TmpFrm2Pt ); //交换临时帧的指针。
-				}
-				else
-				{
-					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：缩放Bgra8888格式原始帧失败，本次帧丢弃。" ) );
-					goto OutPocs;
-				}
-			}
-
-			//预览Bgra8888格式原始帧。
-			if( m_VdoInptPt->m_Dvc.m_PrvwWndHdl != NULL ) //如果指定了预览窗口的句柄。
-			{
-				//水平翻转镜像Bgra8888格式原始帧。
-				if( LibYUVPictrMirror( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, PictrFmtSrgbF8Bgra8888, m_VdoInptPt->m_Dvc.m_BgraSrcFrmScaleWidth, m_VdoInptPt->m_Dvc.m_BgraSrcFrmScaleHeight,
-									   0,
-									   m_VdoInptPt->m_Thrd.m_TmpFrm2Pt, m_VdoInptPt->m_Thrd.m_TmpFrmSzByt, &m_VdoInptPt->m_Thrd.m_TmpFrmLenByt, NULL, NULL,
-									   NULL ) == 0 )
-				{
-					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：水平翻转镜像Bgra8888格式原始帧成功。" ) );
-				}
-				else
-				{
-					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：水平翻转镜像Bgra8888格式原始帧失败，本次帧丢弃。" ) );
-					goto OutPocs;
-				}
-
-				//绘制Bgra8888格式原始帧到预览窗口。
-				if( LibYUVPictrDrawToWnd( m_VdoInptPt->m_Thrd.m_TmpFrm2Pt, PictrFmtSrgbF8Bgra8888, m_VdoInptPt->m_Dvc.m_BgraSrcFrmScaleWidth, m_VdoInptPt->m_Dvc.m_BgraSrcFrmScaleHeight,
-										  0,
-										  m_VdoInptPt->m_Dvc.m_PrvwWndHdl,
-										  NULL ) == 0 )
-				{
-					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：绘制Bgra8888格式原始帧到预览窗口成功。" ) );
-				}
-				else
-				{
-					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：绘制Bgra8888格式原始帧到预览窗口失败，本次帧丢弃。" ) );
-					goto OutPocs;
-				}
-			}
-
-			//将Bgra8888格式原始帧转为Yu12格式结果帧。
-			if( LibYUVPictrFmtCnvrt( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, PictrFmtSrgbF8Bgra8888, m_VdoInptPt->m_Dvc.m_BgraSrcFrmScaleWidth, m_VdoInptPt->m_Dvc.m_BgraSrcFrmScaleHeight,
-									 m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt, m_VdoInptPt->m_Yu12FrmLenByt, NULL, PictrFmtBt601F8Yu12I420,
-									 NULL ) == 0 )
-			{
-				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：将Bgra8888格式原始帧转为Yu12格式结果帧成功。" ) );
-			}
-			else
-			{
-				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：将Bgra8888格式原始帧转为Yu12格式结果帧失败，本次帧丢弃。" ) );
-				goto OutPocs;
-			}
-			//FILE * p_File = fopen( "123.yuv", "wb+" ); fwrite( m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt, 1, m_VdoInptPt->m_Yu12FrmLenByt, p_File ); fclose( p_File );
-			//FILE * p_File = fopen( "123.yuv", "rb" ); size_t p_SzByt = fread( m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt, 1, m_VdoInptPt->m_Yu12FrmLenByt, p_File ); fclose( p_File );
-
-			//判断设备是否黑屏。在视频输入处理完后再设置黑屏，这样可以保证视频输入处理器的连续性。
-			if( m_VdoInptPt->m_Dvc.m_IsBlack != 0 )
-			{
-				size_t p_TmpLenByt = m_VdoInptPt->m_FrmWidth * m_VdoInptPt->m_FrmHeight;
-				memset( m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt, 0, p_TmpLenByt );
-				memset( m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt + p_TmpLenByt, 128, p_TmpLenByt / 2 );
-			}
-
-			//使用编码器。
-			switch( m_VdoInptPt->m_UseWhatEncd )
-			{
-				case 0: //如果要使用Yu12原始数据。
-				{
-					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：使用Yu12原始数据。" ) );
-					break;
-				}
-				case 1: //如果要使用OpenH264编码器。
-				{
-					#if IsIcludOpenH264
-					if( OpenH264EncdPocs( m_VdoInptPt->m_OpenH264Encd.m_Pt,
-										  m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt, m_VdoInptPt->m_FrmWidth, m_VdoInptPt->m_FrmHeight, m_VdoInptPt->m_Thrd.m_LastTickMsec,
-										  m_VdoInptPt->m_Thrd.m_FrmPt->m_EncdRsltFrmPt, m_VdoInptPt->m_Yu12FrmLenByt, &m_VdoInptPt->m_Thrd.m_FrmPt->m_EncdRsltFrmLenByt,
-										  NULL ) == 0 )
-					{
-						if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "视频输入线程：使用OpenH264编码器成功。H264格式结果帧的长度：%uzd，时间戳：%uz64d，类型：%hhd。" ), m_VdoInptPt->m_Thrd.m_FrmPt->m_EncdRsltFrmLenByt, m_VdoInptPt->m_Thrd.m_LastTickMsec, m_VdoInptPt->m_Thrd.m_FrmPt->m_EncdRsltFrmPt[ 4 ] );
-					}
-					else
-					#endif
-					{
-						if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：使用OpenH264编码器失败，本次帧丢弃。" ) );
-						goto OutPocs;
-					}
-					break;
-				}
-			}
-
-			m_VdoInptPt->m_Thrd.m_FrmPt->m_TimeStampMsec = m_VdoInptPt->m_Thrd.m_LastTickMsec; //设置时间戳。
-
-			//放入本次帧到帧容器。注意：从取出到放入过程中可以跳出，跳出后会重新放入到空闲帧容器。
-			{
-				m_VdoInptPt->m_FrmCntnr.PutTail( &m_VdoInptPt->m_Thrd.m_FrmPt, NULL, 1, NULL );
-				m_VdoInptPt->m_Thrd.m_FrmPt = NULL;
-			}
-
-			if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 )
-			{
-				m_VdoInptPt->m_Thrd.m_NowTickMsec = FuncGetTickAsMsec();
-				LOGFI( Cu8vstr( "视频输入线程：本次帧处理完毕，耗时 %uz64d 毫秒。" ), m_VdoInptPt->m_Thrd.m_NowTickMsec - m_VdoInptPt->m_Thrd.m_LastTickMsec );
-			}
-		}
-		OutPocs:;
-
-		if( m_VdoInptPt->m_Thrd.m_FrmPt != NULL ) //如果获取的空闲帧没有放入到帧容器。
-		{
-			m_VdoInptPt->m_IdleFrmCntnr.PutTail( &m_VdoInptPt->m_Thrd.m_FrmPt, NULL, 1, NULL );
-			m_VdoInptPt->m_Thrd.m_FrmPt = NULL;
-		}
-		return 0;
-	}
+	STDMETHODIMP BufferCB( double dblSampleTime, BYTE * pBuffer, long lBufferSize );
 };
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -362,11 +93,11 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 		VdoInptPt->m_Thrd.m_ThrdPt = new VdoInptThrd( VdoInptPt );
 		if( VdoInptPt->m_Thrd.m_ThrdPt != NULL )
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：初始化线程成功。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：视频输入：初始化线程成功。" ) );
 		}
 		else
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：初始化线程失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：初始化线程失败。" ) );
 			goto Out;
 		}
 	}
@@ -420,28 +151,28 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 		//创建过滤器图管理器。
 		if( CoCreateInstance( CLSID_FilterGraph, NULL, CLSCTX_INPROC_SERVER, IID_IGraphBuilder, ( void * * )&VdoInptPt->m_Dvc.m_FilterGraphManagerPt ) != S_OK )
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：创建过滤器图管理器失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：创建过滤器图管理器失败。" ) );
 			goto OutInitVdoInptDvc;
 		}
 
 		//获取过滤器图媒体事件器。
 		if( VdoInptPt->m_Dvc.m_FilterGraphManagerPt->QueryInterface( IID_IMediaEvent, ( LPVOID * )&VdoInptPt->m_Dvc.m_FilterGraphMediaEventPt ) != S_OK )
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：获取过滤器图媒体事件器失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：获取过滤器图媒体事件器失败。" ) );
 			goto OutInitVdoInptDvc;
 		}
 
 		//获取过滤器图媒体控制器。
 		if( VdoInptPt->m_Dvc.m_FilterGraphManagerPt->QueryInterface( IID_IMediaControl, ( LPVOID * )&VdoInptPt->m_Dvc.m_FilterGraphMediaCtrlPt ) != S_OK )
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：获取过滤器图媒体控制器失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：获取过滤器图媒体控制器失败。" ) );
 			goto OutInitVdoInptDvc;
 		}
 
 		//创建系统设备枚举器。
 		if( CoCreateInstance( CLSID_SystemDeviceEnum, NULL, CLSCTX_INPROC_SERVER, IID_ICreateDevEnum, ( void * * )&p_CreateDevEnumPt ) != S_OK )
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：创建系统设备枚举器失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：创建系统设备枚举器失败。" ) );
 			goto OutInitVdoInptDvc;
 		}
 
@@ -462,7 +193,7 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 					{
 						p_MonikerPt->Release();
 						p_MonikerPt = NULL;
-						if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：根据Moniker创建设备过滤器失败。" ) );
+						if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：根据Moniker创建设备过滤器失败。" ) );
 						break;
 					}
 				}
@@ -479,13 +210,12 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 		p_CreateDevEnumPt = NULL;
 		if( p_DvcFilterPt == NULL ) //如果创建设备过滤器失败。
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：创建设备过滤器失败。原因：可能没有视频输入设备。" ) );
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsShowToast != 0 ) ToastFmt( VdoInptPt->m_MediaPocsThrdPt->m_ShowToastWndHdl, 3000, NULL, Cu8vstr( "媒体处理线程：视频输入：创建设备过滤器失败。原因：可能没有视频输入设备。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：创建设备过滤器失败。原因：可能没有视频输入设备。" ) );
 			goto OutInitVdoInptDvc;
 		}
 		if( VdoInptPt->m_Dvc.m_FilterGraphManagerPt->AddFilter( p_DvcFilterPt, L"Video Capture" ) != S_OK ) //如果添加设备过滤器到过滤器图失败。
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：添加设备过滤器到过滤器图失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：添加设备过滤器到过滤器图失败。" ) );
 			goto OutInitVdoInptDvc;
 		}
 
@@ -494,7 +224,7 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 		{
 			int32_t p_TgtFrmWidth = ( VdoInptPt->m_SrcFrmWidth == 0 ) ? VdoInptPt->m_FrmWidth : VdoInptPt->m_SrcFrmWidth; //存放目标Nv21格式原始帧的高度，单位为像素。如果要自动选择，就用指定帧的宽度。如果不要自动选择，就用原始帧的宽度。
 			int32_t p_TgtFrmHeight = ( VdoInptPt->m_SrcFrmHeight == 0 ) ? VdoInptPt->m_FrmHeight : VdoInptPt->m_SrcFrmHeight; //存放目标Nv21格式原始帧的宽度，单位为像素。如果要自动选择，就用指定帧的高度。如果不要自动选择，就用原始帧的高度。
-			double p_TgtFrmWidthToHeightRatio = ( double )p_TgtFrmWidth / ( double )p_TgtFrmHeight; //存放目标的帧宽高比。
+			double p_TgtFrmAspectRatio = ( double )p_TgtFrmWidth / ( double )p_TgtFrmHeight; //存放目标的帧宽高比。
 			int32_t p_TgtAvgTimePerFrm = ( VdoInptPt->m_SrcMaxSmplRate == 0 ) ? ( 1000.0 / ( VdoInptPt->m_MaxSmplRate / 10.0 / 1000.0 ) ) : ( 1000.0 / ( VdoInptPt->m_SrcMaxSmplRate / 10.0 / 1000.0 ) ); //存放目标的帧间隔时间，单位为100纳秒。
 			double p_BufFrmAspectRatio; //存放本次的缓冲区帧宽高比。
 			int32_t p_BufFrmCropX; //存放本次的缓冲区帧裁剪区域左上角横坐标，单位像素。
@@ -502,15 +232,18 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 			int32_t p_BufFrmCropWidth; //存放本次的缓冲区帧裁剪区域宽度，单位像素。
 			int32_t p_BufFrmCropHeight; //存放本次的缓冲区帧裁剪区域高度，单位像素。
 			int32_t p_IsSetSelCur; //存放是否设置选择的为本次的，为0表示不设置，为非0表示要设置。
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：指定帧的媒体格式：帧间隔时间：%z32d，%z32d，宽度：%ld，高度：%ld。" ),
-																		 VdoInptPt->m_MaxSmplRate, ( int32_t )( 1000.0 / ( VdoInptPt->m_MaxSmplRate / 10.0 / 1000.0 ) ),
-																		 VdoInptPt->m_FrmWidth, VdoInptPt->m_FrmHeight );
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：原始帧的媒体格式：帧间隔时间：%z32d，%z32d，宽度：%ld，高度：%ld。" ),
-																		 VdoInptPt->m_SrcMaxSmplRate, ( VdoInptPt->m_SrcMaxSmplRate == 0 ) ? 0 : ( int32_t )( 1000.0 / ( VdoInptPt->m_SrcMaxSmplRate / 10.0 / 1000.0 ) ),
-																		 VdoInptPt->m_SrcFrmWidth, VdoInptPt->m_SrcFrmHeight );
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：目标帧的媒体格式：帧间隔时间：%z32d，%z32d，宽度：%ld，高度：%ld。" ),
-																		 ( VdoInptPt->m_SrcMaxSmplRate == 0 ) ? VdoInptPt->m_MaxSmplRate : VdoInptPt->m_SrcMaxSmplRate, p_TgtAvgTimePerFrm,
-																		 p_TgtFrmWidth, p_TgtFrmHeight );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 )
+			{
+				LOGFI( Cu8vstr( "媒体处理线程：视频输入：指定帧的媒体格式：帧间隔时间：%z32d，%z32d，宽度：%ld，高度：%ld。" ),
+					   VdoInptPt->m_MaxSmplRate, ( int32_t )( 1000.0 / ( VdoInptPt->m_MaxSmplRate / 10.0 / 1000.0 ) ),
+					   VdoInptPt->m_FrmWidth, VdoInptPt->m_FrmHeight );
+				LOGFI( Cu8vstr( "媒体处理线程：视频输入：原始帧的媒体格式：帧间隔时间：%z32d，%z32d，宽度：%ld，高度：%ld。" ),
+					   VdoInptPt->m_SrcMaxSmplRate, ( VdoInptPt->m_SrcMaxSmplRate == 0 ) ? 0 : ( int32_t )( 1000.0 / ( VdoInptPt->m_SrcMaxSmplRate / 10.0 / 1000.0 ) ),
+					   VdoInptPt->m_SrcFrmWidth, VdoInptPt->m_SrcFrmHeight );
+				LOGFI( Cu8vstr( "媒体处理线程：视频输入：目标帧的媒体格式：帧间隔时间：%z32d，%z32d，宽度：%ld，高度：%ld。" ),
+					   ( VdoInptPt->m_SrcMaxSmplRate == 0 ) ? VdoInptPt->m_MaxSmplRate : VdoInptPt->m_SrcMaxSmplRate, p_TgtAvgTimePerFrm,
+					   p_TgtFrmWidth, p_TgtFrmHeight );
+			}
 
 			while( p_EnumPinsPt->Next( 1, &p_PinPt, NULL ) == S_OK ) //遍历引脚。
 			{
@@ -539,9 +272,9 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 								{
 									//设置本次的缓冲区帧宽高比、裁剪宽度、裁剪高度、裁剪区域左上角坐标。
 									p_BufFrmAspectRatio = ( double )VIDEOINFOHEADER_Width( p_AmMediaTypePt ) / ( double )VIDEOINFOHEADER_Height( p_AmMediaTypePt );
-									if( p_BufFrmAspectRatio >= p_TgtFrmWidthToHeightRatio ) //如果本次的缓冲区帧宽高比比目标的大，就表示需要裁剪宽度。
+									if( p_BufFrmAspectRatio >= p_TgtFrmAspectRatio ) //如果本次的缓冲区帧宽高比比目标的大，就表示需要裁剪宽度。
 									{
-										p_BufFrmCropWidth = ( int )( ( double )VIDEOINFOHEADER_Height( p_AmMediaTypePt ) * p_TgtFrmWidthToHeightRatio ); //设置本次的缓冲区帧裁剪区域宽度，使裁剪区域居中。
+										p_BufFrmCropWidth = ( int )( ( double )VIDEOINFOHEADER_Height( p_AmMediaTypePt ) * p_TgtFrmAspectRatio ); //设置本次的缓冲区帧裁剪区域宽度，使裁剪区域居中。
 										p_BufFrmCropWidth -= p_BufFrmCropWidth % 2;
 										p_BufFrmCropHeight = VIDEOINFOHEADER_Height( p_AmMediaTypePt ); //设置本次的缓冲区帧裁剪区域高度，使裁剪区域居中。
 
@@ -552,7 +285,7 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 									else //如果本次的缓冲区帧宽高比比目标的小，就表示需要裁剪高度。
 									{
 										p_BufFrmCropWidth = VIDEOINFOHEADER_Width( p_AmMediaTypePt ); //设置本次的缓冲区帧裁剪区域宽度，使裁剪区域居中。
-										p_BufFrmCropHeight = ( int )( ( double )VIDEOINFOHEADER_Width( p_AmMediaTypePt ) / p_TgtFrmWidthToHeightRatio ); //设置本次的缓冲区帧裁剪区域高度，使裁剪区域居中。
+										p_BufFrmCropHeight = ( int )( ( double )VIDEOINFOHEADER_Width( p_AmMediaTypePt ) / p_TgtFrmAspectRatio ); //设置本次的缓冲区帧裁剪区域高度，使裁剪区域居中。
 										p_BufFrmCropHeight -= p_BufFrmCropHeight % 2;
 
 										p_BufFrmCropX = 0; //设置本次的缓冲区帧裁剪区域左上角横坐标。
@@ -564,9 +297,9 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 									//如果选择的帧裁剪区域满足目标的，但帧率不满足目标的，则只要本次的帧裁剪区域满足目标的，且本次的帧率比选择的高，就设置选择的为本次的。
 									//如果选择的帧裁剪区域和帧率都满足目标的，就只要本次的帧裁剪区域和帧率都满足目标的，且本次的帧裁剪区域比选择的小、或本次的帧裁剪区域相同但裁剪量比选择的小、或本次的帧裁剪区域和裁剪量都相同但帧率比选择的低，就设置选择的为本次的。
 									p_IsSetSelCur = 0;
-									if( ( VdoInptPt->m_Dvc.m_BgraSrcFrmCropWidth < p_TgtFrmWidth ) && ( VdoInptPt->m_Dvc.m_BgraSrcFrmCropHeight < p_TgtFrmHeight ) )
+									if( ( VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropWidth < p_TgtFrmWidth ) && ( VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropHeight < p_TgtFrmHeight ) )
 									{
-										if( ( p_BufFrmCropWidth > VdoInptPt->m_Dvc.m_BgraSrcFrmCropWidth ) && ( p_BufFrmCropHeight > VdoInptPt->m_Dvc.m_BgraSrcFrmCropHeight ) )
+										if( ( p_BufFrmCropWidth > VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropWidth ) && ( p_BufFrmCropHeight > VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropHeight ) )
 										{
 											p_IsSetSelCur = 1;
 										}
@@ -587,17 +320,17 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 										{
 											if( VIDEOINFOHEADER_AvgTimePerFrm( p_AmMediaTypePt ) <= p_TgtAvgTimePerFrm )
 											{
-												if( ( p_BufFrmCropWidth < VdoInptPt->m_Dvc.m_BgraSrcFrmCropWidth ) && ( p_BufFrmCropHeight < VdoInptPt->m_Dvc.m_BgraSrcFrmCropHeight ) )
+												if( ( p_BufFrmCropWidth < VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropWidth ) && ( p_BufFrmCropHeight < VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropHeight ) )
 												{
 													p_IsSetSelCur = 1;
 												}
-												else if( ( p_BufFrmCropWidth == VdoInptPt->m_Dvc.m_BgraSrcFrmCropWidth ) && ( p_BufFrmCropHeight == VdoInptPt->m_Dvc.m_BgraSrcFrmCropHeight ) )
+												else if( ( p_BufFrmCropWidth == VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropWidth ) && ( p_BufFrmCropHeight == VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropHeight ) )
 												{
-													if( p_BufFrmCropX + p_BufFrmCropY < VdoInptPt->m_Dvc.m_BgraSrcFrmCropX + VdoInptPt->m_Dvc.m_BgraSrcFrmCropY )
+													if( p_BufFrmCropX + p_BufFrmCropY < VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropX + VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropY )
 													{
 														p_IsSetSelCur = 1;
 													}
-													else if( p_BufFrmCropX + p_BufFrmCropY == VdoInptPt->m_Dvc.m_BgraSrcFrmCropX + VdoInptPt->m_Dvc.m_BgraSrcFrmCropY )
+													else if( p_BufFrmCropX + p_BufFrmCropY == VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropX + VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropY )
 													{
 														if( VIDEOINFOHEADER_AvgTimePerFrmCom( p_AmMediaTypePt, > , p_SelAmMediaTypePt ) )
 														{
@@ -620,14 +353,14 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 										p_SelAmMediaTypePt = p_AmMediaTypePt;
 										p_AmMediaTypePt = NULL;
 
-										VdoInptPt->m_Dvc.m_BgraSrcFrmWidth = VIDEOINFOHEADER_Width( p_SelAmMediaTypePt );
-										VdoInptPt->m_Dvc.m_BgraSrcFrmHeight = VIDEOINFOHEADER_Height( p_SelAmMediaTypePt );
-										VdoInptPt->m_Dvc.m_BgraSrcFrmLenByt = VdoInptPt->m_Dvc.m_BgraSrcFrmWidth * VdoInptPt->m_Dvc.m_BgraSrcFrmHeight * 4;
+										VdoInptPt->m_Dvc.m_Bgra8888SrcFrmWidth = VIDEOINFOHEADER_Width( p_SelAmMediaTypePt );
+										VdoInptPt->m_Dvc.m_Bgra8888SrcFrmHeight = VIDEOINFOHEADER_Height( p_SelAmMediaTypePt );
+										VdoInptPt->m_Dvc.m_Bgra8888SrcFrmLenByt = VdoInptPt->m_Dvc.m_Bgra8888SrcFrmWidth * VdoInptPt->m_Dvc.m_Bgra8888SrcFrmHeight * 4;
 
-										VdoInptPt->m_Dvc.m_BgraSrcFrmCropX = p_BufFrmCropX;
-										VdoInptPt->m_Dvc.m_BgraSrcFrmCropY = p_BufFrmCropY;
-										VdoInptPt->m_Dvc.m_BgraSrcFrmCropWidth = p_BufFrmCropWidth;
-										VdoInptPt->m_Dvc.m_BgraSrcFrmCropHeight = p_BufFrmCropHeight;
+										VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropX = p_BufFrmCropX;
+										VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropY = p_BufFrmCropY;
+										VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropWidth = p_BufFrmCropWidth;
+										VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropHeight = p_BufFrmCropHeight;
 									}
 								}
 								else
@@ -656,8 +389,7 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 		}
 		if( p_SelPinPt == NULL || p_SelAmMediaTypePt == NULL )
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：选择设备过滤器上合适的引脚和媒体类型失败。" ) );
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsShowToast != 0 ) Toast( VdoInptPt->m_MediaPocsThrdPt->m_ShowToastWndHdl, 3000, NULL, Cu8vstr( "媒体处理线程：视频输入：选择设备过滤器上合适的引脚和媒体类型失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：选择设备过滤器上合适的引脚和媒体类型失败。" ) );
 			goto OutInitVdoInptDvc;
 		}
 		if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：选择设备的媒体格式：子类型：%s，帧间隔时间：%lld，%.1f，宽度：%ld，高度：%ld。" ),
@@ -665,38 +397,40 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 																	 VIDEOINFOHEADER_AvgTimePerFrm( p_SelAmMediaTypePt ), 1000.0 / ( VIDEOINFOHEADER_AvgTimePerFrm( p_SelAmMediaTypePt ) / 10.0 / 1000.0 ),
 																	 VIDEOINFOHEADER_Width( p_SelAmMediaTypePt ), VIDEOINFOHEADER_Height( p_SelAmMediaTypePt ) );
 
-		//判断缓冲区帧是否裁剪。
-		if( ( VdoInptPt->m_Dvc.m_BgraSrcFrmWidth > VdoInptPt->m_Dvc.m_BgraSrcFrmCropWidth ) || //如果Bgra8888格式原始帧的宽度比裁剪宽度大，就表示需要裁剪宽度。
-			( VdoInptPt->m_Dvc.m_BgraSrcFrmHeight > VdoInptPt->m_Dvc.m_BgraSrcFrmCropHeight ) ) //如果Bgra8888格式原始帧的高度比裁剪高度大，就表示需要裁剪高度。
+		//判断Bgra8888格式原始帧是否裁剪。
+		if( ( VdoInptPt->m_Dvc.m_Bgra8888SrcFrmWidth > VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropWidth ) || //如果Bgra8888格式原始帧的宽度比裁剪宽度大，就表示需要裁剪宽度。
+			( VdoInptPt->m_Dvc.m_Bgra8888SrcFrmHeight > VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropHeight ) ) //如果Bgra8888格式原始帧的高度比裁剪高度大，就表示需要裁剪高度。
 		{
-			VdoInptPt->m_Dvc.m_BgraSrcFrmIsCrop = 1; //设置Bgra8888格式原始帧要裁剪。
+			VdoInptPt->m_Dvc.m_Bgra8888SrcFrmIsCrop = 1; //设置Bgra8888格式原始帧要裁剪。
 		}
-		else //如果缓冲区帧的宽度和高度与裁剪宽度和高度一致，就表示不需要裁剪。
+		else //如果Bgra8888格式原始帧的宽度和高度与裁剪宽度和高度一致，就表示不需要裁剪。
 		{
-			VdoInptPt->m_Dvc.m_BgraSrcFrmIsCrop = 0; //设置Bgra8888格式原始帧不裁剪。
+			VdoInptPt->m_Dvc.m_Bgra8888SrcFrmIsCrop = 0; //设置Bgra8888格式原始帧不裁剪。
 		}
-		if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：Bgra8888格式原始帧是否裁剪：%z32d，裁剪区域左上角的横坐标：%z32d，纵坐标：%z32d，裁剪区域的宽度：%z32d，高度：%z32d。" ), VdoInptPt->m_Dvc.m_BgraSrcFrmIsCrop, VdoInptPt->m_Dvc.m_BgraSrcFrmCropX, VdoInptPt->m_Dvc.m_BgraSrcFrmCropY, VdoInptPt->m_Dvc.m_BgraSrcFrmCropWidth, VdoInptPt->m_Dvc.m_BgraSrcFrmCropHeight );
+		if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：Bgra8888格式原始帧是否裁剪：%z32d，裁剪区域左上角的横坐标：%z32d，纵坐标：%z32d，裁剪区域的宽度：%z32d，高度：%z32d。" ), VdoInptPt->m_Dvc.m_Bgra8888SrcFrmIsCrop, VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropX, VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropY, VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropWidth, VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropHeight );
 
-		//判断缓冲区帧是否缩放。
-		if( ( VdoInptPt->m_Dvc.m_BgraSrcFrmCropWidth != VdoInptPt->m_FrmWidth ) || ( VdoInptPt->m_Dvc.m_BgraSrcFrmCropHeight != VdoInptPt->m_FrmHeight ) )
+		//判断Bgra8888格式原始帧是否缩放。
+		if( ( VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropWidth != VdoInptPt->m_FrmWidth ) || ( VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropHeight != VdoInptPt->m_FrmHeight ) )
 		{
-			VdoInptPt->m_Dvc.m_BgraSrcFrmIsScale = 1; //设置Bgra8888格式原始帧要缩放。
+			VdoInptPt->m_Dvc.m_Bgra8888SrcFrmIsScale = 1; //设置Bgra8888格式原始帧要缩放。
 		}
 		else
 		{
-			VdoInptPt->m_Dvc.m_BgraSrcFrmIsScale = 0; //设置Bgra8888格式原始帧不缩放。
+			VdoInptPt->m_Dvc.m_Bgra8888SrcFrmIsScale = 0; //设置Bgra8888格式原始帧不缩放。
 		}
-		VdoInptPt->m_Dvc.m_BgraSrcFrmScaleWidth = VdoInptPt->m_FrmWidth; //设置Bgra8888格式原始帧缩放后的宽度。
-		VdoInptPt->m_Dvc.m_BgraSrcFrmScaleHeight = VdoInptPt->m_FrmHeight; //设置Bgra8888格式原始帧缩放后的高度。
-		VdoInptPt->m_Dvc.m_BgraSrcFrmScaleLenByt = VdoInptPt->m_FrmWidth * VdoInptPt->m_FrmHeight * 4; //设置Bgra8888格式原始帧缩放后的长度。
-		if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：Bgra8888格式原始帧是否缩放：%z32d，缩放后的宽度：%z32d，缩放后的高度：%z32d，缩放后的长度：%zd。" ), VdoInptPt->m_Dvc.m_BgraSrcFrmIsScale, VdoInptPt->m_Dvc.m_BgraSrcFrmScaleWidth, VdoInptPt->m_Dvc.m_BgraSrcFrmScaleHeight, VdoInptPt->m_Dvc.m_BgraSrcFrmScaleLenByt );
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleWidth = VdoInptPt->m_FrmWidth; //设置Bgra8888格式原始帧缩放后的宽度。
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleHeight = VdoInptPt->m_FrmHeight; //设置Bgra8888格式原始帧缩放后的高度。
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleLenByt = VdoInptPt->m_FrmWidth * VdoInptPt->m_FrmHeight * 4; //设置Bgra8888格式原始帧缩放后的长度。
+		VdoInptPt->m_Dvc.m_LastBgra8888SrcFrmScaleWidth = 0; //设置上一次Bgra8888格式原始帧缩放后的宽度。
+		VdoInptPt->m_Dvc.m_LastBgra8888SrcFrmScaleHeight = 0; //设置上一次Bgra8888格式原始帧缩放后的高度。
+		if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：Bgra8888格式原始帧是否缩放：%z32d，缩放后的宽度：%z32d，缩放后的高度：%z32d，缩放后的长度：%zd。" ), VdoInptPt->m_Dvc.m_Bgra8888SrcFrmIsScale, VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleWidth, VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleHeight, VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleLenByt );
 
 		//创建设备过滤器上选择的引脚和媒体类型对应的解码过滤器，并连接引脚。
 		if( p_SelAmMediaTypePt->subtype == MEDIASUBTYPE_MJPG )
 		{
 			if( CoCreateInstance( CLSID_MjpegDec, NULL, CLSCTX_INPROC_SERVER, IID_IBaseFilter, ( void * * )&p_DecFilterPt ) != S_OK )
 			{
-				if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：创建MJPG解码过滤器失败。" ) );
+				if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：创建MJPG解码过滤器失败。" ) );
 				goto OutInitVdoInptDvc;
 			}
 		}
@@ -704,7 +438,7 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 		{
 			if( CoCreateInstance( CLSID_AVIDec, NULL, CLSCTX_INPROC_SERVER, IID_IBaseFilter, ( void * * )&p_DecFilterPt ) != S_OK )
 			{
-				if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：创建AVI解码过滤器失败。" ) );
+				if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：创建AVI解码过滤器失败。" ) );
 				goto OutInitVdoInptDvc;
 			}
 		}
@@ -730,20 +464,19 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 		}
 		if( VdoInptPt->m_Dvc.m_FilterGraphManagerPt->AddFilter( p_DecFilterPt, L"Decompressor" ) != S_OK ) //如果添加解码过滤器到过滤器图失败。
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：添加解码过滤器到过滤器图失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：添加解码过滤器到过滤器图失败。" ) );
 			goto OutInitVdoInptDvc;
 		}
 		if( VdoInptPt->m_Dvc.m_FilterGraphManagerPt->ConnectDirect( p_SelPinPt, p_DecFilterInptPinPt, p_SelAmMediaTypePt ) != S_OK ) //如果连接引脚失败。
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：连接设备过滤器与解码过滤器的引脚失败。" ) );
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsShowToast != 0 ) ToastFmt( VdoInptPt->m_MediaPocsThrdPt->m_ShowToastWndHdl, 3000, NULL, Cu8vstr( "媒体处理线程：视频输入：连接设备过滤器与解码过滤器的引脚失败。原因：可能是视频输入设备无法正常工作。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：连接设备过滤器与解码过滤器的引脚失败。原因：可能是视频输入设备无法正常工作。" ) );
 			goto OutInitVdoInptDvc;
 		}
 
 		//创建采样抓取过滤器，并连接引脚。
 		if( CoCreateInstance( CLSID_SampleGrabber, NULL, CLSCTX_INPROC_SERVER, IID_IBaseFilter, ( void * * )&p_SmplGrabberFilterPt ) != S_OK )
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：创建采样抓取过滤器失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：创建采样抓取过滤器失败。" ) );
 			goto OutInitVdoInptDvc;
 		}
 		{
@@ -768,7 +501,7 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 		}
 		if( VdoInptPt->m_Dvc.m_FilterGraphManagerPt->AddFilter( p_SmplGrabberFilterPt, L"Sample Grabber" ) != S_OK ) //如果采样抓取过滤器到过滤器图失败。
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：添加采样抓取过滤器到过滤器图失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：添加采样抓取过滤器到过滤器图失败。" ) );
 			goto OutInitVdoInptDvc;
 		}
 		p_TmpAmMediaType.majortype = MEDIATYPE_Video;
@@ -778,26 +511,26 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 		p_TmpAmMediaType.subtype = MEDIASUBTYPE_RGB32; //PictrFmtSrgbF8Bgra8888。
 		if( VdoInptPt->m_Dvc.m_FilterGraphManagerPt->ConnectDirect( p_DecFilterOtptPinPt, p_SmplGrabberFilterInptPinPt, &p_TmpAmMediaType ) != S_OK ) //如果连接引脚失败。
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：连接解码过滤器与采样抓取过滤器的引脚失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：连接解码过滤器与采样抓取过滤器的引脚失败。" ) );
 			goto OutInitVdoInptDvc;
 		}
 
 		//设置采样抓取过滤器的回调函数。
 		if( p_SmplGrabberFilterPt->QueryInterface( IID_ISampleGrabber, ( void * * )&p_SmplGrabberInterfacePt ) != S_OK )
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：获取采样抓取过滤器的回调接口失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：获取采样抓取过滤器的回调接口失败。" ) );
 			goto OutInitVdoInptDvc;
 		}
 		if( p_SmplGrabberInterfacePt->SetCallback( VdoInptPt->m_Thrd.m_ThrdPt, 1 ) != S_OK )
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：设置采样抓取过滤器的回调函数失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：设置采样抓取过滤器的回调函数失败。" ) );
 			goto OutInitVdoInptDvc;
 		}
 
 		//设置过滤器图管理器开始运行。
 		if( VdoInptPt->m_Dvc.m_FilterGraphMediaCtrlPt->Run() != S_OK )
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：设置过滤器图管理器开始运行失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：设置过滤器图管理器开始运行失败。" ) );
 			goto OutInitVdoInptDvc;
 		}
 		
@@ -811,7 +544,7 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 			}
 		}
 		
-		if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：初始化设备成功。" ) );
+		if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：视频输入：初始化设备成功。" ) );
 
 		p_Rslt = 0; //设置本函数执行成功。
 
@@ -877,24 +610,24 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 		VdoInptPt->m_Thrd.m_IsInitThrdTmpVar = 1; //设置已初始化线程的临时变量。
 		VdoInptPt->m_Thrd.m_LastTickMsec = 0; //初始化上一个帧的嘀嗒钟。
 		VdoInptPt->m_Thrd.m_FrmTimeStepMsec = 1000.0 / VdoInptPt->m_MaxSmplRate; //初始化帧的时间步进。
-		if( VdoInptPt->m_Dvc.m_BgraSrcFrmScaleLenByt >= VdoInptPt->m_Dvc.m_BgraSrcFrmLenByt ) //如果Bgra8888格式原始帧缩放后的长度大于等于Bgra8888格式原始帧的长度。
+		if( VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleLenByt >= VdoInptPt->m_Dvc.m_Bgra8888SrcFrmLenByt ) //如果Bgra8888格式原始帧缩放后的长度大于等于Bgra8888格式原始帧的长度。
 		{
-			VdoInptPt->m_Thrd.m_TmpFrmSzByt = VdoInptPt->m_Dvc.m_BgraSrcFrmScaleLenByt; //初始化临时帧的大小。
+			VdoInptPt->m_Thrd.m_TmpFrmSzByt = VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleLenByt; //初始化临时帧的大小。
 		}
 		else //如果Bgra8888格式原始帧缩放后的长度小于Bgra8888格式原始帧的长度。
 		{
-			VdoInptPt->m_Thrd.m_TmpFrmSzByt = VdoInptPt->m_Dvc.m_BgraSrcFrmLenByt; //初始化临时帧的大小。
+			VdoInptPt->m_Thrd.m_TmpFrmSzByt = VdoInptPt->m_Dvc.m_Bgra8888SrcFrmLenByt; //初始化临时帧的大小。
 		}
 		VdoInptPt->m_Thrd.m_TmpFrm1Pt = ( uint8_t * )malloc( VdoInptPt->m_Thrd.m_TmpFrmSzByt ); //初始化临时帧的指针。
 		if( VdoInptPt->m_Thrd.m_TmpFrm1Pt == NULL )
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：创建临时帧的内存块失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：创建临时帧的内存块失败。" ) );
 			goto Out;
 		}
 		VdoInptPt->m_Thrd.m_TmpFrm2Pt = ( uint8_t * )malloc( VdoInptPt->m_Thrd.m_TmpFrmSzByt ); //初始化临时帧的指针。
 		if( VdoInptPt->m_Thrd.m_TmpFrm2Pt == NULL )
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：创建临时帧的内存块失败。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：创建临时帧的内存块失败。" ) );
 			goto Out;
 		}
 		VdoInptPt->m_Thrd.m_TmpFrmLenByt  = 0; //初始化临时帧的长度。
@@ -916,7 +649,7 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 		case 1: //如果要使用OpenH264编码器。
 		{
 			#if IsIcludOpenH264
-			if( OpenH264EncdInit( VdoInptPt->m_MediaPocsThrdPt->m_LicnCodePt, &VdoInptPt->m_OpenH264Encd.m_Pt, VdoInptPt->m_FrmWidth, VdoInptPt->m_FrmHeight, VdoInptPt->m_OpenH264Encd.m_VdoType, VdoInptPt->m_OpenH264Encd.m_EncdBitrate, VdoInptPt->m_OpenH264Encd.m_BitrateCtrlMode, VdoInptPt->m_MaxSmplRate, VdoInptPt->m_OpenH264Encd.m_IDRFrmIntvl, VdoInptPt->m_OpenH264Encd.m_Cmplxt, VdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
+			if( OpenH264EncdInit( VdoInptPt->m_MediaPocsThrdPt->m_LicnCodePt, &VdoInptPt->m_OpenH264Encd.m_Pt, VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleWidth, VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleHeight, VdoInptPt->m_OpenH264Encd.m_VdoType, VdoInptPt->m_OpenH264Encd.m_EncdBitrate, VdoInptPt->m_OpenH264Encd.m_BitrateCtrlMode, VdoInptPt->m_MaxSmplRate, VdoInptPt->m_OpenH264Encd.m_IDRFrmIntvl, VdoInptPt->m_OpenH264Encd.m_Cmplxt, VdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
 				if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：视频输入：初始化OpenH264编码器成功。" ) );
 			}
@@ -935,7 +668,7 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 	//初始化帧容器。
 	if( VdoInptPt->m_FrmCntnr.Init( sizeof( VdoInpt::Frm * ), 1, BufAutoExtdMethFreeNumber, 1, SIZE_MAX, VdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 	{
-		if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：初始化帧容器成功。" ) );
+		if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：视频输入：初始化帧容器成功。" ) );
 	}
 	else
 	{
@@ -946,7 +679,7 @@ int VdoInptInit( VdoInpt * VdoInptPt )
 	//初始化空闲帧容器。
 	if( VdoInptPt->m_IdleFrmCntnr.Init( sizeof( VdoInpt::Frm * ), 1, BufAutoExtdMethFreeNumber, 1, SIZE_MAX, VdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 	{
-		if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：初始化空闲帧容器成功。" ) );
+		if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：视频输入：初始化空闲帧容器成功。" ) );
 	}
 	else
 	{
@@ -1007,18 +740,20 @@ void VdoInptDstoy( VdoInpt * VdoInptPt )
 	{
 		VdoInptPt->m_Dvc.m_FilterGraphManagerPt->Release();
 		VdoInptPt->m_Dvc.m_FilterGraphManagerPt = NULL;
-		VdoInptPt->m_Dvc.m_BgraSrcFrmWidth = 0;
-		VdoInptPt->m_Dvc.m_BgraSrcFrmHeight = 0;
-		VdoInptPt->m_Dvc.m_BgraSrcFrmLenByt = 0;
-		VdoInptPt->m_Dvc.m_BgraSrcFrmIsCrop = 0;
-		VdoInptPt->m_Dvc.m_BgraSrcFrmCropX = 0;
-		VdoInptPt->m_Dvc.m_BgraSrcFrmCropY = 0;
-		VdoInptPt->m_Dvc.m_BgraSrcFrmCropWidth = 0;
-		VdoInptPt->m_Dvc.m_BgraSrcFrmCropHeight = 0;
-		VdoInptPt->m_Dvc.m_BgraSrcFrmIsScale = 0;
-		VdoInptPt->m_Dvc.m_BgraSrcFrmScaleWidth = 0;
-		VdoInptPt->m_Dvc.m_BgraSrcFrmScaleHeight = 0;
-		VdoInptPt->m_Dvc.m_BgraSrcFrmScaleLenByt = 0;
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmWidth = 0;
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmHeight = 0;
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmLenByt = 0;
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmIsCrop = 0;
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropX = 0;
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropY = 0;
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropWidth = 0;
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropHeight = 0;
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmIsScale = 0;
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleWidth = 0;
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleHeight = 0;
+		VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleLenByt = 0;
+		VdoInptPt->m_Dvc.m_LastBgra8888SrcFrmScaleWidth = 0;
+		VdoInptPt->m_Dvc.m_LastBgra8888SrcFrmScaleHeight = 0;
 		InvalidateRect( VdoInptPt->m_Dvc.m_PrvwWndHdl, NULL, TRUE ); //重绘预览窗口。
 		if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：视频输入：销毁设备成功。" ) );
 	}
@@ -1061,15 +796,20 @@ void VdoInptDstoy( VdoInpt * VdoInptPt )
 	{
 		while( VdoInptPt->m_IdleFrmCntnr.GetHead( &VdoInptPt->m_Thrd.m_FrmPt, NULL, 1, 0, NULL ) == 0 )
 		{
-			if( VdoInptPt->m_Thrd.m_FrmPt->m_BgraSrcFrmPt != NULL )
+			if( VdoInptPt->m_Thrd.m_FrmPt->m_Bgra8888SrcFrmPt != NULL )
 			{
-				free( VdoInptPt->m_Thrd.m_FrmPt->m_BgraSrcFrmPt );
-				VdoInptPt->m_Thrd.m_FrmPt->m_BgraSrcFrmPt = NULL;
+				free( VdoInptPt->m_Thrd.m_FrmPt->m_Bgra8888SrcFrmPt );
+				VdoInptPt->m_Thrd.m_FrmPt->m_Bgra8888SrcFrmPt = NULL;
 			}
 			if( VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt )
 			{
 				free( VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt );
 				VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt = NULL;
+			}
+			if( VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmSzChgInfoPt )
+			{
+				free( VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmSzChgInfoPt );
+				VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmSzChgInfoPt = NULL;
 			}
 			if( VdoInptPt->m_Thrd.m_FrmPt->m_EncdRsltFrmPt != NULL )
 			{
@@ -1081,7 +821,7 @@ void VdoInptDstoy( VdoInpt * VdoInptPt )
 		}
 		if( VdoInptPt->m_IdleFrmCntnr.Dstoy( VdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：销毁空闲帧容器成功。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：视频输入：销毁空闲帧容器成功。" ) );
 		}
 		else
 		{
@@ -1094,15 +834,20 @@ void VdoInptDstoy( VdoInpt * VdoInptPt )
 	{
 		while( VdoInptPt->m_FrmCntnr.GetHead( &VdoInptPt->m_Thrd.m_FrmPt, NULL, 1, 0, NULL ) == 0 )
 		{
-			if( VdoInptPt->m_Thrd.m_FrmPt->m_BgraSrcFrmPt != NULL )
+			if( VdoInptPt->m_Thrd.m_FrmPt->m_Bgra8888SrcFrmPt != NULL )
 			{
-				free( VdoInptPt->m_Thrd.m_FrmPt->m_BgraSrcFrmPt );
-				VdoInptPt->m_Thrd.m_FrmPt->m_BgraSrcFrmPt = NULL;
+				free( VdoInptPt->m_Thrd.m_FrmPt->m_Bgra8888SrcFrmPt );
+				VdoInptPt->m_Thrd.m_FrmPt->m_Bgra8888SrcFrmPt = NULL;
 			}
 			if( VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt != NULL )
 			{
 				free( VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt );
 				VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt = NULL;
+			}
+			if( VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmSzChgInfoPt )
+			{
+				free( VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmSzChgInfoPt );
+				VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmSzChgInfoPt = NULL;
 			}
 			if( VdoInptPt->m_Thrd.m_FrmPt->m_EncdRsltFrmPt != NULL )
 			{
@@ -1114,7 +859,7 @@ void VdoInptDstoy( VdoInpt * VdoInptPt )
 		}
 		if( VdoInptPt->m_FrmCntnr.Dstoy( VdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：销毁帧容器成功。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：视频输入：销毁帧容器成功。" ) );
 		}
 		else
 		{
@@ -1127,7 +872,7 @@ void VdoInptDstoy( VdoInpt * VdoInptPt )
 	{
 		case 0: //如果要使用Yu12原始数据。
 		{
-			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：销毁Yu12原始数据成功。" ) );
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：视频输入：销毁Yu12原始数据成功。" ) );
 			break;
 		}
 		case 1: //如果要使用OpenH264编码器。
@@ -1137,12 +882,12 @@ void VdoInptDstoy( VdoInpt * VdoInptPt )
 				#if IsIcludOpenH264
 				if( OpenH264EncdDstoy( VdoInptPt->m_OpenH264Encd.m_Pt, NULL ) == 0 )
 				{
-					if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入：销毁OpenH264编码器成功。" ) );
+					if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：视频输入：销毁OpenH264编码器成功。" ) );
 				}
 				else
 				#endif
 				{
-					if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入：销毁OpenH264编码器失败。" ) );
+					if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：视频输入：销毁OpenH264编码器失败。" ) );
 				}
 				VdoInptPt->m_OpenH264Encd.m_Pt = NULL;
 			}
@@ -1155,4 +900,305 @@ void VdoInptDstoy( VdoInpt * VdoInptPt )
 		p_NowTickMsec = FuncGetTickAsMsec(); //记录销毁结束的嘀嗒钟。
 		LOGFI( Cu8vstr( "媒体处理线程：视频输入：销毁耗时 %uz64d 毫秒。" ), p_NowTickMsec - p_LastTickMsec );
 	}
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * 函数名称：VdoInptGetIdleFrm
+ * 功能说明：视频输入获取一个空闲帧。
+ * 参数说明：MediaPocsThrdPt：[输入]，存放媒体处理线程的指针，不能为NULL。
+			 IsChkPcmSrcFrmCntnrElmTotal：[输入]，存放是否检查Pcm格式原始帧容器的元素总数，为非0表示要检查，为0表示不检查。
+ * 返回说明：NULL：失败。
+             其他：空闲帧的指针。
+ * 线程安全：是 或 否
+ * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+inline VdoInpt::Frm * VdoInptGetIdleFrm( VdoInpt * VdoInptPt, int IsChkPcmSrcFrmCntnrElmTotal )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	VdoInpt::Frm * p_IdleFrmPt = NULL; //存放空闲帧的指针。
+	size_t p_ElmTotal; //存放元素总数。
+
+	VdoInptPt->m_IdleFrmCntnr.GetTotal( &VdoInptPt->m_Thrd.m_ElmTotal, 1, NULL ); //获取空闲帧容器的元素总数。
+	if( VdoInptPt->m_Thrd.m_ElmTotal > 0 ) //如果空闲帧容器中有帧。
+	{
+		VdoInptPt->m_IdleFrmCntnr.GetHead( &p_IdleFrmPt, NULL, 1, 1, NULL ); //从空闲帧容器中取出并删除第一个帧。
+		if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "视频输入线程：从空闲帧容器中取出并删除第一个帧，空闲帧容器元素总数：%uzd。" ), VdoInptPt->m_Thrd.m_ElmTotal );
+	}
+	else //如果空闲帧容器中没有帧。
+	{
+		if( IsChkPcmSrcFrmCntnrElmTotal != 0 )
+		{
+			VdoInptPt->m_FrmCntnr.GetTotal( &VdoInptPt->m_Thrd.m_ElmTotal, 1, NULL ); //获取帧容器的元素总数。
+			if( VdoInptPt->m_Thrd.m_ElmTotal > 20 )
+			{
+				if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "视频输入线程：帧容器中帧总数为%uzd已经超过上限20，不再创建空闲帧，本次帧丢弃。" ), VdoInptPt->m_Thrd.m_ElmTotal );
+				goto Out;
+			}
+		}
+
+		p_IdleFrmPt = ( VdoInpt::Frm * )calloc( 1, sizeof( VdoInpt::Frm ) ); //创建一个空闲帧。
+		if( p_IdleFrmPt == NULL )
+		{
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：空闲帧容器中没有帧，创建一个空闲帧失败。原因：内存不足。" ) );
+			goto Out;
+		}
+		p_IdleFrmPt->m_Bgra8888SrcFrmPt = ( uint8_t * )malloc( VdoInptPt->m_Dvc.m_Bgra8888SrcFrmLenByt );
+		if( p_IdleFrmPt->m_Bgra8888SrcFrmPt == NULL )
+		{
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：空闲帧容器中没有帧，创建一个空闲帧失败。原因：内存不足。" ) );
+			goto Out;
+		}
+		p_IdleFrmPt->m_Yu12RsltFrmPt = ( uint8_t * )malloc( VdoInptPt->m_Yu12FrmLenByt );
+		if( p_IdleFrmPt->m_Yu12RsltFrmPt == NULL )
+		{
+			if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：空闲帧容器中没有帧，创建一个空闲帧失败。原因：内存不足。" ) );
+			goto Out;
+		}
+		if( VdoInptPt->m_UseWhatEncd != 0 )
+		{
+			p_IdleFrmPt->m_EncdRsltFrmPt = ( uint8_t * )malloc( VdoInptPt->m_Yu12FrmLenByt );
+			if( p_IdleFrmPt->m_EncdRsltFrmPt == NULL )
+			{
+				if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：空闲帧容器中没有帧，创建一个空闲帧失败。原因：内存不足。" ) );
+				goto Out;
+			}
+		}
+
+		if( VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：空闲帧容器中没有帧，创建一个空闲帧成功。" ) );
+	}
+
+	p_Rslt = 0; //设置本函数执行成功。
+	
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+		if( p_IdleFrmPt != NULL )
+		{
+			if( p_IdleFrmPt->m_Bgra8888SrcFrmPt != NULL ) free( p_IdleFrmPt->m_Bgra8888SrcFrmPt );
+			if( p_IdleFrmPt->m_Yu12RsltFrmPt != NULL ) free( p_IdleFrmPt->m_Yu12RsltFrmPt );
+			if( p_IdleFrmPt->m_EncdRsltFrmPt != NULL ) free( p_IdleFrmPt->m_EncdRsltFrmPt );
+			free( p_IdleFrmPt );
+			p_IdleFrmPt = NULL;
+		}
+	}
+	return p_IdleFrmPt;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * 函数名称：VdoInptThrd::BufferCB
+ * 功能说明：视频输入线程的读取帧回调函数。
+ * 参数说明：MediaPocsThrdPt：[输入]，存放媒体处理线程的指针，不能为NULL。
+ * 返回说明：无。
+ * 线程安全：是 或 否
+ * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+STDMETHODIMP VdoInptThrd::BufferCB( double dblSampleTime, BYTE * pBuffer, long lBufferSize )
+{
+	{
+		if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：读取一个Bgra8888格式原始帧。" ) );
+
+		//丢弃采样频率过快的原始帧。
+		m_VdoInptPt->m_Thrd.m_LastTickMsec = FuncGetTickAsMsec();
+		if( m_VdoInptPt->m_Thrd.m_LastFrmTickMsec != 0 ) //如果已经设置过上一个帧的嘀嗒钟。
+		{
+			if( m_VdoInptPt->m_Thrd.m_LastTickMsec - m_VdoInptPt->m_Thrd.m_LastFrmTickMsec >= m_VdoInptPt->m_Thrd.m_FrmTimeStepMsec )
+			{
+				m_VdoInptPt->m_Thrd.m_LastFrmTickMsec += m_VdoInptPt->m_Thrd.m_FrmTimeStepMsec;
+			}
+			else
+			{
+				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：采样频率过快，本次帧丢弃。" ) );
+				goto Out;
+			}
+		}
+		else //如果没有设置过上一个帧的嘀嗒钟。
+		{
+			m_VdoInptPt->m_Thrd.m_LastFrmTickMsec = m_VdoInptPt->m_Thrd.m_LastTickMsec;
+		}
+
+		//获取一个空闲帧。
+		m_VdoInptPt->m_Thrd.m_FrmPt = VdoInptGetIdleFrm( m_VdoInptPt, 1 );
+		if( m_VdoInptPt->m_Thrd.m_FrmPt == NULL )
+		{
+			goto Out;
+		}
+
+		{
+			memcpy( m_VdoInptPt->m_Thrd.m_FrmPt->m_Bgra8888SrcFrmPt, pBuffer, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmLenByt ); //复制Bgra8888格式原始帧。
+			memcpy( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, pBuffer, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmLenByt ); //将Bgra8888格式原始帧复制到临时帧，方便处理。
+		}
+
+		//裁剪Bgra8888格式原始帧。
+		if( m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmIsCrop != 0 )
+		{
+			if( LibYUVPictrCrop( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, PictrFmtSrgbF8Bgra8888, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmWidth, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmHeight,
+									m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropX, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropY, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropWidth, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropHeight,
+									m_VdoInptPt->m_Thrd.m_TmpFrm2Pt, m_VdoInptPt->m_Thrd.m_TmpFrmSzByt, &m_VdoInptPt->m_Thrd.m_TmpFrmLenByt, NULL, NULL,
+									NULL ) == 0 )
+			{
+				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：裁剪Bgra8888格式原始帧成功。" ) );
+				SWAPPT( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, m_VdoInptPt->m_Thrd.m_TmpFrm2Pt ); //交换临时帧的指针。
+			}
+			else
+			{
+				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：裁剪Bgra8888格式原始帧失败，本次帧丢弃。" ) );
+				goto Out;
+			}
+		}
+
+		//垂直翻转镜像Bgra8888格式原始帧。因为Bgra8888格式原始帧是自底向上的。
+		{
+			if( LibYUVPictrMirror( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, PictrFmtSrgbF8Bgra8888, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropWidth, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropHeight,
+									1,
+									m_VdoInptPt->m_Thrd.m_TmpFrm2Pt, m_VdoInptPt->m_Thrd.m_TmpFrmSzByt, &m_VdoInptPt->m_Thrd.m_TmpFrmLenByt, NULL, NULL,
+									NULL ) == 0 )
+			{
+				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：垂直翻转镜像Bgra8888格式原始帧成功。" ) );
+				SWAPPT( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, m_VdoInptPt->m_Thrd.m_TmpFrm2Pt ); //交换临时帧的指针。
+			}
+			else
+			{
+				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：垂直翻转镜像Bgra8888格式原始帧失败，本次帧丢弃。" ) );
+				goto Out;
+			}
+		}
+
+		//缩放Bgra8888格式原始帧。
+		if( m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmIsScale != 0 )
+		{
+			if( LibYUVPictrScale( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, PictrFmtSrgbF8Bgra8888, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropWidth, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmCropHeight,
+									3,
+									m_VdoInptPt->m_Thrd.m_TmpFrm2Pt, m_VdoInptPt->m_Thrd.m_TmpFrmSzByt, &m_VdoInptPt->m_Thrd.m_TmpFrmLenByt, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleWidth, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleHeight,
+									NULL ) == 0 )
+			{
+				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：缩放Bgra8888格式原始帧成功。" ) );
+				SWAPPT( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, m_VdoInptPt->m_Thrd.m_TmpFrm2Pt ); //交换临时帧的指针。
+			}
+			else
+			{
+				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：缩放Bgra8888格式原始帧失败，本次帧丢弃。" ) );
+				goto Out;
+			}
+		}
+
+		//预览Bgra8888格式原始帧。
+		if( m_VdoInptPt->m_Dvc.m_PrvwWndHdl != NULL ) //如果指定了预览窗口的句柄。
+		{
+			//水平翻转镜像Bgra8888格式原始帧。
+			if( LibYUVPictrMirror( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, PictrFmtSrgbF8Bgra8888, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleWidth, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleHeight,
+									0,
+									m_VdoInptPt->m_Thrd.m_TmpFrm2Pt, m_VdoInptPt->m_Thrd.m_TmpFrmSzByt, &m_VdoInptPt->m_Thrd.m_TmpFrmLenByt, NULL, NULL,
+									NULL ) == 0 )
+			{
+				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：水平翻转镜像Bgra8888格式原始帧成功。" ) );
+			}
+			else
+			{
+				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：水平翻转镜像Bgra8888格式原始帧失败，本次帧丢弃。" ) );
+				goto Out;
+			}
+
+			//绘制Bgra8888格式原始帧到预览窗口。
+			if( LibYUVPictrDrawToWnd( m_VdoInptPt->m_Thrd.m_TmpFrm2Pt, PictrFmtSrgbF8Bgra8888, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleWidth, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleHeight,
+										0,
+										m_VdoInptPt->m_Dvc.m_PrvwWndHdl,
+										NULL ) == 0 )
+			{
+				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：绘制Bgra8888格式原始帧到预览窗口成功。" ) );
+			}
+			else
+			{
+				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：绘制Bgra8888格式原始帧到预览窗口失败，本次帧丢弃。" ) );
+				goto Out;
+			}
+		}
+
+		//将Bgra8888格式原始帧转为Yu12格式结果帧。
+		if( LibYUVPictrFmtCnvrt( m_VdoInptPt->m_Thrd.m_TmpFrm1Pt, PictrFmtSrgbF8Bgra8888, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleWidth, m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleHeight,
+									m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt, m_VdoInptPt->m_Yu12FrmLenByt, NULL, PictrFmtBt601F8Yu12I420,
+									NULL ) == 0 )
+		{
+			if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：将Bgra8888格式原始帧转为Yu12格式结果帧成功。" ) );
+		}
+		else
+		{
+			if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：将Bgra8888格式原始帧转为Yu12格式结果帧失败，本次帧丢弃。" ) );
+			goto Out;
+		}
+		//FILE * p_File = fopen( "123.yuv", "wb+" ); fwrite( m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt, 1, m_VdoInptPt->m_Yu12FrmLenByt, p_File ); fclose( p_File );
+		//FILE * p_File = fopen( "123.yuv", "rb" ); size_t p_SzByt = fread( m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt, 1, m_VdoInptPt->m_Yu12FrmLenByt, p_File ); fclose( p_File );
+
+		//判断视频输入帧的大小是否改变。
+		if( ( m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleWidth != m_VdoInptPt->m_Dvc.m_LastBgra8888SrcFrmScaleWidth ) || ( m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleHeight != m_VdoInptPt->m_Dvc.m_LastBgra8888SrcFrmScaleHeight ) )
+		{
+			m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmSzChgInfoPt = ( VdoInpt::Yu12RsltFrmSzChgInfo * )calloc( 1, sizeof( VdoInpt::Yu12RsltFrmSzChgInfo ) );
+			if( m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmSzChgInfoPt != NULL )
+			{
+				m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmSzChgInfoPt->m_OldYu12RsltFrmWidth = m_VdoInptPt->m_Dvc.m_LastBgra8888SrcFrmScaleWidth;
+				m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmSzChgInfoPt->m_OldYu12RsltFrmHeight = m_VdoInptPt->m_Dvc.m_LastBgra8888SrcFrmScaleHeight;
+				m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmSzChgInfoPt->m_NewYu12RsltFrmWidth = m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleWidth;
+				m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmSzChgInfoPt->m_NewYu12RsltFrmHeight = m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleHeight;
+				m_VdoInptPt->m_Dvc.m_LastBgra8888SrcFrmScaleWidth = m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleWidth;
+				m_VdoInptPt->m_Dvc.m_LastBgra8888SrcFrmScaleHeight = m_VdoInptPt->m_Dvc.m_Bgra8888SrcFrmScaleHeight;
+			}
+		}
+
+		//判断设备是否黑屏。在视频输入处理完后再设置黑屏，这样可以保证视频输入处理器的连续性。
+		if( m_VdoInptPt->m_Dvc.m_IsBlack != 0 )
+		{
+			size_t p_TmpLenByt = m_VdoInptPt->m_FrmWidth * m_VdoInptPt->m_FrmHeight;
+			memset( m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt, 0, p_TmpLenByt );
+			memset( m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt + p_TmpLenByt, 128, p_TmpLenByt / 2 );
+		}
+
+		//使用编码器。
+		switch( m_VdoInptPt->m_UseWhatEncd )
+		{
+			case 0: //如果要使用Yu12原始数据。
+			{
+				if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "视频输入线程：使用Yu12原始数据。" ) );
+				break;
+			}
+			case 1: //如果要使用OpenH264编码器。
+			{
+				#if IsIcludOpenH264
+				if( OpenH264EncdPocs( m_VdoInptPt->m_OpenH264Encd.m_Pt,
+										m_VdoInptPt->m_Thrd.m_FrmPt->m_Yu12RsltFrmPt, m_VdoInptPt->m_FrmWidth, m_VdoInptPt->m_FrmHeight, m_VdoInptPt->m_Thrd.m_LastTickMsec,
+										m_VdoInptPt->m_Thrd.m_FrmPt->m_EncdRsltFrmPt, m_VdoInptPt->m_Yu12FrmLenByt, &m_VdoInptPt->m_Thrd.m_FrmPt->m_EncdRsltFrmLenByt,
+										NULL ) == 0 )
+				{
+					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "视频输入线程：使用OpenH264编码器成功。H264格式结果帧的长度：%uzd，时间戳：%uz64d，类型：%uz8d。" ), m_VdoInptPt->m_Thrd.m_FrmPt->m_EncdRsltFrmLenByt, m_VdoInptPt->m_Thrd.m_LastTickMsec, m_VdoInptPt->m_Thrd.m_FrmPt->m_EncdRsltFrmPt[ 4 ] );
+				}
+				else
+				#endif
+				{
+					if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "视频输入线程：使用OpenH264编码器失败，本次帧丢弃。" ) );
+					goto Out;
+				}
+				break;
+			}
+		}
+
+		m_VdoInptPt->m_Thrd.m_FrmPt->m_TimeStampMsec = m_VdoInptPt->m_Thrd.m_LastTickMsec; //设置时间戳。
+
+		//放入本次帧到帧容器。注意：从取出到放入过程中可以跳出，跳出后会重新放入到空闲帧容器。
+		m_VdoInptPt->m_FrmCntnr.PutTail( &m_VdoInptPt->m_Thrd.m_FrmPt, NULL, 1, NULL );
+		m_VdoInptPt->m_Thrd.m_FrmPt = NULL;
+
+		if( m_VdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 )
+		{
+			m_VdoInptPt->m_Thrd.m_NowTickMsec = FuncGetTickAsMsec();
+			LOGFI( Cu8vstr( "视频输入线程：本次帧处理完毕，耗时 %uz64d 毫秒。" ), m_VdoInptPt->m_Thrd.m_NowTickMsec - m_VdoInptPt->m_Thrd.m_LastTickMsec );
+		}
+	}
+	
+	Out:
+	if( m_VdoInptPt->m_Thrd.m_FrmPt != NULL ) //如果获取的空闲帧没有放入到帧容器。
+	{
+		m_VdoInptPt->m_IdleFrmCntnr.PutTail( &m_VdoInptPt->m_Thrd.m_FrmPt, NULL, 1, NULL );
+		m_VdoInptPt->m_Thrd.m_FrmPt = NULL;
+	}
+	return 0;
 }

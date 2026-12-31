@@ -452,7 +452,7 @@ int AdoOtptWavfmInit( AdoOtpt * AdoOtptPt )
 		#if IsIcludAdoWavfm
 		if( AdoWavfmInit( &AdoOtptPt->m_Wavfm.m_SrcPt, AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 		{
-			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输出：初始化原始波形器成功。" ) );
+			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输出：初始化原始波形器成功。" ) );
 		}
 		else
 		#else
@@ -727,7 +727,6 @@ int AdoOtptDvcAndThrdInit( AdoOtpt * AdoOtptPt )
 			if( p_HRslt != S_OK )
 			{
 				if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输出：初始化设备失败。原因：%vs" ), GetWinSysErrInfo( p_HRslt, AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) );
-				if( AdoOtptPt->m_MediaPocsThrdPt->m_IsShowToast != 0 ) ToastFmt( AdoOtptPt->m_MediaPocsThrdPt->m_ShowToastWndHdl, 3000, NULL, Cu8vstr( "媒体处理线程：音频输出：初始化设备失败。原因：%vs" ), GetWinSysErrInfo( p_HRslt, AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) );
 				goto Out;
 			}
 		}
@@ -744,7 +743,6 @@ int AdoOtptDvcAndThrdInit( AdoOtpt * AdoOtptPt )
 			if( p_HRslt != S_OK )
 			{
 				if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输出：初始化设备失败。原因：%vs" ), GetWinSysErrInfo( p_HRslt, AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) );
-				if( AdoOtptPt->m_MediaPocsThrdPt->m_IsShowToast != 0 ) ToastFmt( AdoOtptPt->m_MediaPocsThrdPt->m_ShowToastWndHdl, 3000, NULL, Cu8vstr( "媒体处理线程：音频输出：初始化设备失败。原因：%vs" ), GetWinSysErrInfo( p_HRslt, AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) );
 				goto Out;
 			}
 		}
@@ -801,13 +799,6 @@ int AdoOtptDvcAndThrdInit( AdoOtpt * AdoOtptPt )
 			goto Out;
 		}
 
-		p_HRslt = AdoOtptPt->m_Dvc.m_ClntPt->Start(); //让音频输出设备开始播放。
-		if( p_HRslt != S_OK )
-		{
-			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输出：让音频输出设备开始播放失败。原因：%vs" ), GetWinSysErrInfo( p_HRslt, AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) );
-			goto Out;
-		}
-
 		AdoOtptPt->m_Dvc.m_PcmBufFrmPt = NULL; //设置Pcm格式缓冲区帧的指针。
 		AdoOtptPt->m_Dvc.m_PcmBufFrmLenUnit = AdoOtptPt->m_FrmLenMsec * AdoOtptPt->m_Dvc.m_WaveFmtExPt->nSamplesPerSec / 1000; //设置Pcm格式缓冲区帧的长度。
 		AdoOtptPt->m_Dvc.m_PcmBufFrmLenByt = AdoOtptPt->m_Dvc.m_PcmBufFrmLenUnit * sizeof( int16_t ); //设置Pcm格式缓冲区帧的长度。
@@ -818,9 +809,16 @@ int AdoOtptDvcAndThrdInit( AdoOtpt * AdoOtptPt )
 			goto Out;
 		}
 		
+		//开始播放。
+		{
+			AdoOtptPt->m_Dvc.m_ClntPt->Start(); //让音频输出设备开始播放。
+
+			AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec = 0; //初始化当前帧的时间戳。
+		}
+
 		//发送音频输出设备改变线程消息。
 		{
-			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：发送音频输出设备改变线程消息。" ) );
+			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输出：发送音频输出设备改变线程消息。" ) );
 			MediaPocsThrd::ThrdMsgAdoOtptDvcChg p_ThrdMsgAdoOtptDvcChg;
 			if( MsgQueueSendMsg( AdoOtptPt->m_MediaPocsThrdPt->m_ThrdMsgQueuePt, 0, 0, MediaPocsThrd::ThrdMsgTypAdoOtptDvcChg, &p_ThrdMsgAdoOtptDvcChg, sizeof( p_ThrdMsgAdoOtptDvcChg ), AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
 			{
@@ -835,7 +833,7 @@ int AdoOtptDvcAndThrdInit( AdoOtpt * AdoOtptPt )
 	//初始化Pcm格式原始帧容器。
 	if( AdoOtptPt->m_PcmSrcFrmCntnr.Init( sizeof( AdoOtpt::Frm * ), 1, BufAutoExtdMethFreeNumber, 1, SIZE_MAX, AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 	{
-		if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输出：初始化Pcm格式原始帧容器成功。" ) );
+		if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输出：初始化Pcm格式原始帧容器成功。" ) );
 	}
 	else
 	{
@@ -846,7 +844,7 @@ int AdoOtptDvcAndThrdInit( AdoOtpt * AdoOtptPt )
 	//初始化Pcm格式空闲帧容器。
 	if( AdoOtptPt->m_PcmIdleFrmCntnr.Init( sizeof( AdoOtpt::Frm * ), 1, BufAutoExtdMethFreeNumber, 1, SIZE_MAX, AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 	{
-		if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输出：初始化Pcm格式空闲帧容器成功。" ) );
+		if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输出：初始化Pcm格式空闲帧容器成功。" ) );
 	}
 	else
 	{
@@ -861,7 +859,7 @@ int AdoOtptDvcAndThrdInit( AdoOtpt * AdoOtptPt )
 		AdoOtptPt->m_Thrd.m_EncdSrcFrmPt = ( uint8_t * )malloc( AdoOtptPt->m_FrmLenByt ); //初始化已编码格式原始帧的指针。
 		if( AdoOtptPt->m_Thrd.m_EncdSrcFrmPt == NULL )
 		{
-			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输出：创建已编码格式原始帧的内存块失败。" ) );
+			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输出：创建已编码格式原始帧的内存块失败。" ) );
 			goto Out;
 		}
 		AdoOtptPt->m_Thrd.m_EncdSrcFrmSzByt = AdoOtptPt->m_FrmLenByt; //初始化已编码格式原始帧的大小，单位为字节。
@@ -869,12 +867,12 @@ int AdoOtptDvcAndThrdInit( AdoOtpt * AdoOtptPt )
 		AdoOtptPt->m_Thrd.m_PcmMixFrmPt = ( int32_t * )malloc( AdoOtptPt->m_FrmLenByt * 2 ); //初始化Pcm格式混音帧的指针。这里乘以2是因为Pcm格式混音帧是32位的，而帧是16位的。
 		if( AdoOtptPt->m_Thrd.m_PcmMixFrmPt == NULL )
 		{
-			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输出：创建Pcm格式混音帧的内存块失败。" ) );
+			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输出：创建Pcm格式混音帧的内存块失败。" ) );
 			goto Out;
 		}
-		AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec = 0; //初始化当前帧的时间戳。
 		AdoOtptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec = 0; //初始化补帧或丢帧的起始时间戳。
 		AdoOtptPt->m_Thrd.m_AddPcmSrcFrmPt = NULL; //初始化补的Pcm格式原始帧的指针。
+		AdoOtptPt->m_Thrd.m_IsSendAdoOtptDvcClosMsg = 0; //初始化是否发送了音频输出设备关闭消息。
 		AdoOtptPt->m_Thrd.m_LastTickMsec = 0; //初始化上次的嘀嗒钟。
 		AdoOtptPt->m_Thrd.m_NowTickMsec = 0; //初始化本次的嘀嗒钟。
 		if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输出：初始化线程的临时变量成功。" ) );
@@ -886,11 +884,11 @@ int AdoOtptDvcAndThrdInit( AdoOtpt * AdoOtptPt )
 		AdoOtptPt->m_Thrd.m_ExitFlag = 0; //设置退出标记为0表示保持运行。
 		if( ThrdInit( &AdoOtptPt->m_Thrd.m_ThrdInfoPt, ( LPTHREAD_START_ROUTINE )AdoOtptThrdRun, AdoOtptPt, AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 		{
-			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输出：初始化线程成功。" ) );
+			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输出：初始化线程成功。" ) );
 		}
 		else
 		{
-			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != NULL ) LOGFE( Cu8vstr( "媒体处理线程：音频输出：初始化线程失败。原因：%vs" ), AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输出：初始化线程失败。原因：%vs" ), AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 			goto Out;
 		}
 	}
@@ -950,9 +948,9 @@ void AdoOtptDvcAndThrdDstoy( AdoOtpt * AdoOtptPt )
 			free( AdoOtptPt->m_Thrd.m_PcmMixFrmPt );
 			AdoOtptPt->m_Thrd.m_PcmMixFrmPt = NULL;
 		}
-		AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec = 0; //销毁当前帧的时间戳。
 		AdoOtptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec = 0; //销毁补帧或丢帧的起始时间戳。
 		AdoOtptPt->m_Thrd.m_AddPcmSrcFrmPt = NULL; //销毁补的Pcm格式原始帧的指针。
+		AdoOtptPt->m_Thrd.m_IsSendAdoOtptDvcClosMsg = 0; //销毁是否发送了音频输出设备关闭消息。
 		AdoOtptPt->m_Thrd.m_LastTickMsec = 0; //销毁上次的嘀嗒钟。
 		AdoOtptPt->m_Thrd.m_NowTickMsec = 0; //销毁本次的嘀嗒钟。
 		if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输出：销毁线程的临时变量成功。" ) );
@@ -998,6 +996,7 @@ void AdoOtptDvcAndThrdDstoy( AdoOtpt * AdoOtptPt )
 
 	//销毁设备。
 	{
+		AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec = 0; //销毁当前帧的时间戳。
 		if( AdoOtptPt->m_Dvc.m_PcmBufFrmSpeexResamplerPt != NULL ) //销毁Pcm格式设备缓冲区帧Speex重采样器。
 		{
 			SpeexResamplerDstoy( AdoOtptPt->m_Dvc.m_PcmBufFrmSpeexResamplerPt );
@@ -1219,15 +1218,42 @@ DWORD WINAPI AdoOtptThrdRun( AdoOtpt * AdoOtptPt )
 	AdoOtptFile3Pt = fopen( path, "wb+" );*/
 
 	if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输出线程：等待线程开始。" ) );
-	while( ( AdoOtptPt->m_Thrd.m_ThrdIsStart == 0 ) && ( AdoOtptPt->m_Thrd.m_ExitFlag == 0 ) ) SleepMsec( 1 ); //等待线程开始。这里判断退出标记是因为音频输入可能会初始化失败导致不会让线程开始。
+	while( AdoOtptPt->m_Thrd.m_ThrdIsStart == 0 ) SleepMsec( 1 ); //等待线程开始。
 	
-	AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec = FuncGetTickAsMsec(); //设置当前帧的时间戳。
-	if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输出线程：开始准备音频输出。当前帧的时间戳：%uz64d。" ), AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec );
+	AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec = FuncGetTickAsMsec(); //设置第一帧的当前帧的时间戳。
+	if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输出线程：第一帧的当前帧的时间戳：%uz64d。" ), AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec );
+
+	if( AdoOtptPt->m_PcmSrcFrmPocsDelay.m_DelayMsec > 0 ) //如果Pcm格式原始帧处理延迟不为0，表示需要延迟。
+	{
+		AdoOtptPt->m_PcmSrcFrmPocsDelay.m_RealDelayMsec = ( AdoOtptPt->m_PcmSrcFrmPocsDelay.m_DelayMsec / AdoOtptPt->m_FrmLenMsec ) * AdoOtptPt->m_FrmLenMsec; //计算Pcm格式原始帧处理实际延迟。
+
+		for( int p_Delay = 0; p_Delay < AdoOtptPt->m_PcmSrcFrmPocsDelay.m_RealDelayMsec; p_Delay += AdoOtptPt->m_FrmLenMsec )
+		{
+			//获取一个Pcm格式空闲帧。
+			AdoOtptPt->m_Thrd.m_AddPcmSrcFrmPt = AdoOtptGetPcmIdleFrm( AdoOtptPt, 0 );
+			if( AdoOtptPt->m_Thrd.m_AddPcmSrcFrmPt == NULL )
+			{
+				break;
+			}
+
+			AdoOtptPt->m_Thrd.m_AddPcmSrcFrmPt->m_TimeStampMsec = AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec;
+			AdoOtptPt->m_PcmSrcFrmCntnr.PutTail( &AdoOtptPt->m_Thrd.m_AddPcmSrcFrmPt, NULL, 1, NULL );
+			AdoOtptPt->m_Thrd.m_AddPcmSrcFrmPt = NULL;
+
+			AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec += AdoOtptPt->m_FrmLenMsec; //递增当前帧的时间戳。
+
+			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输出线程：添加一个Pcm格式原始帧处理延迟帧。第一帧的当前帧的时间戳：%uz64d。" ), AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec );
+		}
+	}
+
+	if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "音频输出线程：开始准备音频输出。" ) );
 
 	//音频输出循环开始。
 	while( 1 )
 	{
 		{
+			if( AdoOtptPt->m_Thrd.m_IsSendAdoOtptDvcClosMsg != 0 ) goto OutPocs; //如果已经发送了音频输出设备关闭消息，就跳过处理，防止重复发送。
+
 			if( AdoOtptPt->m_Dvc.m_PcmBufFrmPt == NULL ) //如果还没有获取设备的Pcm格式缓冲区。
 			{
 				p_HRslt = AdoOtptPt->m_Dvc.m_RndrClntPt->GetBuffer( AdoOtptPt->m_Dvc.m_PcmBufFrmLenUnit, ( BYTE * * )&AdoOtptPt->m_Dvc.m_PcmBufFrmPt ); //获取设备的Pcm格式缓冲区。
@@ -1285,6 +1311,8 @@ DWORD WINAPI AdoOtptThrdRun( AdoOtpt * AdoOtptPt )
 					goto OutPocs;
 				}
 			}
+			
+			if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输出线程：当前帧的时间戳：%uz64d。" ), AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec );
 
 			//获取一个Pcm格式空闲帧。
 			AdoOtptPt->m_Thrd.m_PcmSrcFrmPt = AdoOtptGetPcmIdleFrm( AdoOtptPt, 1 );
@@ -1466,22 +1494,22 @@ DWORD WINAPI AdoOtptThrdRun( AdoOtpt * AdoOtptPt )
 			{
 				//判断是否需要补帧或丢帧。
 				{
-					AdoOtptPt->m_Thrd.m_NowTickMsec = FuncGetTickAsMsec(); //设置本次的滴答钟。因为当前帧的时间戳为帧的起始时间，而音频输出帧是在帧开始前就获取的，所以不要递减一个帧长。
-					//LOGFE( Cu8vstr( "音频输出线程：本次的滴答钟：%uz64d，当前帧的时间戳：%uz64d。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec );
+					AdoOtptPt->m_Thrd.m_NowTickMsec = FuncGetTickAsMsec() + AdoOtptPt->m_PcmSrcFrmPocsDelay.m_RealDelayMsec; //设置本次的滴答钟。因为当前帧的时间戳为帧的起始时间，而音频输出帧是在帧开始前就获取的，所以不要递减一个帧长。
+					//LOGFE( Cu8vstr( "音频输出线程：本次的滴答钟：%uz64d，当前帧的时间戳：%uz64d。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec );
 
-					if( ( AdoOtptPt->m_Thrd.m_NowTickMsec > AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec ) && ( AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec > AdoOtptPt->m_FrmLenMsec ) ) //如果本次的滴答钟比当前帧的时间戳高一个帧长，就表示当前少帧了，需要补帧。
+					if( ( AdoOtptPt->m_Thrd.m_NowTickMsec > AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec ) && ( AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec > AdoOtptPt->m_FrmLenMsec ) ) //如果本次的滴答钟比当前帧的时间戳高一个帧长，就表示当前少帧了，需要补帧。
 					{
-						if( AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec < 1000 ) //如果本次的滴答钟比当前帧的时间戳高了小于1秒，就表示可以补帧。
+						if( AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec < 1000 ) //如果本次的滴答钟比当前帧的时间戳高了小于1秒，就表示可以补帧。
 						{
 							if( ( int64_t )AdoOtptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec > 0 ) //如果已经准备开始补帧。
 							{
-								if( AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec < 1000 / ( ( AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec ) / AdoOtptPt->m_FrmLenMsec ) ) //如果已经准备开始补帧小于1秒/少了几帧，为了少帧越多补帧越快。
+								if( AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec < 1000 / ( ( AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec ) / AdoOtptPt->m_FrmLenMsec ) ) //如果已经准备开始补帧小于1秒/少了几帧，为了少帧越多补帧越快。
 								{
-									if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前少帧了，继续准备补帧。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec, AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec, ( AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec ) / AdoOtptPt->m_FrmLenMsec, AdoOtptPt->m_FrmLenMsec );
+									if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前少帧了，继续准备补帧。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec, AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec, ( AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec ) / AdoOtptPt->m_FrmLenMsec, AdoOtptPt->m_FrmLenMsec );
 								}
 								else //如果已经准备开始补帧大于等于1秒，才开始补帧，因为可能是帧数不稳定导致误判需要补帧。
 								{
-									if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前少帧了，立即开始补帧。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec, AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec, ( AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec ) / AdoOtptPt->m_FrmLenMsec, AdoOtptPt->m_FrmLenMsec );
+									if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前少帧了，立即开始补帧。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec, AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec, ( AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec ) / AdoOtptPt->m_FrmLenMsec, AdoOtptPt->m_FrmLenMsec );
 									
 									//获取一个Pcm格式空闲帧。
 									AdoOtptPt->m_Thrd.m_AddPcmSrcFrmPt = AdoOtptGetPcmIdleFrm( AdoOtptPt, 0 );
@@ -1492,17 +1520,17 @@ DWORD WINAPI AdoOtptThrdRun( AdoOtpt * AdoOtptPt )
 
 									//放入本次补的Pcm格式原始帧到Pcm格式原始帧容器。注意：从取出到放入过程中不能跳出，否则会内存泄露。
 									memcpy( AdoOtptPt->m_Thrd.m_AddPcmSrcFrmPt->m_PcmFrmPt, AdoOtptPt->m_Thrd.m_PcmSrcFrmPt->m_PcmFrmPt, AdoOtptPt->m_FrmLenByt );
-									AdoOtptPt->m_Thrd.m_AddPcmSrcFrmPt->m_TimeStampMsec = AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec;
+									AdoOtptPt->m_Thrd.m_AddPcmSrcFrmPt->m_TimeStampMsec = AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec;
 									AdoOtptPt->m_PcmSrcFrmCntnr.PutTail( &AdoOtptPt->m_Thrd.m_AddPcmSrcFrmPt, NULL, 1, NULL );
 									AdoOtptPt->m_Thrd.m_AddPcmSrcFrmPt = NULL;
 
-									AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec += AdoOtptPt->m_FrmLenMsec; //递增当前帧的时间戳。
+									AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec += AdoOtptPt->m_FrmLenMsec; //递增当前帧的时间戳。
 									AdoOtptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec = 0; //清空补帧或丢帧的起始时间戳。
 								}
 							}
 							else
 							{
-								if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前少帧了，准备开始补帧。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec, AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec, ( AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec ) / AdoOtptPt->m_FrmLenMsec, AdoOtptPt->m_FrmLenMsec );
+								if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前少帧了，准备开始补帧。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec, AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec, ( AdoOtptPt->m_Thrd.m_NowTickMsec - AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec ) / AdoOtptPt->m_FrmLenMsec, AdoOtptPt->m_FrmLenMsec );
 
 								AdoOtptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec = AdoOtptPt->m_Thrd.m_NowTickMsec; //设置补帧的起始时间戳。
 							}
@@ -1513,30 +1541,31 @@ DWORD WINAPI AdoOtptThrdRun( AdoOtpt * AdoOtptPt )
 							AdoOtptPt->m_PcmIdleFrmCntnr.PutTail( &AdoOtptPt->m_Thrd.m_PcmSrcFrmPt, NULL, 1, NULL );
 							AdoOtptPt->m_Thrd.m_PcmSrcFrmPt = NULL;
 
-							if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了大于等于1秒，就表示不要补帧了，直接发送音频输出设备关闭线程消息来重启音频输出。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec );
+							if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了大于等于1秒，就表示不要补帧了，直接发送音频输出设备关闭线程消息来重启音频输出。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec );
 							{
 								MediaPocsThrd::ThrdMsgAdoOtptDvcClos p_ThrdMsgAdoOtptDvcClos;
 								if( MsgQueueSendMsg( AdoOtptPt->m_MediaPocsThrdPt->m_ThrdMsgQueuePt, 0, 0, MediaPocsThrd::ThrdMsgTypAdoOtptDvcClos, &p_ThrdMsgAdoOtptDvcClos, sizeof( p_ThrdMsgAdoOtptDvcClos ), AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
 								{
 									if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输出线程：发送音频输出设备关闭线程消息失败。原因：%vs" ), AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 								}
+								AdoOtptPt->m_Thrd.m_IsSendAdoOtptDvcClosMsg = 1; //设置已经发送了音频输出设备关闭消息。
+								goto OutPocs;
 							}
-							break; //这里要退出线程，防止多次发送线程消息。
 						}
 					}
-					else if( ( AdoOtptPt->m_Thrd.m_NowTickMsec < AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec ) && ( AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec > AdoOtptPt->m_FrmLenMsec ) ) //如果本次的滴答钟比当前帧的时间戳低一个帧长，就表示当前多帧了，需要丢帧。
+					else if( ( AdoOtptPt->m_Thrd.m_NowTickMsec < AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec ) && ( AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec > AdoOtptPt->m_FrmLenMsec ) ) //如果本次的滴答钟比当前帧的时间戳低一个帧长，就表示当前多帧了，需要丢帧。
 					{
-						if( AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec < 1000 ) //如果本次的滴答钟比当前帧的时间戳低了小于1秒，就表示可以丢帧。
+						if( AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec < 1000 ) //如果本次的滴答钟比当前帧的时间戳低了小于1秒，就表示可以丢帧。
 						{
 							if( ( int64_t )AdoOtptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec < 0 ) //如果已经准备开始丢帧。
 							{
-								if( AdoOtptPt->m_Thrd.m_NowTickMsec - ( -( int64_t )AdoOtptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec ) < 1000 / ( ( AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec ) / AdoOtptPt->m_FrmLenMsec ) ) //如果已经准备开始丢帧小于1秒/多了几帧，为多帧越多丢帧越快。
+								if( AdoOtptPt->m_Thrd.m_NowTickMsec - ( -( int64_t )AdoOtptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec ) < 1000 / ( ( AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec ) / AdoOtptPt->m_FrmLenMsec ) ) //如果已经准备开始丢帧小于1秒/多了几帧，为多帧越多丢帧越快。
 								{
-									if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 低了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前多帧了，继续准备丢帧。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec, AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec, ( AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec ) / AdoOtptPt->m_FrmLenMsec, AdoOtptPt->m_FrmLenMsec );
+									if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 低了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前多帧了，继续准备丢帧。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec, AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec, ( AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec ) / AdoOtptPt->m_FrmLenMsec, AdoOtptPt->m_FrmLenMsec );
 								}
 								else //如果已经准备开始丢帧大于等于1秒，才开始丢帧，因为可能是帧数不稳定导致误判需要丢帧。
 								{
-									if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 低了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前多帧了，立即开始丢帧。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec, AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec, ( AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec ) / AdoOtptPt->m_FrmLenMsec, AdoOtptPt->m_FrmLenMsec );
+									if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 低了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前多帧了，立即开始丢帧。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec, AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec, ( AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec ) / AdoOtptPt->m_FrmLenMsec, AdoOtptPt->m_FrmLenMsec );
 
 									//放入本次丢的Pcm格式原始帧到Pcm格式空闲帧容器。注意：从取出到放入过程中不能跳出，否则会内存泄露。
 									AdoOtptPt->m_PcmIdleFrmCntnr.PutTail( &AdoOtptPt->m_Thrd.m_PcmSrcFrmPt, NULL, 1, NULL );
@@ -1549,7 +1578,7 @@ DWORD WINAPI AdoOtptThrdRun( AdoOtpt * AdoOtptPt )
 							}
 							else
 							{
-								if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 低了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前多帧了，准备开始丢帧。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec, AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec, ( AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec ) / AdoOtptPt->m_FrmLenMsec, AdoOtptPt->m_FrmLenMsec );
+								if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 低了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前多帧了，准备开始丢帧。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec, AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec, ( AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoOtptPt->m_Thrd.m_NowTickMsec ) / AdoOtptPt->m_FrmLenMsec, AdoOtptPt->m_FrmLenMsec );
 
 								AdoOtptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec = -( int64_t )AdoOtptPt->m_Thrd.m_NowTickMsec; //设置丢帧的起始时间戳。
 							}
@@ -1560,15 +1589,16 @@ DWORD WINAPI AdoOtptThrdRun( AdoOtpt * AdoOtptPt )
 							AdoOtptPt->m_PcmIdleFrmCntnr.PutTail( &AdoOtptPt->m_Thrd.m_PcmSrcFrmPt, NULL, 1, NULL );
 							AdoOtptPt->m_Thrd.m_PcmSrcFrmPt = NULL;
 
-							if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了大于等于1秒，就表示不要丢帧了，直接发送音频输出设备关闭线程消息来重启音频输出。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec );
+							if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输出线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了大于等于1秒，就表示不要丢帧了，直接发送音频输出设备关闭线程消息来重启音频输出。" ), AdoOtptPt->m_Thrd.m_NowTickMsec, AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec );
 							{
 								MediaPocsThrd::ThrdMsgAdoOtptDvcClos p_ThrdMsgAdoOtptDvcClos;
 								if( MsgQueueSendMsg( AdoOtptPt->m_MediaPocsThrdPt->m_ThrdMsgQueuePt, 0, 0, MediaPocsThrd::ThrdMsgTypAdoOtptDvcClos, &p_ThrdMsgAdoOtptDvcClos, sizeof( p_ThrdMsgAdoOtptDvcClos ), AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
 								{
 									if( AdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输出线程：发送音频输出设备关闭线程消息失败。原因：%vs" ), AdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 								}
+								AdoOtptPt->m_Thrd.m_IsSendAdoOtptDvcClosMsg = 1; //设置已经发送了音频输出设备关闭消息。
+								goto OutPocs;
 							}
-							break; //这里要退出线程，防止多次发送线程消息。
 						}
 					}
 					else //如果不需要补帧或丢帧。
@@ -1579,11 +1609,11 @@ DWORD WINAPI AdoOtptThrdRun( AdoOtpt * AdoOtptPt )
 				OutAddOrDropFrm:;
 
 				//放入本次Pcm格式原始帧到Pcm格式原始帧容器。注意：从取出到放入过程中不能跳出，否则会内存泄露。
-				AdoOtptPt->m_Thrd.m_PcmSrcFrmPt->m_TimeStampMsec = AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec;
+				AdoOtptPt->m_Thrd.m_PcmSrcFrmPt->m_TimeStampMsec = AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec;
 				AdoOtptPt->m_PcmSrcFrmCntnr.PutTail( &AdoOtptPt->m_Thrd.m_PcmSrcFrmPt, NULL, 1, NULL );
 				AdoOtptPt->m_Thrd.m_PcmSrcFrmPt = NULL;
 
-				AdoOtptPt->m_Thrd.m_CurFrmTimeStampMsec += AdoOtptPt->m_FrmLenMsec; //递增当前帧的时间戳。
+				AdoOtptPt->m_Dvc.m_CurFrmTimeStampMsec += AdoOtptPt->m_FrmLenMsec; //递增当前帧的时间戳。
 			}
 			OutPutFrm:;
 

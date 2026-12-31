@@ -16,7 +16,7 @@ enum TcpCnctSts
 	TcpCnctStsFail, //连接状态：连接失败。
 };
 
-__SOKT_DLLAPI__ int TcpSrvrInit( TcpSrvrSokt * * TcpSrvrSoktPtPt, const int32_t LclNodeAddrFmly, const Vstr * LclNodeNameVstrPt, const Vstr * LclNodeSrvcVstrPt, int MaxWait, int IsReuseLclNodeAddr, uint16_t TcpClntSoktNtwkTmotMsec, Vstr * ErrInfoVstrPt );
+__SOKT_DLLAPI__ int TcpSrvrInit( TcpSrvrSokt * * TcpSrvrSoktPtPt, const int32_t SugstLclNodeAddrFmly, const Vstr * LclNodeNameVstrPt, const Vstr * LclNodeSrvcVstrPt, int MaxWait, int IsReuseLclNodeAddr, uint16_t TcpClntSoktNtwkTmotMsec, Vstr * ErrInfoVstrPt );
 __SOKT_DLLAPI__ int TcpSrvrDstoy( TcpSrvrSokt * TcpSrvrSoktPt, Vstr * ErrInfoVstrPt );
 
 __SOKT_DLLAPI__ int TcpSrvrLocked( TcpSrvrSokt * TcpSrvrSoktPt, Vstr * ErrInfoVstrPt );
@@ -27,7 +27,7 @@ __SOKT_DLLAPI__ int TcpSrvrGetLclAddr( TcpSrvrSokt * TcpSrvrSoktPt, int32_t * Lc
 __SOKT_DLLAPI__ int TcpSrvrAcpt( TcpSrvrSokt * TcpSrvrSoktPt, TcpClntSokt * * TcpClntSoktPtPt, int32_t * RmtNodeAddrFmlyPt, Vstr * RmtNodeAddrVstrPt, Vstr * RmtNodePortVstrPt, uint16_t TmotMsec, int32_t IsAutoLock, Vstr * ErrInfoVstrPt );
 
 
-__SOKT_DLLAPI__ int TcpClntInit( TcpClntSokt * * TcpClntSoktPtPt, const int RmtLclNodeAddrFmly, const Vstr * RmtNodeNameVstrPt, const Vstr * RmtNodeSrvcVstrPt, const Vstr * LclNodeNameVstrPt, const Vstr * LclNodeSrvcVstrPt, uint16_t NtwkTmotMsec, Vstr * ErrInfoVstrPt );
+__SOKT_DLLAPI__ int TcpClntInit( TcpClntSokt * * TcpClntSoktPtPt, const int32_t SugstRmtLclNodeAddrFmly, const Vstr * RmtNodeNameVstrPt, const Vstr * RmtNodeSrvcVstrPt, const Vstr * LclNodeNameVstrPt, const Vstr * LclNodeSrvcVstrPt, uint16_t NtwkTmotMsec, Vstr * ErrInfoVstrPt );
 __SOKT_DLLAPI__ int TcpClntDstoy( TcpClntSokt * TcpClntSoktPt, uint16_t TmotSec, Vstr * ErrInfoVstrPt );
 
 __SOKT_DLLAPI__ int TcpClntWaitCnct( TcpClntSokt * TcpClntSoktPt, uint16_t TmotMsec, TcpCnctSts * CnctStsPt, Vstr * ErrInfoVstrPt );
@@ -71,7 +71,7 @@ public:
 	TcpClntSoktCls() { m_Pt = NULL; }
 	~TcpClntSoktCls() { Dstoy( UINT16_MAX, NULL ); }
 
-	int Init( const int RmtLclNodeAddrFmly, const Vstr * RmtNodeNameVstrPt, const Vstr * RmtNodeSrvcVstrPt, const Vstr * LclNodeNameVstrPt, const Vstr * LclNodeSrvcVstrPt, uint16_t NtwkTmotMsec, Vstr * ErrInfoVstrPt ) { return TcpClntInit( &m_Pt, RmtLclNodeAddrFmly, RmtNodeNameVstrPt, RmtNodeSrvcVstrPt, LclNodeNameVstrPt, LclNodeSrvcVstrPt, NtwkTmotMsec, ErrInfoVstrPt ); }
+	int Init( const int32_t SugstRmtLclNodeAddrFmly, const Vstr * RmtNodeNameVstrPt, const Vstr * RmtNodeSrvcVstrPt, const Vstr * LclNodeNameVstrPt, const Vstr * LclNodeSrvcVstrPt, uint16_t NtwkTmotMsec, Vstr * ErrInfoVstrPt ) { return TcpClntInit( &m_Pt, SugstRmtLclNodeAddrFmly, RmtNodeNameVstrPt, RmtNodeSrvcVstrPt, LclNodeNameVstrPt, LclNodeSrvcVstrPt, NtwkTmotMsec, ErrInfoVstrPt ); }
 	int Dstoy( uint16_t TmotSec, Vstr * ErrInfoVstrPt ) { int p_Rslt = TcpClntDstoy( m_Pt, TmotSec, ErrInfoVstrPt ); m_Pt = NULL; return p_Rslt; }
 
 	int WaitCnct( uint16_t TmotMsec, TcpCnctSts * CnctStsPt, Vstr * ErrInfoVstrPt ) { return TcpClntWaitCnct( m_Pt, TmotMsec, CnctStsPt, ErrInfoVstrPt ); }
@@ -110,7 +110,7 @@ public:
 	TcpSrvrSoktCls() { m_Pt = NULL; }
 	~TcpSrvrSoktCls() { Dstoy( NULL ); }
 
-	int Init( const int32_t LclNodeAddrFmly, const Vstr * LclNodeNameVstrPt, const Vstr * LclNodeSrvcVstrPt, int MaxWait, int IsReuseLclNodeAddr, uint16_t TcpClntSoktNtwkTmotMsec, Vstr * ErrInfoVstrPt ) { return TcpSrvrInit( &m_Pt, LclNodeAddrFmly, LclNodeNameVstrPt, LclNodeSrvcVstrPt, MaxWait, IsReuseLclNodeAddr, TcpClntSoktNtwkTmotMsec, ErrInfoVstrPt ); }
+	int Init( const int32_t SugstLclNodeAddrFmly, const Vstr * LclNodeNameVstrPt, const Vstr * LclNodeSrvcVstrPt, int MaxWait, int IsReuseLclNodeAddr, uint16_t TcpClntSoktNtwkTmotMsec, Vstr * ErrInfoVstrPt ) { return TcpSrvrInit( &m_Pt, SugstLclNodeAddrFmly, LclNodeNameVstrPt, LclNodeSrvcVstrPt, MaxWait, IsReuseLclNodeAddr, TcpClntSoktNtwkTmotMsec, ErrInfoVstrPt ); }
 	int Dstoy( Vstr * ErrInfoVstrPt ) { int p_Rslt = TcpSrvrDstoy( m_Pt, ErrInfoVstrPt ); m_Pt = NULL; return p_Rslt; }
 
 	int Locked( Vstr * ErrInfoVstrPt ) { return TcpSrvrLocked( m_Pt, ErrInfoVstrPt ); }

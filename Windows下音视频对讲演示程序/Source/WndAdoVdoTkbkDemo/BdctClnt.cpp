@@ -9,6 +9,7 @@ int BdctClntInit( BdctClnt * BdctClntPt, int32_t CnctNumIsDecr, int32_t LclTkbkM
 	BdctClntPt->m_IsInit = 1; //设置已初始化广播客户端。
 	BdctClntPt->m_CnctNumIsDecr = CnctNumIsDecr; //设置连接序号是否递减。
 	BdctClntPt->m_LclTkbkMode = LclTkbkMode | ( ClntMediaPocsThrd::TkbkModeAdoInpt & ClntMediaPocsThrd::TkbkModeVdoInpt ); //设置本端对讲模式。
+	BdctClntPt->m_IsVibrate = 0; //设置广播客户端未已振动。
 
 	BdctClntPt->m_ClntMediaPocsThrdPt->m_UserBdctClntInitFuncPt( BdctClntPt->m_ClntMediaPocsThrdPt ); //调用用户定义的广播客户端初始化函数。
 	
@@ -287,9 +288,9 @@ int BdctClntCnctInfoSendTkbkModePkt( BdctClnt * BdctClntPt, BdctClnt::CnctInfo *
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
 
-	BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 0 ] = ( byte )ClntMediaPocsThrd::PktTypTkbkMode;
-	BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 1 ] = ( byte )CnctInfoPt->m_MyTkbkIdx;
-	BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 2 ] = ( byte )LclTkbkMode;
+	BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 0 ] = ( int8_t )ClntMediaPocsThrd::PktTypTkbkMode;
+	BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 1 ] = ( int8_t )CnctInfoPt->m_MyTkbkIdx;
+	BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 2 ] = ( int8_t )LclTkbkMode;
 	if( BdctClntCnctInfoSendPkt( BdctClntPt, CnctInfoPt, BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt, 3, 1, 1, BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 	{
 		if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "客户端媒体处理线程：广播客户端：连接%uzd：发送对讲模式包成功。对讲索引：%z32d。对讲模式：%z8s。" ), CnctInfoPt->m_Idx, CnctInfoPt->m_MyTkbkIdx, g_TkbkModeU8strArrPt[ LclTkbkMode ] );
@@ -359,16 +360,13 @@ void BdctClntCnctPocs( BdctClnt * BdctClntPt )
 			//用本端客户端套接字连接远端服务端套接字。
 			if( ( p_CnctInfoTmpPt->m_IsRqstDstoy == 0 ) && ( p_CnctInfoTmpPt->m_CurCnctSts <= ClntMediaPocsThrd::CnctStsWait ) ) //如果该连接未请求销毁，且当前连接状态为等待远端接受连接。
 			{
-				int p_RmtNodeAddrFamly; //存放远端节点的地址族，为4表示IPv4，为6表示IPv6，为0表示自动选择。
+				int p_RmtNodeAddrFmly; //存放远端节点的地址族，为4表示IPv4，为6表示IPv6，为0表示自动选择。
 
 				{ //设置远端节点的地址族。
-					ADDRINFOW * p_AddrInfoListPt;
-					if( GetAddrInfo( ( PCWSTR )p_CnctInfoTmpPt->m_RmtNodeNameVstrPt->m_StrPt, NULL, NULL, &p_AddrInfoListPt ) == 0 )
-					{
-						p_RmtNodeAddrFamly = ( p_AddrInfoListPt->ai_family == AF_INET ) ? 4 : ( p_AddrInfoListPt->ai_family == AF_INET6 ) ? 6 : 0;
-						FreeAddrInfo( p_AddrInfoListPt );
-					}
-					else p_RmtNodeAddrFamly = 0;
+					size_t p_PosChr;
+					VstrFindChr( p_CnctInfoTmpPt->m_RmtNodeNameVstrPt, 0, Cu8vstr( ":" ), &p_PosChr );
+					if( p_PosChr == SIZE_MAX ) p_RmtNodeAddrFmly = 4;
+					else p_RmtNodeAddrFmly = 6;
 				}
 
 				if( p_CnctInfoTmpPt->m_IsTcpOrAudpPrtcl == 0 ) //用本端Tcp协议客户端套接字连接远端Tcp协议服务端套接字。
@@ -395,7 +393,7 @@ void BdctClntCnctPocs( BdctClnt * BdctClntPt )
 						if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 						BdctClntPt->m_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( BdctClntPt->m_ClntMediaPocsThrdPt, BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 
-						if( TcpClntInit( &p_CnctInfoTmpPt->m_TcpClntSoktPt, p_RmtNodeAddrFamly, p_CnctInfoTmpPt->m_RmtNodeNameVstrPt, p_CnctInfoTmpPt->m_RmtNodeSrvcVstrPt, NULL, NULL, 5000, BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 ) //如果初始化本端Tcp协议客户端套接字，并连接远端Tcp协议服务端套接字失败。
+						if( TcpClntInit( &p_CnctInfoTmpPt->m_TcpClntSoktPt, p_RmtNodeAddrFmly, p_CnctInfoTmpPt->m_RmtNodeNameVstrPt, p_CnctInfoTmpPt->m_RmtNodeSrvcVstrPt, NULL, NULL, 5000, BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 ) //如果初始化本端Tcp协议客户端套接字，并连接远端Tcp协议服务端套接字失败。
 						{
 							VstrFmtIns( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "客户端媒体处理线程：广播客户端：连接%uzd：初始化本端Tcp协议客户端套接字，并连接远端Tcp协议服务端套接字[%vs:%vs]失败。原因：" ), p_CnctInfoTmpPt->m_Idx, p_CnctInfoTmpPt->m_RmtNodeNameVstrPt, p_CnctInfoTmpPt->m_RmtNodeSrvcVstrPt );
 							if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
@@ -502,7 +500,7 @@ void BdctClntCnctPocs( BdctClnt * BdctClntPt )
 
 					if( BdctClntPt->m_ClntMediaPocsThrdPt->m_AudpClntSoktPt == NULL ) //如果未初始化本端高级Udp协议客户端套接字。
 					{
-						if( AudpInit( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_LicnCodePt, &BdctClntPt->m_ClntMediaPocsThrdPt->m_AudpClntSoktPt, p_RmtNodeAddrFamly, NULL, NULL, 0, 5000, BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 ) //如果初始化本端高级Udp协议客户端套接字成功。
+						if( AudpInit( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_LicnCodePt, &BdctClntPt->m_ClntMediaPocsThrdPt->m_AudpClntSoktPt, p_RmtNodeAddrFmly, NULL, NULL, 0, 5000, BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 ) //如果初始化本端高级Udp协议客户端套接字成功。
 						{
 							if( AudpSetSendBufSz( BdctClntPt->m_ClntMediaPocsThrdPt->m_AudpClntSoktPt, 1024 * 1024, BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 ) //如果设置本端高级UDP协议套接字的发送缓冲区的大小失败。
 							{
@@ -528,7 +526,7 @@ void BdctClntCnctPocs( BdctClnt * BdctClntPt )
 								goto AudpClntSoktCnctOut;
 							}
 
-							VstrFmtCpy( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "客户端媒体处理线程：广播客户端：初始化本端高级Udp协议客户端套接字[%vs:%vs]成功。" ), p_CnctInfoTmpPt, BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_LclNodeAddrPt, BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_LclNodePortPt );
+							VstrFmtCpy( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "客户端媒体处理线程：广播客户端：初始化本端高级Udp协议客户端套接字[%vs:%vs]成功。" ), BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_LclNodeAddrPt, BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_LclNodePortPt );
 							if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 							BdctClntPt->m_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( BdctClntPt->m_ClntMediaPocsThrdPt, BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 						}
@@ -560,7 +558,7 @@ void BdctClntCnctPocs( BdctClnt * BdctClntPt )
 						if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 						BdctClntPt->m_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( BdctClntPt->m_ClntMediaPocsThrdPt, BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 
-						if( AudpCnct( BdctClntPt->m_ClntMediaPocsThrdPt->m_AudpClntSoktPt, p_RmtNodeAddrFamly, p_CnctInfoTmpPt->m_RmtNodeNameVstrPt, p_CnctInfoTmpPt->m_RmtNodeSrvcVstrPt, &p_CnctInfoTmpPt->m_AudpClntCnctIdx, BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 ) //如果用本端高级Udp协议客户端套接字连接远端高级Udp协议服务端套接字失败。
+						if( AudpCnct( BdctClntPt->m_ClntMediaPocsThrdPt->m_AudpClntSoktPt, p_RmtNodeAddrFmly, p_CnctInfoTmpPt->m_RmtNodeNameVstrPt, p_CnctInfoTmpPt->m_RmtNodeSrvcVstrPt, &p_CnctInfoTmpPt->m_AudpClntCnctIdx, BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 ) //如果用本端高级Udp协议客户端套接字连接远端高级Udp协议服务端套接字失败。
 						{
 							VstrFmtIns( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "客户端媒体处理线程：广播客户端：连接%uzd：用本端高级Udp协议客户端套接字连接远端高级Udp协议服务端套接字[%vs:%vs]失败。原因：" ), p_CnctInfoTmpPt->m_Idx, p_CnctInfoTmpPt->m_RmtNodeNameVstrPt, p_CnctInfoTmpPt->m_RmtNodeSrvcVstrPt );
 							if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
@@ -655,6 +653,12 @@ void BdctClntCnctPocs( BdctClnt * BdctClntPt )
 							{
 								if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "客户端媒体处理线程：广播客户端：连接%uzd：接收其他对讲索引包。对讲索引：%uz8d。" ), p_CnctInfoTmpPt->m_Idx, BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 1 ] );
 							}
+							
+							if( BdctClntPt->m_IsVibrate == 0 ) //如果广播客户端未振动。
+							{
+								BdctClntPt->m_ClntMediaPocsThrdPt->m_UserVibrateFuncPt( BdctClntPt->m_ClntMediaPocsThrdPt ); //如果是广播客户端的第一个连接，就调用用户定义的振动函数。
+								BdctClntPt->m_IsVibrate = 1; //设置广播客户端已振动。
+							}
 						}
 						else if( BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 0 ] == ClntMediaPocsThrd::PktTypTkbkMode ) //如果是对讲模式包。
 						{
@@ -709,6 +713,34 @@ void BdctClntCnctPocs( BdctClnt * BdctClntPt )
 							else //如果该视频输出帧为无图像活动。
 							{
 								if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "客户端媒体处理线程：广播客户端：连接%uzd：接收无图像活动的视频输出帧包。对讲索引：%uz8d。视频输出帧时间戳：%uz32d。总长度：%uzd。" ), p_CnctInfoTmpPt->m_Idx, BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 1 ], p_TmpUint32, p_PktLenByt );
+							}
+						}
+						else if( BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 0 ] == ClntMediaPocsThrd::PktTypTstNtwkDly ) //如果是测试网络延迟包。
+						{
+							if( p_PktLenByt < 1 + 1 ) //如果测试网络延迟包的长度小于1 + 1，表示没有对讲索引。
+							{
+								if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "客户端媒体处理线程：广播客户端：接收测试网络延迟包。长度为%uzd小于1 + 1，表示没有对讲索引，无法继续接收。" ), p_PktLenByt );
+								goto RecvPktOut;
+							}
+							if( BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 1 ] != p_CnctInfoTmpPt->m_MyTkbkIdx )
+							{
+								if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "客户端媒体处理线程：广播客户端：接收测试网络延迟包。索引为%z8d与我的对讲索引%z32d不一致，无法继续接收。" ), BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 1 ], p_CnctInfoTmpPt->m_MyTkbkIdx );
+								goto RecvPktOut;
+							}
+
+							if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "客户端媒体处理线程：广播客户端：接收测试网络延迟包。对讲索引：%z8d。总长度：%uzd。" ), BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 1 ], p_PktLenByt );
+
+							BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 0 ] = ( int8_t )ClntMediaPocsThrd::PktTypTstNtwkDlyRply; //设置测试网络延迟应答包。
+							if( BdctClntCnctInfoSendPkt( BdctClntPt, p_CnctInfoTmpPt, BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt, 2, 1, 1, BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
+							{
+								if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "客户端媒体处理线程：广播客户端：发送测试网络延迟应答包成功。对讲索引：%z32d。总长度：2。" ), p_CnctInfoTmpPt->m_MyTkbkIdx );
+							}
+							else
+							{
+								VstrFmtIns( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "客户端媒体处理线程：广播客户端：发送测试网络延迟应答包失败。对讲索引：%z32d。总长度：2。原因：" ), p_CnctInfoTmpPt->m_MyTkbkIdx );
+								if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+								if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsShowLog != 0 ) BdctClntPt->m_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( BdctClntPt->m_ClntMediaPocsThrdPt, BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+								goto RecvPktOut;
 							}
 						}
 						else if( BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 0 ] == ClntMediaPocsThrd::PktTypExit ) //如果是退出包。
@@ -766,10 +798,10 @@ void BdctClntCnctPocs( BdctClnt * BdctClntPt )
 //用户定义的读取音视频输入帧函数。
 void BdctClntUserReadAdoVdoInptFrm( BdctClnt * BdctClntPt,
 									short AdoInptPcmSrcFrmPt[], short AdoInptPcmRsltFrmPt[], long AdoInptPcmFrmLenUnit, int AdoInptPcmRsltFrmVoiceActSts,
-									byte AdoInptEncdRsltFrmPt[], long AdoInptEncdRsltFrmLenByt, int AdoInptEncdRsltFrmIsNeedTrans,
-									byte VdoInptNv21SrcFrmPt[], int VdoInptNv21SrcFrmWidthPt, int VdoInptNv21SrcFrmHeightPt, long VdoInptNv21SrcFrmLenByt,
-									byte VdoInptYu12RsltFrmPt[], int VdoInptYu12RsltFrmWidth, int VdoInptYu12RsltFrmHeight, long VdoInptYu12RsltFrmLenByt,
-									byte VdoInptEncdRsltFrmPt[], long VdoInptEncdRsltFrmLenByt )
+									uint8_t AdoInptEncdRsltFrmPt[], long AdoInptEncdRsltFrmLenByt, int AdoInptEncdRsltFrmIsNeedTrans,
+									uint8_t VdoInptNv21SrcFrmPt[], int VdoInptNv21SrcFrmWidthPt, int VdoInptNv21SrcFrmHeightPt, long VdoInptNv21SrcFrmLenByt,
+									uint8_t VdoInptYu12RsltFrmPt[], int VdoInptYu12RsltFrmWidth, int VdoInptYu12RsltFrmHeight, long VdoInptYu12RsltFrmLenByt,
+									uint8_t VdoInptEncdRsltFrmPt[], long VdoInptEncdRsltFrmLenByt )
 {
 	size_t p_PktLenByt = 0; //存放输入输出帧数据包的数据长度，单位字节。
 
@@ -839,7 +871,7 @@ void BdctClntUserReadAdoVdoInptFrm( BdctClnt * BdctClntPt,
 			}
 			else //如果最后发送的音频输入帧为无语音活动，无需发送。
 			{
-				if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "客户端媒体处理线程：广播客户端：本次音频输入帧为无语音活动，且最后发送的音频输入帧为无语音活动，无需发送。" ) );
+				if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "客户端媒体处理线程：广播客户端：本次音频输入帧为无语音活动，且最后发送的音频输入帧为无语音活动，无需发送。" ) );
 			}
 		}
 	}
@@ -889,11 +921,11 @@ void BdctClntUserReadAdoVdoInptFrm( BdctClnt * BdctClntPt,
 			BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 5 ] = ( int8_t )( ( BdctClntPt->m_LastSendVdoInptFrmTimeStamp & 0xFF000000 ) >> 24 );
 
 			BdctClntAllCnctSendAdoVdoPkt( BdctClntPt, BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt, p_PktLenByt, 1, 0 );
-			if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "客户端媒体处理线程：对讲客户端：发送有图像活动的视频输入帧包成功。视频输入帧时间戳：%uz32d。总长度：%d。类型：%d。" ), BdctClntPt->m_LastSendVdoInptFrmTimeStamp, p_PktLenByt, BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 10 ] & 0xff );
+			if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "客户端媒体处理线程：广播客户端：发送有图像活动的视频输入帧包成功。视频输入帧时间戳：%uz32d。总长度：%d。类型：%d。" ), BdctClntPt->m_LastSendVdoInptFrmTimeStamp, p_PktLenByt, BdctClntPt->m_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt[ 10 ] & 0xff );
 		}
 		else //如果本次视频输入帧为无图像活动，无需发送。
 		{
-			if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "客户端媒体处理线程：对讲客户端：本次视频输入帧为无图像活动，无需发送。" ) );
+			if( BdctClntPt->m_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "客户端媒体处理线程：广播客户端：本次视频输入帧为无图像活动，无需发送。" ) );
 		}
 	}
 }

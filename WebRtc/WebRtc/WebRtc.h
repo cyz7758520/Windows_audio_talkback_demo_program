@@ -83,6 +83,22 @@ __WEBRTC_DLLAPI__ int WebRtcNsDstoy( WebRtcNs * WebRtcNsPt );
 __WEBRTC_DLLAPI__ int WebRtcNsPocs( WebRtcNs * WebRtcNsPt, int16_t * FrmPt, int16_t * RsltFrmPt );
 
 
+typedef struct WebRtcAgc WebRtcAgc;
+
+__WEBRTC_DLLAPI__ int WebRtcAgcInit( WebRtcAgc * * WebRtcAgcPtPt, int32_t SmplRate, size_t FrmLenUnit, int32_t TargetLevelDbfs, int32_t CompressionGainDb, int32_t IsUseLimiter, Vstr * ErrInfoVstrPt );
+__WEBRTC_DLLAPI__ int WebRtcAgcDstoy( WebRtcAgc * WebRtcAgcPt );
+
+__WEBRTC_DLLAPI__ int WebRtcAgcPocs( WebRtcAgc * WebRtcAgcPt, int16_t * FrmPt, int16_t * RsltFrmPt );
+
+
+typedef struct WebRtcVad WebRtcVad;
+
+__WEBRTC_DLLAPI__ int WebRtcVadInit( WebRtcVad * * WebRtcVadPtPt, int32_t SmplRate, size_t FrmLenUnit, int32_t AggressivenessMode, Vstr * ErrInfoVstrPt );
+__WEBRTC_DLLAPI__ int WebRtcVadDstoy( WebRtcVad * WebRtcVadPt );
+
+__WEBRTC_DLLAPI__ int WebRtcVadPocs( WebRtcVad * WebRtcVadPt, int16_t * FrmPt, int32_t * VoiceActStsPt );
+
+
 __WEBRTC_DLLAPI__ int WebRtcResamplerInit( void * * WebRtcResamplerPtPt, int32_t BeforeSmplRate, int32_t AfterSmplRate, Vstr * ErrInfoVstrPt );
 __WEBRTC_DLLAPI__ int WebRtcResamplerDstoy( void * WebRtcResamplerPt );
 

@@ -136,6 +136,12 @@ __LIBYUV_DLLAPI__ int LibYUVPictrDrawToWnd( const uint8_t * SrcPictrPt, PictrFmt
 											HWND DstWndHdl,
 											Vstr * ErrInfoVstrPt );
 #endif
+#if( defined __HARMONY_NDK__ )
+__LIBYUV_DLLAPI__ int LibYUVPictrDrawToXComponent( const uint8_t * SrcPictrPt, PictrFmt SrcPictrFmt, int32_t SrcPictrWidth, int32_t SrcPictrHeight,
+												   const char * DstXComponentIdU8strPt,
+												   Vstr * ErrInfoVstrPt );
+#endif
+
 #ifdef __cplusplus
 }
 #endif

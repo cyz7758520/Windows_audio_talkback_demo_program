@@ -32,6 +32,9 @@ public:
 	//用户定义的显示Toast函数。
 	void UserShowToast( Vstr * InfoVstrPt );
 	
+	//用户定义的振动函数。
+	void UserVibrate();
+
 	//用户定义的服务端初始化函数。
 	void UserSrvrInit();
 

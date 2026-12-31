@@ -35,6 +35,7 @@ extern "C"
 #endif
 
 typedef struct MediaPocsThrd MediaPocsThrd;
+typedef struct WebRtcAgc WebRtcAgc;
 typedef struct WebRtcAecm WebRtcAecm;
 typedef struct WebRtcAec WebRtcAec;
 typedef struct WebRtcAec3 WebRtcAec3;
@@ -42,6 +43,7 @@ typedef struct SpeexWebRtcAec SpeexWebRtcAec;
 typedef struct WebRtcNsx WebRtcNsx;
 typedef struct WebRtcNs WebRtcNs;
 typedef struct RNNoise RNNoise;
+typedef struct WebRtcVad WebRtcVad;
 typedef struct AdoWavfm AdoWavfm;
 typedef struct SpeexEncd SpeexEncd;
 typedef struct WaveFileWriter WaveFileWriter;
@@ -61,6 +63,15 @@ typedef struct AdoInpt //存放音频输入。
 	
 	int32_t m_IsUseFirstSystemAecNsAgc; //存放是否使用第一种系统自带的声学回音消除器、噪音抑制器和自动增益控制器，为0表示不使用，为非0表示要使用。
 	int32_t m_IsUseSecondSystemAecNsAgc; //存放是否使用第二种系统自带的声学回音消除器、噪音抑制器和自动增益控制器，为0表示不使用，为非0表示要使用。
+
+	struct //存放WebRtc自动增益控制器。
+	{
+		int32_t m_IsUseWebRtcAgc; //存放是否使用WebRtc自动增益控制器，为非0表示要使用，为0表示不使用。
+		WebRtcAgc * m_Pt; //存放指针。
+		int32_t m_TargetLevelDbfs; //存放目标等级，单位为相对满刻度分贝，取值区间为[31,0]，为31表示最低-31 dBFS，为0表示最高0 dBFS，默认为3表示-3 dBFS。
+		int32_t m_CompressionGainDb; //存放压缩增益量，单位为分贝，取值区间为[0,90]，为0表示最低0 dB，为90表示最高90 dB，默认为9表示9 dB。
+		int32_t m_IsUseLimiter; //存放是否使用限制器，用于防止增益过大导致爆音，为0表示不使用，为1表示要使用，默认为要使用。
+	} m_WebRtcAgc;
 
 	int32_t m_UseWhatAec; //存放使用什么声学回音消除器，为0表示不使用，为1表示Speex声学回音消除器，为2表示WebRtc定点版声学回音消除器，为3表示WebRtc浮点版声学回音消除器，为4表示WebRtc第三版声学回音消除器，为5表示SpeexWebRtc三重声学回音消除器。
 	int32_t m_IsCanUseAec; //存放是否可以使用声学回音消除器，为0表示不可以，为非0表示可以。
@@ -125,14 +136,23 @@ typedef struct AdoInpt //存放音频输入。
 		int32_t m_SameRoomEchoMinDelay; //存放同一房间回音最小延迟，单位为毫秒，取值区间为[1,2147483647]。
 	} m_SpeexWebRtcAec;
 
-	int32_t m_UseWhatNs; //存放使用什么噪音抑制器，为0表示不使用，为1表示Speex预处理器的噪音抑制，为2表示WebRtc定点版噪音抑制器，为3表示WebRtc浮点版噪音抑制器，为4表示RNNoise噪音抑制器。
+	int32_t m_UseWhatNs; //存放使用什么噪音抑制器，为0表示不使用，为1表示Speex预处理器，为2表示WebRtc定点版噪音抑制器，为3表示WebRtc浮点版噪音抑制器，为4表示RNNoise噪音抑制器。
 
-	struct //存放Speex预处理器的噪音抑制。
+	struct //存放Speex预处理器。
 	{
+		SpeexPreprocessState * m_Pt; //存放指针。
 		int32_t m_IsUseNs; //存放是否使用噪音抑制，为非0表示要使用，为0表示不使用。
 		int32_t m_NoiseSupes; //存放在噪音抑制时，噪音最大衰减的分贝值，分贝值越小衰减越大，取值区间为[-2147483648,0]。
 		int32_t m_IsUseDereverb; //存放是否使用混响音消除，为非0表示要使用，为0表示不使用。
-	} m_SpeexPrpocsNs;
+		int32_t m_IsUseVad; //存放是否使用语音活动检测，为非0表示要使用，为0表示不使用。
+		int32_t m_VadProbStart; //存放在语音活动检测时，从无语音活动到有语音活动的判断百分比概率，概率越大越难判断为有语音活，取值区间为[0,100]。
+		int32_t m_VadProbCntu; //存放在语音活动检测时，从有语音活动到无语音活动的判断百分比概率，概率越大越容易判断为无语音活动，取值区间为[0,100]。
+		int32_t m_IsUseAgc; //存放是否使用自动增益控制，为非0表示要使用，为0表示不使用。
+		int32_t m_AgcLevel; //存放在自动增益控制时，增益的目标等级，目标等级越大增益越大，取值区间为[1,2147483647]。
+		int32_t m_AgcIncrement; //存放在自动增益控制时，每秒最大增益的分贝值，分贝值越大增益越大，取值区间为[0,2147483647]。
+		int32_t m_AgcDecrement; //存放在自动增益控制时，每秒最大减益的分贝值，分贝值越小减益越大，取值区间为[-2147483648,0]。
+		int32_t m_AgcMaxGain; //存放在自动增益控制时，最大增益的分贝值，分贝值越大增益越大，取值区间为[0,2147483647]。
+	} m_SpeexPrpocs;
 
 	struct //存放WebRtc定点版噪音抑制器。
 	{
@@ -151,20 +171,13 @@ typedef struct AdoInpt //存放音频输入。
 		RNNoise * m_Pt; //存放指针。
 	} m_RNNoise;
 	
-	struct //存放Speex预处理器。
+	struct //存放WebRtc语音活动检测器。
 	{
-		int32_t m_IsUseSpeexPrpocs; //存放是否使用Speex预处理器，为非0表示要使用，为0表示不使用。
-		SpeexPreprocessState * m_Pt; //存放指针。
-		int32_t m_IsUseVad; //存放是否使用语音活动检测，为非0表示要使用，为0表示不使用。
-		int32_t m_VadProbStart; //存放在语音活动检测时，从无语音活动到有语音活动的判断百分比概率，概率越大越难判断为有语音活，取值区间为[0,100]。
-		int32_t m_VadProbCntu; //存放在语音活动检测时，从有语音活动到无语音活动的判断百分比概率，概率越大越容易判断为无语音活动，取值区间为[0,100]。
-		int32_t m_IsUseAgc; //存放是否使用自动增益控制，为非0表示要使用，为0表示不使用。
-		int32_t m_AgcLevel; //存放在自动增益控制时，增益的目标等级，目标等级越大增益越大，取值区间为[1,2147483647]。
-		int32_t m_AgcIncrement; //存放在自动增益控制时，每秒最大增益的分贝值，分贝值越大增益越大，取值区间为[0,2147483647]。
-		int32_t m_AgcDecrement; //存放在自动增益控制时，每秒最大减益的分贝值，分贝值越小减益越大，取值区间为[-2147483648,0]。
-		int32_t m_AgcMaxGain; //存放在自动增益控制时，最大增益的分贝值，分贝值越大增益越大，取值区间为[0,2147483647]。
-	} m_SpeexPrpocs;
-
+		int32_t m_IsUseWebRtcVad; //存放是否使用WebRtc语音活动检测器，为非0表示要使用，为0表示不使用。
+		WebRtcVad * m_Pt; //存放指针。
+		int32_t m_AggressivenessMode; //存放激进模式，取值区间为[0,3]，为0表示最宽松判定语音活动，为3表示最严格判定语音活动，默认为0。
+	} m_WebRtcVad;
+	
 	int32_t m_UseWhatEncd; //存放使用什么编码器，为0表示Pcm原始数据，为1表示Speex编码器，为2表示Opus编码器。
 
 	struct //存放Speex编码器。
@@ -214,6 +227,7 @@ typedef struct AdoInpt //存放音频输入。
 		size_t m_PcmBufFrmLenUnit; //存放Pcm格式缓冲区帧的长度，单位为采样单元。
 		size_t m_PcmBufFrmLenByt; //存放Pcm格式缓冲区帧的长度，单位为字节。
 		SpeexResamplerState * m_PcmSrcFrmSpeexResamplerPt; //存放Pcm格式原始帧Speex重采样器的指针。
+		uint64_t m_CurFrmTimeStampMsec; //存放当前帧的时间戳，为帧的起始时间，单位为毫秒。用于判断是否需要补帧或丢帧。
 		int32_t m_IsMute; //存放是否静音，为0表示有声音，为非0表示静音。
 	} m_Dvc;
 	
@@ -229,24 +243,25 @@ typedef struct AdoInpt //存放音频输入。
 	{
 		int32_t m_IsInitThrdTmpVar; //存放是否初始化线程的临时变量。
 		Frm * m_PcmSrcFrmPt; //存放Pcm格式原始帧的指针。
-		uint64_t m_CurFrmTimeStampMsec; //存放当前帧的时间戳，为帧的起始时间，单位为毫秒。用于判断是否需要补帧或丢帧。
 		uint64_t m_AddOrDropFrmStartTimeStampMsec; //存放补帧或丢帧的起始时间戳，为帧的起始时间，单位为毫秒。用于判断是否需要补帧或丢帧。
 		Frm * m_AddPcmSrcFrmPt; //存放补的Pcm格式原始帧的指针。
+		int32_t m_IsSendAdoInptDvcClosMsg; //存放是否发送了音频输入设备关闭消息。
 		uint64_t m_LastTickMsec; //存放上次的嘀嗒钟，单位为毫秒。
 		uint64_t m_NowTickMsec; //存放本次的嘀嗒钟，单位为毫秒。
 
 		ThrdInfo * m_ThrdInfoPt; //存放线程信息的指针。
-		int32_t m_IsStartAdoOtptThrd; //存放是否开始音频输出线程，为0表示未开始，为1表示已开始。
 		int32_t m_ExitFlag; //存放退出标记，为0表示保持运行，为1表示请求退出。
 	} m_Thrd;
 } AdoInpt;
 
+int AdoInptWebRtcAgcInit( AdoInpt * AdoInptPt );
+void AdoInptWebRtcAgcDstoy( AdoInpt * AdoInptPt );
 int AdoInptAecInit( AdoInpt * AdoInptPt );
 void AdoInptAecDstoy( AdoInpt * AdoInptPt );
 int AdoInptNsInit( AdoInpt * AdoInptPt );
 void AdoInptNsDstoy( AdoInpt * AdoInptPt );
-int AdoInptSpeexPrpocsInit( AdoInpt * AdoInptPt );
-void AdoInptSpeexPrpocsDstoy( AdoInpt * AdoInptPt );
+int AdoInptWebRtcVadInit( AdoInpt * AdoInptPt );
+void AdoInptWebRtcVadDstoy( AdoInpt * AdoInptPt );
 int AdoInptEncdInit( AdoInpt * AdoInptPt );
 void AdoInptEncdDstoy( AdoInpt * AdoInptPt );
 int AdoInptWavfmInit( AdoInpt * AdoInptPt );

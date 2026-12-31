@@ -23,12 +23,13 @@ const char * const g_TkbkModeU8strArrPt[ 17 ] = {
 //客户端媒体处理线程初始化。
 int ClntMediaPocsThrdInit( ClntMediaPocsThrd * * ClntMediaPocsThrdPtPt, const void * LicnCodePt, void * UserDataPt,
 						   ClntMediaPocsThrd::ClntMediaPocsThrdUserInitFuncPt UserInitFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserDstoyFuncPt UserDstoyFuncPt,
-						   ClntMediaPocsThrd::ClntMediaPocsThrdUserPocsFuncPt UserPocsFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserMsgFuncPt UserMsgFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserDvcChgFuncPt UserDvcChgFuncPt,
+						   ClntMediaPocsThrd::ClntMediaPocsThrdUserPocsFuncPt UserPocsFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserMsgFuncPt UserMsgFuncPt,
+						   ClntMediaPocsThrd::ClntMediaPocsThrdUserShowLogFuncPt UserShowLogFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserShowToastFuncPt UserShowToastFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserVibrateFuncPt UserVibrateFuncPt,
+						   ClntMediaPocsThrd::ClntMediaPocsThrdUserAdoInptDvcChgFuncPt UserAdoInptDvcChgFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserAdoOtptDvcChgFuncPt UserAdoOtptDvcChgFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserVdoInptDvcChgFuncPt UserVdoInptDvcChgFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserVdoInptFrmSzChgFuncPt UserVdoInptFrmSzChgFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserVdoOtptFrmSzChgFuncPt UserVdoOtptFrmSzChgFuncPt,
 						   ClntMediaPocsThrd::ClntMediaPocsThrdUserReadAdoVdoInptFrmFuncPt UserReadAdoVdoInptFrmFuncPt,
 						   ClntMediaPocsThrd::ClntMediaPocsThrdUserWriteAdoOtptFrmFuncPt UserWriteAdoOtptFrmFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserGetAdoOtptFrmFuncPt UserGetAdoOtptFrmFuncPt,
 						   ClntMediaPocsThrd::ClntMediaPocsThrdUserWriteVdoOtptFrmFuncPt UserWriteVdoOtptFrmFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserGetVdoOtptFrmFuncPt UserGetVdoOtptFrmFuncPt,
-						   ClntMediaPocsThrd::ClntMediaPocsThrdUserShowLogFuncPt UserShowLogFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserShowToastFuncPt UserShowToastFuncPt,
-						   ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntCnctInitFuncPt UserTkbkClntCnctInitFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntCnctDstoyFuncPt UserTkbkClntCnctDstoyFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntCnctStsFuncPt UserTkbkClntCnctStsFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntMyTkbkIdxFuncPt UserTkbkClntMyTkbkIdxFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntLclTkbkModeFuncPt UserTkbkClntLclTkbkModeFuncPt,
+						   ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntCnctInitFuncPt UserTkbkClntCnctInitFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntCnctDstoyFuncPt UserTkbkClntCnctDstoyFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntCnctStsFuncPt UserTkbkClntCnctStsFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntMyTkbkIdxFuncPt UserTkbkClntMyTkbkIdxFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntSetLclTkbkModeFuncPt UserTkbkClntSetLclTkbkModeFuncPt,
 						   ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntTkbkInfoInitFuncPt UserTkbkClntTkbkInfoInitFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntTkbkInfoDstoyFuncPt UserTkbkClntTkbkInfoDstoyFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntTkbkInfoRmtTkbkModeFuncPt UserTkbkClntTkbkInfoRmtTkbkModeFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntTstNtwkDlyFuncPt UserTkbkClntTstNtwkDlyFuncPt,
 						   ClntMediaPocsThrd::ClntMediaPocsThrdUserBdctClntInitFuncPt UserBdctClntInitFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserBdctClntDstoyFuncPt UserBdctClntDstoyFuncPt,
 						   ClntMediaPocsThrd::ClntMediaPocsThrdUserBdctClntCnctInitFuncPt UserBdctClntCnctInitFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserBdctClntCnctDstoyFuncPt UserBdctClntCnctDstoyFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserBdctClntCnctStsFuncPt UserBdctClntCnctStsFuncPt,
@@ -55,7 +56,9 @@ int ClntMediaPocsThrdInit( ClntMediaPocsThrd * * ClntMediaPocsThrdPtPt, const vo
 	//初始化媒体处理线程。
 	if( MediaPocsThrdInit( &p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt, LicnCodePt, p_ClntMediaPocsThrdPt,
 						   ClntMediaPocsThrdUserInit, ClntMediaPocsThrdUserDstoy,
-						   ClntMediaPocsThrdUserPocs, ClntMediaPocsThrdUserMsg, ClntMediaPocsThrdUserDvcChg,
+						   ClntMediaPocsThrdUserPocs, ClntMediaPocsThrdUserMsg,
+						   ClntMediaPocsThrdUserShowLog, ClntMediaPocsThrdUserShowToast, ClntMediaPocsThrdUserVibrate,
+						   ClntMediaPocsThrdUserAdoInptDvcChg, ClntMediaPocsThrdUserAdoOtptDvcChg, ClntMediaPocsThrdUserVdoInptDvcChg, ClntMediaPocsThrdUserVdoInptFrmSzChg, ClntMediaPocsThrdUserVdoOtptFrmSzChg,
 						   ClntMediaPocsThrdUserReadAdoVdoInptFrm,
 						   ClntMediaPocsThrdUserWriteAdoOtptFrm, ClntMediaPocsThrdUserGetAdoOtptFrm,
 						   ClntMediaPocsThrdUserWriteVdoOtptFrm, ClntMediaPocsThrdUserGetVdoOtptFrm, ErrInfoVstrPt ) )
@@ -90,30 +93,22 @@ int ClntMediaPocsThrdInit( ClntMediaPocsThrd * * ClntMediaPocsThrdPtPt, const vo
 	//初始化客户端媒体处理线程。
 	if( VstrInit( &p_ClntMediaPocsThrdPt->m_Thrd.m_LclNodeAddrPt, , INET6_ADDRSTRLEN,  ) != 0 )
 	{
-		VstrCpy( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "创建本端节点地址动态字符串失败。原因：内存不足。" ), , );
-		if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
-		p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "创建本端节点地址动态字符串失败。原因：内存不足。" ), , );
 		goto Out;
 	}
 	if( VstrInit( &p_ClntMediaPocsThrdPt->m_Thrd.m_LclNodePortPt, , 6,  ) != 0 )
 	{
-		VstrCpy( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "创建本端节点端口动态字符串失败。原因：内存不足。" ), , );
-		if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
-		p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "创建本端节点端口动态字符串失败。原因：内存不足。" ), , );
 		goto Out;
 	}
 	if( VstrInit( &p_ClntMediaPocsThrdPt->m_Thrd.m_RmtNodeAddrPt, , INET6_ADDRSTRLEN,  ) != 0 )
 	{
-		VstrCpy( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "创建远端节点地址动态字符串失败。原因：内存不足。" ), , );
-		if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
-		p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "创建远端节点地址动态字符串失败。原因：内存不足。" ), , );
 		goto Out;
 	}
 	if( VstrInit( &p_ClntMediaPocsThrdPt->m_Thrd.m_RmtNodePortPt, , 6,  ) != 0 )
 	{
-		VstrCpy( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "创建远端节点端口动态字符串失败。原因：内存不足。" ), , );
-		if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
-		p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "创建远端节点端口动态字符串失败。原因：内存不足。" ), , );
 		goto Out;
 	}
 	if( p_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt == NULL )
@@ -121,9 +116,7 @@ int ClntMediaPocsThrdInit( ClntMediaPocsThrd * * ClntMediaPocsThrdPtPt, const vo
 		p_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt = ( int8_t * )malloc( 1024 * 1024 * 4 ); //创建临时数据的内存块。
 		if( p_ClntMediaPocsThrdPt->m_Thrd.m_TmpBytePt == NULL )
 		{
-			VstrCpy( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "创建临时数据的内存块失败。" ), , );
-			if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
-			p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+			VstrCpy( ErrInfoVstrPt, Cu8vstr( "创建临时数据的内存块失败。" ), , );
 			goto Out;
 		}
 		p_ClntMediaPocsThrdPt->m_Thrd.m_TmpByteSz = 1024 * 1024 * 4; //设置临时数据大小。
@@ -136,7 +129,11 @@ int ClntMediaPocsThrdInit( ClntMediaPocsThrd * * ClntMediaPocsThrdPtPt, const vo
 	
 	p_ClntMediaPocsThrdPt->m_UserPocsFuncPt = UserPocsFuncPt; //设置用户定义的处理函数的指针。
 	p_ClntMediaPocsThrdPt->m_UserMsgFuncPt = UserMsgFuncPt; //设置用户定义的消息函数的指针。
-	p_ClntMediaPocsThrdPt->m_UserDvcChgFuncPt = UserDvcChgFuncPt; //设置用户定义的设备改变函数的指针。
+	p_ClntMediaPocsThrdPt->m_UserAdoInptDvcChgFuncPt = UserAdoInptDvcChgFuncPt; //设置用户定义的音频输入设备改变函数的指针。
+	p_ClntMediaPocsThrdPt->m_UserAdoOtptDvcChgFuncPt = UserAdoOtptDvcChgFuncPt; //设置用户定义的音频输出设备改变函数的指针。
+	p_ClntMediaPocsThrdPt->m_UserVdoInptDvcChgFuncPt = UserVdoInptDvcChgFuncPt; //设置用户定义的视频输入设备改变函数的指针。
+	p_ClntMediaPocsThrdPt->m_UserVdoInptFrmSzChgFuncPt = UserVdoInptFrmSzChgFuncPt; //设置用户定义的视频输入帧的大小改变函数的指针。
+	p_ClntMediaPocsThrdPt->m_UserVdoOtptFrmSzChgFuncPt = UserVdoOtptFrmSzChgFuncPt; //设置用户定义的视频输出帧的大小改变函数的指针。
 	
 	p_ClntMediaPocsThrdPt->m_UserReadAdoVdoInptFrmFuncPt = UserReadAdoVdoInptFrmFuncPt; //设置用户定义的读取音视频输入帧函数的指针。
 
@@ -148,12 +145,13 @@ int ClntMediaPocsThrdInit( ClntMediaPocsThrd * * ClntMediaPocsThrdPtPt, const vo
 
 	p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt = UserShowLogFuncPt; //设置用户定义的显示日志函数的指针。
 	p_ClntMediaPocsThrdPt->m_UserShowToastFuncPt = UserShowToastFuncPt; //设置用户定义的显示Toast函数的指针。
+	p_ClntMediaPocsThrdPt->m_UserVibrateFuncPt = UserVibrateFuncPt; //设置用户定义的振动函数的指针。
 	
 	p_ClntMediaPocsThrdPt->m_UserTkbkClntCnctInitFuncPt = UserTkbkClntCnctInitFuncPt; //设置用户定义的对讲客户端连接初始化函数的指针。
 	p_ClntMediaPocsThrdPt->m_UserTkbkClntCnctDstoyFuncPt = UserTkbkClntCnctDstoyFuncPt; //设置用户定义的对讲客户端连接销毁函数的指针。
 	p_ClntMediaPocsThrdPt->m_UserTkbkClntCnctStsFuncPt = UserTkbkClntCnctStsFuncPt; //设置用户定义的对讲客户端连接状态函数的指针。
 	p_ClntMediaPocsThrdPt->m_UserTkbkClntMyTkbkIdxFuncPt = UserTkbkClntMyTkbkIdxFuncPt; //设置用户定义的对讲客户端我的对讲索引函数的指针。
-	p_ClntMediaPocsThrdPt->m_UserTkbkClntLclTkbkModeFuncPt = UserTkbkClntLclTkbkModeFuncPt; //设置用户定义的对讲客户端本端对讲模式函数的指针。
+	p_ClntMediaPocsThrdPt->m_UserTkbkClntSetLclTkbkModeFuncPt = UserTkbkClntSetLclTkbkModeFuncPt; //设置用户定义的对讲客户端设置本端对讲模式函数的指针。
 
 	p_ClntMediaPocsThrdPt->m_UserTkbkClntTkbkInfoInitFuncPt = UserTkbkClntTkbkInfoInitFuncPt; //设置用户定义的对讲客户端对讲信息初始化函数的指针。
 	p_ClntMediaPocsThrdPt->m_UserTkbkClntTkbkInfoDstoyFuncPt = UserTkbkClntTkbkInfoDstoyFuncPt; //设置用户定义的对讲客户端对讲信息销毁函数的指针。
@@ -219,11 +217,11 @@ int ClntMediaPocsThrdDstoy( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * ErrI
 	return p_Rslt;
 }
 
-//发送对讲客户端设置是否测试网络延迟消息。
-int ClntMediaPocsThrdSendTkbkClntSetIsTstNtwkDlyMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t IsTstNtwkDly, uint64_t SendIntvlMsec, Vstr * ErrInfoVstrPt )
+//客户端媒体处理线程的对讲客户端设置网络。
+int ClntMediaPocsThrdSetNtwk( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t TkbkClntXfrMode, int32_t MaxCnctTimes, int32_t IsReferRmtTkbkModeSetTkbkMode, int32_t IsAutoRqirExit, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	ClntMediaPocsThrd::ThrdMsgTkbkClntSetIsTstNtwkDly p_UserMsgTkbkClntSetIsTstNtwkDly;
+	ClntMediaPocsThrd::ThrdMsgSetNtwk p_ThrdMsgSetNtwk;
 	
 	//判断各个变量是否正确。
 	if( ClntMediaPocsThrdPt == NULL )
@@ -232,9 +230,11 @@ int ClntMediaPocsThrdSendTkbkClntSetIsTstNtwkDlyMsg( ClntMediaPocsThrd * ClntMed
 		goto Out;
 	}
 
-	p_UserMsgTkbkClntSetIsTstNtwkDly.m_IsTstNtwkDly = IsTstNtwkDly;
-	p_UserMsgTkbkClntSetIsTstNtwkDly.m_SendIntvlMsec = SendIntvlMsec;
-	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypTkbkClntSetIsTstNtwkDly, &p_UserMsgTkbkClntSetIsTstNtwkDly, sizeof( p_UserMsgTkbkClntSetIsTstNtwkDly ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgSetNtwk.m_TkbkClntXfrMode = TkbkClntXfrMode;
+	p_ThrdMsgSetNtwk.m_MaxCnctTimes = MaxCnctTimes;
+	p_ThrdMsgSetNtwk.m_IsReferRmtTkbkModeSetTkbkMode = IsReferRmtTkbkModeSetTkbkMode;
+	p_ThrdMsgSetNtwk.m_IsAutoRqirExit = IsAutoRqirExit;
+	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypSetNtwk, &p_ThrdMsgSetNtwk, sizeof( p_ThrdMsgSetNtwk ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送用户消息失败。原因：" ) );
 		goto Out;
@@ -250,11 +250,11 @@ int ClntMediaPocsThrdSendTkbkClntSetIsTstNtwkDlyMsg( ClntMediaPocsThrd * ClntMed
 	return p_Rslt;
 }
 
-//发送对讲客户端的连接初始化消息。
-int ClntMediaPocsThrdSendTkbkClntCnctInitMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt, Vstr * ErrInfoVstrPt )
+//客户端媒体处理线程的对讲客户端的接收输出帧设置要使用容器。
+int ClntMediaPocsThrdTkbkClntRecvOtptFrmSetUseCntnr( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	ClntMediaPocsThrd::ThrdMsgTkbkClntCnctInit p_UserMsgTkbkClntCnctInit;
+	ClntMediaPocsThrd::ThrdMsgTkbkClntRecvOtptFrmSetUseCntnr p_ThrdMsgRecvOtptFrmSetUseCntnr;
 	
 	//判断各个变量是否正确。
 	if( ClntMediaPocsThrdPt == NULL )
@@ -263,18 +263,114 @@ int ClntMediaPocsThrdSendTkbkClntCnctInitMsg( ClntMediaPocsThrd * ClntMediaPocsT
 		goto Out;
 	}
 
-	p_UserMsgTkbkClntCnctInit.m_IsTcpOrAudpPrtcl = IsTcpOrAudpPrtcl;
-	if( VstrInit( &p_UserMsgTkbkClntCnctInit.m_RmtNodeNameVstrPt, Utf8, , RmtNodeNameVstrPt ) != 0 )
+	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypTkbkClntRecvOtptFrmSetUseCntnr, &p_ThrdMsgRecvOtptFrmSetUseCntnr, sizeof( p_ThrdMsgRecvOtptFrmSetUseCntnr ), ErrInfoVstrPt ) != 0 )
+	{
+		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送用户消息失败。原因：" ) );
+		goto Out;
+	}
+
+	p_Rslt = 0; //设置本函数执行成功。
+
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+
+	}
+	return p_Rslt;
+}
+
+//客户端媒体处理线程的对讲客户端的接收输出帧设置要使用自适应抖动缓冲器。
+int ClntMediaPocsThrdTkbkClntRecvOtptFrmSetUseAjb( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t AAjbMinNeedBufFrmCnt, int32_t AAjbMaxNeedBufFrmCnt, int32_t AAjbMaxCntuLostFrmCnt, float AAjbAdaptSensitivity, int32_t VAjbMinNeedBufFrmCnt, int32_t VAjbMaxNeedBufFrmCnt, float VAjbAdaptSensitivity, Vstr * ErrInfoVstrPt )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	ClntMediaPocsThrd::ThrdMsgTkbkClntRecvOtptFrmSetUseAjb p_ThrdMsgRecvOtptFrmSetUseAjb;
+	
+	//判断各个变量是否正确。
+	if( ClntMediaPocsThrdPt == NULL )
+	{
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "客户端媒体处理线程的指针不正确。" ), , );
+		goto Out;
+	}
+
+	p_ThrdMsgRecvOtptFrmSetUseAjb.m_AAjbMinNeedBufFrmCnt = AAjbMinNeedBufFrmCnt;
+	p_ThrdMsgRecvOtptFrmSetUseAjb.m_AAjbMaxNeedBufFrmCnt = AAjbMaxNeedBufFrmCnt;
+	p_ThrdMsgRecvOtptFrmSetUseAjb.m_AAjbMaxCntuLostFrmCnt = AAjbMaxCntuLostFrmCnt;
+	p_ThrdMsgRecvOtptFrmSetUseAjb.m_AAjbAdaptSensitivity = AAjbAdaptSensitivity;
+	p_ThrdMsgRecvOtptFrmSetUseAjb.m_VAjbMinNeedBufFrmCnt = VAjbMinNeedBufFrmCnt;
+	p_ThrdMsgRecvOtptFrmSetUseAjb.m_VAjbMaxNeedBufFrmCnt = VAjbMaxNeedBufFrmCnt;
+	p_ThrdMsgRecvOtptFrmSetUseAjb.m_VAjbAdaptSensitivity = VAjbAdaptSensitivity;
+	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypTkbkClntRecvOtptFrmSetUseAjb, &p_ThrdMsgRecvOtptFrmSetUseAjb, sizeof( p_ThrdMsgRecvOtptFrmSetUseAjb ), ErrInfoVstrPt ) != 0 )
+	{
+		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送用户消息失败。原因：" ) );
+		goto Out;
+	}
+
+	p_Rslt = 0; //设置本函数执行成功。
+
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+
+	}
+	return p_Rslt;
+}
+
+//客户端媒体处理线程的对讲客户端设置是否测试网络延迟。
+int ClntMediaPocsThrdTkbkClntSetIsTstNtwkDly( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t IsTstNtwkDly, uint64_t SendIntvlMsec, Vstr * ErrInfoVstrPt )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	ClntMediaPocsThrd::ThrdMsgTkbkClntSetIsTstNtwkDly p_ThrdMsgTkbkClntSetIsTstNtwkDly;
+	
+	//判断各个变量是否正确。
+	if( ClntMediaPocsThrdPt == NULL )
+	{
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "客户端媒体处理线程的指针不正确。" ), , );
+		goto Out;
+	}
+
+	p_ThrdMsgTkbkClntSetIsTstNtwkDly.m_IsTstNtwkDly = IsTstNtwkDly;
+	p_ThrdMsgTkbkClntSetIsTstNtwkDly.m_SendIntvlMsec = SendIntvlMsec;
+	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypTkbkClntSetIsTstNtwkDly, &p_ThrdMsgTkbkClntSetIsTstNtwkDly, sizeof( p_ThrdMsgTkbkClntSetIsTstNtwkDly ), ErrInfoVstrPt ) != 0 )
+	{
+		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送用户消息失败。原因：" ) );
+		goto Out;
+	}
+
+	p_Rslt = 0; //设置本函数执行成功。
+
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+
+	}
+	return p_Rslt;
+}
+
+//客户端媒体处理线程的对讲客户端的连接初始化。
+int ClntMediaPocsThrdTkbkClntCnctInit( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt, Vstr * ErrInfoVstrPt )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	ClntMediaPocsThrd::ThrdMsgTkbkClntCnctInit p_ThrdMsgTkbkClntCnctInit;
+	
+	//判断各个变量是否正确。
+	if( ClntMediaPocsThrdPt == NULL )
+	{
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "客户端媒体处理线程的指针不正确。" ), , );
+		goto Out;
+	}
+
+	p_ThrdMsgTkbkClntCnctInit.m_IsTcpOrAudpPrtcl = IsTcpOrAudpPrtcl;
+	if( VstrInit( &p_ThrdMsgTkbkClntCnctInit.m_RmtNodeNameVstrPt, Utf8, , RmtNodeNameVstrPt ) != 0 )
 	{
 		VstrCpy( ErrInfoVstrPt, Cu8vstr( "设置远端套接字绑定的远端节点名称动态字符串失败。" ), , );
 		goto Out;
 	}
-	if( VstrInit( &p_UserMsgTkbkClntCnctInit.m_RmtNodeSrvcVstrPt, Utf8, , RmtNodeSrvcVstrPt ) != 0 )
+	if( VstrInit( &p_ThrdMsgTkbkClntCnctInit.m_RmtNodeSrvcVstrPt, Utf8, , RmtNodeSrvcVstrPt ) != 0 )
 	{
 		VstrCpy( ErrInfoVstrPt, Cu8vstr( "设置远端套接字绑定的远端节点服务动态字符串失败。" ), , );
 		goto Out;
 	}
-	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypTkbkClntCnctInit, &p_UserMsgTkbkClntCnctInit, sizeof( p_UserMsgTkbkClntCnctInit ), ErrInfoVstrPt ) != 0 )
+	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypTkbkClntCnctInit, &p_ThrdMsgTkbkClntCnctInit, sizeof( p_ThrdMsgTkbkClntCnctInit ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送用户消息失败。原因：" ) );
 		goto Out;
@@ -290,11 +386,11 @@ int ClntMediaPocsThrdSendTkbkClntCnctInitMsg( ClntMediaPocsThrd * ClntMediaPocsT
 	return p_Rslt;
 }
 
-//发送对讲客户端的连接销毁消息。
-int ClntMediaPocsThrdSendTkbkClntCnctDstoyMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt )
+//客户端媒体处理线程的对讲客户端的连接销毁。
+int ClntMediaPocsThrdTkbkClntCnctDstoy( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	ClntMediaPocsThrd::ThrdMsgTkbkClntCnctDstoy p_UserMsgTkbkClntCnctDstoy;
+	ClntMediaPocsThrd::ThrdMsgTkbkClntCnctDstoy p_ThrdMsgTkbkClntCnctDstoy;
 	
 	//判断各个变量是否正确。
 	if( ClntMediaPocsThrdPt == NULL )
@@ -303,7 +399,7 @@ int ClntMediaPocsThrdSendTkbkClntCnctDstoyMsg( ClntMediaPocsThrd * ClntMediaPocs
 		goto Out;
 	}
 
-	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypTkbkClntCnctDstoy, &p_UserMsgTkbkClntCnctDstoy, sizeof( p_UserMsgTkbkClntCnctDstoy ), ErrInfoVstrPt ) != 0 )
+	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypTkbkClntCnctDstoy, &p_ThrdMsgTkbkClntCnctDstoy, sizeof( p_ThrdMsgTkbkClntCnctDstoy ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送用户消息失败。原因：" ) );
 		goto Out;
@@ -319,11 +415,11 @@ int ClntMediaPocsThrdSendTkbkClntCnctDstoyMsg( ClntMediaPocsThrd * ClntMediaPocs
 	return p_Rslt;
 }
 
-//发送对讲客户端的本端对讲模式消息。
-int ClntMediaPocsThrdSendTkbkClntLclTkbkModeMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t LclTkbkMode, Vstr * ErrInfoVstrPt )
+//客户端媒体处理线程的对讲客户端的设置本端对讲模式。
+int ClntMediaPocsThrdTkbkClntSetLclTkbkMode( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t LclTkbkMode, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	ClntMediaPocsThrd::ThrdMsgTkbkClntLclTkbkMode p_UserMsgTkbkClntLclTkbkMode;
+	ClntMediaPocsThrd::ThrdMsgTkbkClntLclTkbkMode p_ThrdMsgTkbkClntLclTkbkMode;
 	
 	//判断各个变量是否正确。
 	if( ClntMediaPocsThrdPt == NULL )
@@ -332,8 +428,8 @@ int ClntMediaPocsThrdSendTkbkClntLclTkbkModeMsg( ClntMediaPocsThrd * ClntMediaPo
 		goto Out;
 	}
 
-	p_UserMsgTkbkClntLclTkbkMode.m_LclTkbkMode = LclTkbkMode;
-	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypTkbkClntLclTkbkMode, &p_UserMsgTkbkClntLclTkbkMode, sizeof( p_UserMsgTkbkClntLclTkbkMode ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgTkbkClntLclTkbkMode.m_LclTkbkMode = LclTkbkMode;
+	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypTkbkClntLclTkbkMode, &p_ThrdMsgTkbkClntLclTkbkMode, sizeof( p_ThrdMsgTkbkClntLclTkbkMode ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送用户消息失败。原因：" ) );
 		goto Out;
@@ -349,11 +445,11 @@ int ClntMediaPocsThrdSendTkbkClntLclTkbkModeMsg( ClntMediaPocsThrd * ClntMediaPo
 	return p_Rslt;
 }
 
-//发送对讲客户端的一键即按即通按钮按下消息。
-int ClntMediaPocsThrdSendTkbkClntPttBtnDownMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt )
+//客户端媒体处理线程的对讲客户端的一键即按即通按钮按下。
+int ClntMediaPocsThrdTkbkClntPttBtnDown( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	ClntMediaPocsThrd::ThrdMsgTkbkClntPttBtnDown p_UserMsgTkbkClntPttBtnDown;
+	ClntMediaPocsThrd::ThrdMsgTkbkClntPttBtnDown p_ThrdMsgTkbkClntPttBtnDown;
 	
 	//判断各个变量是否正确。
 	if( ClntMediaPocsThrdPt == NULL )
@@ -362,7 +458,7 @@ int ClntMediaPocsThrdSendTkbkClntPttBtnDownMsg( ClntMediaPocsThrd * ClntMediaPoc
 		goto Out;
 	}
 
-	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypTkbkClntPttBtnDown, &p_UserMsgTkbkClntPttBtnDown, sizeof( p_UserMsgTkbkClntPttBtnDown ), ErrInfoVstrPt ) != 0 )
+	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypTkbkClntPttBtnDown, &p_ThrdMsgTkbkClntPttBtnDown, sizeof( p_ThrdMsgTkbkClntPttBtnDown ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送用户消息失败。原因：" ) );
 		goto Out;
@@ -378,11 +474,11 @@ int ClntMediaPocsThrdSendTkbkClntPttBtnDownMsg( ClntMediaPocsThrd * ClntMediaPoc
 	return p_Rslt;
 }
 
-//发送对讲客户端的一键即按即通按钮弹起消息。
-int ClntMediaPocsThrdSendTkbkClntPttBtnUpMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt )
+//客户端媒体处理线程的对讲客户端的一键即按即通按钮弹起。
+int ClntMediaPocsThrdTkbkClntPttBtnUp( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	ClntMediaPocsThrd::ThrdMsgTkbkClntPttBtnUp p_UserMsgTkbkClntPttBtnUp;
+	ClntMediaPocsThrd::ThrdMsgTkbkClntPttBtnUp p_ThrdMsgTkbkClntPttBtnUp;
 	
 	//判断各个变量是否正确。
 	if( ClntMediaPocsThrdPt == NULL )
@@ -391,7 +487,7 @@ int ClntMediaPocsThrdSendTkbkClntPttBtnUpMsg( ClntMediaPocsThrd * ClntMediaPocsT
 		goto Out;
 	}
 
-	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypTkbkClntPttBtnUp, &p_UserMsgTkbkClntPttBtnUp, sizeof( p_UserMsgTkbkClntPttBtnUp ), ErrInfoVstrPt ) != 0 )
+	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypTkbkClntPttBtnUp, &p_ThrdMsgTkbkClntPttBtnUp, sizeof( p_ThrdMsgTkbkClntPttBtnUp ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送用户消息失败。原因：" ) );
 		goto Out;
@@ -407,11 +503,11 @@ int ClntMediaPocsThrdSendTkbkClntPttBtnUpMsg( ClntMediaPocsThrd * ClntMediaPocsT
 	return p_Rslt;
 }
 
-//发送广播客户端初始化消息。
-int ClntMediaPocsThrdSendBdctClntInitMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t CnctNumIsDecr, int32_t LclTkbkMode, Vstr * ErrInfoVstrPt )
+//客户端媒体处理线程的广播客户端初始化。
+int ClntMediaPocsThrdBdctClntInit( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t CnctNumIsDecr, int32_t LclTkbkMode, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	ClntMediaPocsThrd::ThrdMsgBdctClntInit p_UserMsgBdctClntInit;
+	ClntMediaPocsThrd::ThrdMsgBdctClntInit p_ThrdMsgBdctClntInit;
 	
 	//判断各个变量是否正确。
 	if( ClntMediaPocsThrdPt == NULL )
@@ -420,9 +516,9 @@ int ClntMediaPocsThrdSendBdctClntInitMsg( ClntMediaPocsThrd * ClntMediaPocsThrdP
 		goto Out;
 	}
 
-	p_UserMsgBdctClntInit.m_CnctNumIsDecr = CnctNumIsDecr;
-	p_UserMsgBdctClntInit.m_LclTkbkMode = LclTkbkMode;
-	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypBdctClntInit, &p_UserMsgBdctClntInit, sizeof( p_UserMsgBdctClntInit ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgBdctClntInit.m_CnctNumIsDecr = CnctNumIsDecr;
+	p_ThrdMsgBdctClntInit.m_LclTkbkMode = LclTkbkMode;
+	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypBdctClntInit, &p_ThrdMsgBdctClntInit, sizeof( p_ThrdMsgBdctClntInit ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送用户消息失败。原因：" ) );
 		goto Out;
@@ -438,11 +534,11 @@ int ClntMediaPocsThrdSendBdctClntInitMsg( ClntMediaPocsThrd * ClntMediaPocsThrdP
 	return p_Rslt;
 }
 
-//发送广播客户端销毁消息。
-int ClntMediaPocsThrdSendBdctClntDstoyMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt )
+//客户端媒体处理线程的广播客户端销毁。
+int ClntMediaPocsThrdBdctClntDstoy( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	ClntMediaPocsThrd::ThrdMsgBdctClntDstoy p_UserMsgBdctClntDstoy;
+	ClntMediaPocsThrd::ThrdMsgBdctClntDstoy p_ThrdMsgBdctClntDstoy;
 	
 	//判断各个变量是否正确。
 	if( ClntMediaPocsThrdPt == NULL )
@@ -451,7 +547,7 @@ int ClntMediaPocsThrdSendBdctClntDstoyMsg( ClntMediaPocsThrd * ClntMediaPocsThrd
 		goto Out;
 	}
 
-	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypBdctClntDstoy, &p_UserMsgBdctClntDstoy, sizeof( p_UserMsgBdctClntDstoy ), ErrInfoVstrPt ) != 0 )
+	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypBdctClntDstoy, &p_ThrdMsgBdctClntDstoy, sizeof( p_ThrdMsgBdctClntDstoy ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送用户消息失败。原因：" ) );
 		goto Out;
@@ -467,11 +563,11 @@ int ClntMediaPocsThrdSendBdctClntDstoyMsg( ClntMediaPocsThrd * ClntMediaPocsThrd
 	return p_Rslt;
 }
 
-//发送广播客户端的连接初始化消息。
-int ClntMediaPocsThrdSendBdctClntCnctInitMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt, Vstr * ErrInfoVstrPt )
+//客户端媒体处理线程的广播客户端的连接初始化。
+int ClntMediaPocsThrdBdctClntCnctInit( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	ClntMediaPocsThrd::ThrdMsgBdctClntCnctInit p_UserMsgBdctClntCnctInit;
+	ClntMediaPocsThrd::ThrdMsgBdctClntCnctInit p_ThrdMsgBdctClntCnctInit;
 	
 	//判断各个变量是否正确。
 	if( ClntMediaPocsThrdPt == NULL )
@@ -480,18 +576,18 @@ int ClntMediaPocsThrdSendBdctClntCnctInitMsg( ClntMediaPocsThrd * ClntMediaPocsT
 		goto Out;
 	}
 
-	p_UserMsgBdctClntCnctInit.m_IsTcpOrAudpPrtcl = IsTcpOrAudpPrtcl;
-	if( VstrInit( &p_UserMsgBdctClntCnctInit.m_RmtNodeNameVstrPt, Utf8, , RmtNodeNameVstrPt ) != 0 )
+	p_ThrdMsgBdctClntCnctInit.m_IsTcpOrAudpPrtcl = IsTcpOrAudpPrtcl;
+	if( VstrInit( &p_ThrdMsgBdctClntCnctInit.m_RmtNodeNameVstrPt, Utf8, , RmtNodeNameVstrPt ) != 0 )
 	{
 		VstrCpy( ErrInfoVstrPt, Cu8vstr( "设置远端套接字绑定的远端节点名称动态字符串失败。" ), , );
 		goto Out;
 	}
-	if( VstrInit( &p_UserMsgBdctClntCnctInit.m_RmtNodeSrvcVstrPt, Utf8, , RmtNodeSrvcVstrPt ) != 0 )
+	if( VstrInit( &p_ThrdMsgBdctClntCnctInit.m_RmtNodeSrvcVstrPt, Utf8, , RmtNodeSrvcVstrPt ) != 0 )
 	{
 		VstrCpy( ErrInfoVstrPt, Cu8vstr( "设置远端套接字绑定的远端节点服务动态字符串失败。" ), , );
 		goto Out;
 	}
-	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypBdctClntCnctInit, &p_UserMsgBdctClntCnctInit, sizeof( p_UserMsgBdctClntCnctInit ), ErrInfoVstrPt ) != 0 )
+	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypBdctClntCnctInit, &p_ThrdMsgBdctClntCnctInit, sizeof( p_ThrdMsgBdctClntCnctInit ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送用户消息失败。原因：" ) );
 		goto Out;
@@ -507,11 +603,11 @@ int ClntMediaPocsThrdSendBdctClntCnctInitMsg( ClntMediaPocsThrd * ClntMediaPocsT
 	return p_Rslt;
 }
 
-//发送广播客户端的连接销毁消息。
-int ClntMediaPocsThrdSendBdctClntCnctDstoyMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t CnctNum, Vstr * ErrInfoVstrPt )
+//客户端媒体处理线程的广播客户端的连接销毁。
+int ClntMediaPocsThrdBdctClntCnctDstoy( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t CnctNum, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	ClntMediaPocsThrd::ThrdMsgBdctClntCnctDstoy p_UserMsgBdctClntCnctDstoy;
+	ClntMediaPocsThrd::ThrdMsgBdctClntCnctDstoy p_ThrdMsgBdctClntCnctDstoy;
 	
 	//判断各个变量是否正确。
 	if( ClntMediaPocsThrdPt == NULL )
@@ -520,8 +616,8 @@ int ClntMediaPocsThrdSendBdctClntCnctDstoyMsg( ClntMediaPocsThrd * ClntMediaPocs
 		goto Out;
 	}
 
-	p_UserMsgBdctClntCnctDstoy.m_CnctNum = CnctNum;
-	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypBdctClntCnctDstoy, &p_UserMsgBdctClntCnctDstoy, sizeof( p_UserMsgBdctClntCnctDstoy ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgBdctClntCnctDstoy.m_CnctNum = CnctNum;
+	if( MediaPocsThrdSendUserMsg( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, IsBlockWait, ClntMediaPocsThrd::ThrdMsgTypBdctClntCnctDstoy, &p_ThrdMsgBdctClntCnctDstoy, sizeof( p_ThrdMsgBdctClntCnctDstoy ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送用户消息失败。原因：" ) );
 		goto Out;
@@ -586,11 +682,11 @@ void ClntMediaPocsThrdIsAutoRqirExit( ClntMediaPocsThrd * ClntMediaPocsThrdPt, V
 	{
 		if( ( ClntMediaPocsThrdPt->m_TkbkClnt.m_CnctIsInit == 0 ) && ( ClntMediaPocsThrdPt->m_BdctClnt.m_IsInit == 0 ) )
 		{
-			MediaPocsThrdRqirExit( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, 0, 1, NULL );
+			MediaPocsThrdRqirExit( ClntMediaPocsThrdPt->m_MediaPocsThrdPt, 0, NULL );
 
 			VstrCpy( ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "客户端媒体处理线程：所有连接已销毁，自动请求退出。" ), , );
 			if( ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
-			ClntMediaPocsThrdPt->m_UserShowLogFuncPt( ClntMediaPocsThrdPt, ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+			if( ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsShowLog != 0 ) ClntMediaPocsThrdPt->m_UserShowLogFuncPt( ClntMediaPocsThrdPt, ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 		}
 	}
 	
@@ -753,7 +849,7 @@ void __cdecl ClntMediaPocsThrdUserDstoy( MediaPocsThrd * MediaPocsThrdPt )
 
 		VstrCpy( MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "客户端媒体处理线程：关闭并销毁本端高级Udp协议客户端套接字成功。" ), , );
 		if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( MediaPocsThrdPt->m_ErrInfoVstrPt );
-		p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+		if( MediaPocsThrdPt->m_IsShowLog != 0 ) p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 	}
 
 	p_ClntMediaPocsThrdPt->m_UserDstoyFuncPt( p_ClntMediaPocsThrdPt ); //调用用户定义的销毁函数。
@@ -798,10 +894,116 @@ int __cdecl ClntMediaPocsThrdUserMsg( MediaPocsThrd * MediaPocsThrdPt, unsigned 
 
 	switch( MsgTyp )
 	{
+		case ClntMediaPocsThrd::ThrdMsgTypSetNtwk:
+		{
+			ClntMediaPocsThrd::ThrdMsgSetNtwk * p_ThrdMsgSetNtwkPt = ( ClntMediaPocsThrd::ThrdMsgSetNtwk * )MsgParmPt;
+
+			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_XfrMode = p_ThrdMsgSetNtwkPt->m_TkbkClntXfrMode; //设置对讲客户端的传输模式。
+			p_ClntMediaPocsThrdPt->m_MaxCnctTimes = p_ThrdMsgSetNtwkPt->m_MaxCnctTimes; //设置最大连接次数。
+			p_ClntMediaPocsThrdPt->m_IsReferRmtTkbkModeSetTkbkMode = p_ThrdMsgSetNtwkPt->m_IsReferRmtTkbkModeSetTkbkMode; //设置是否参考远端对讲模式来设置对讲模式。
+			p_ClntMediaPocsThrdPt->m_IsAutoRqirExit = p_ThrdMsgSetNtwkPt->m_IsAutoRqirExit; //设置是否自动请求退出。
+
+			break;
+		}
+		case ClntMediaPocsThrd::ThrdMsgTypTkbkClntRecvOtptFrmSetUseCntnr:
+		{
+			ClntMediaPocsThrd::ThrdMsgTkbkClntRecvOtptFrmSetUseCntnr * p_ThrdMsgTkbkClntRecvOtptFrmSetUseCntnrPt = ( ClntMediaPocsThrd::ThrdMsgTkbkClntRecvOtptFrmSetUseCntnr * )MsgParmPt;
+			int32_t p_IsTcpOrAudpPrtcl;
+			Vstr * p_RmtNodeNameVstrPt = NULL;
+			Vstr * p_RmtNodeSrvcVstrPt = NULL;
+
+			if( p_ClntMediaPocsThrdPt->m_TkbkClnt.m_CnctIsInit != 0 )
+			{
+				p_IsTcpOrAudpPrtcl = p_ClntMediaPocsThrdPt->m_TkbkClnt.m_IsTcpOrAudpPrtcl;
+				if( VstrInit( &p_RmtNodeNameVstrPt, Utf16, , p_ClntMediaPocsThrdPt->m_TkbkClnt.m_RmtNodeNameVstrPt ) != 0 ) //设置远端套接字绑定的远端节点名称动态字符串的指针。
+				{
+					if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "客户端媒体处理线程：初始化远端套接字绑定的远端节点名称动态字符串失败。" ) );
+					goto OutTkbkClntRecvOtptFrmSetUseCntnr;
+				}
+				if( VstrInit( &p_RmtNodeSrvcVstrPt, Utf16, , p_ClntMediaPocsThrdPt->m_TkbkClnt.m_RmtNodeSrvcVstrPt ) != 0 ) //设置远端套接字绑定的远端节点服务动态字符串的指针。
+				{
+					if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "客户端媒体处理线程：初始化远端套接字绑定的远端节点名称动态字符串失败。" ) );
+					goto OutTkbkClntRecvOtptFrmSetUseCntnr;
+				}
+				TkbkClntCnctInfoDstoy( &p_ClntMediaPocsThrdPt->m_TkbkClnt );
+			}
+
+			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_UseWhatRecvOtptFrm = 0;
+			
+			if( p_ClntMediaPocsThrdPt->m_TkbkClnt.m_CnctIsInit != 0 )
+			{
+				TkbkClntCnctInfoInit( &p_ClntMediaPocsThrdPt->m_TkbkClnt, p_IsTcpOrAudpPrtcl, p_RmtNodeNameVstrPt, p_RmtNodeSrvcVstrPt );
+			}
+
+			OutTkbkClntRecvOtptFrmSetUseCntnr:
+			if( p_RmtNodeNameVstrPt != NULL )
+			{
+				VstrDstoy( p_RmtNodeNameVstrPt );
+				p_RmtNodeNameVstrPt = NULL;
+			}
+			if( p_RmtNodeSrvcVstrPt != NULL )
+			{
+				VstrDstoy( p_RmtNodeSrvcVstrPt );
+				p_RmtNodeSrvcVstrPt = NULL;
+			}
+			break;
+		}
+		case ClntMediaPocsThrd::ThrdMsgTypTkbkClntRecvOtptFrmSetUseAjb:
+		{
+			ClntMediaPocsThrd::ThrdMsgTkbkClntRecvOtptFrmSetUseAjb * p_ThrdMsgTkbkClntRecvOtptFrmSetUseAjbPt = ( ClntMediaPocsThrd::ThrdMsgTkbkClntRecvOtptFrmSetUseAjb * )MsgParmPt;
+			int32_t p_IsTcpOrAudpPrtcl;
+			Vstr * p_RmtNodeNameVstrPt = NULL;
+			Vstr * p_RmtNodeSrvcVstrPt = NULL;
+
+			if( p_ClntMediaPocsThrdPt->m_TkbkClnt.m_CnctIsInit != 0 )
+			{
+				p_IsTcpOrAudpPrtcl = p_ClntMediaPocsThrdPt->m_TkbkClnt.m_IsTcpOrAudpPrtcl;
+				if( VstrInit( &p_RmtNodeNameVstrPt, Utf16, , p_ClntMediaPocsThrdPt->m_TkbkClnt.m_RmtNodeNameVstrPt ) != 0 ) //设置远端套接字绑定的远端节点名称动态字符串的指针。
+				{
+					if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "客户端媒体处理线程：初始化远端套接字绑定的远端节点名称动态字符串失败。" ) );
+					goto OutTkbkClntRecvOtptFrmSetUseAjb;
+				}
+				if( VstrInit( &p_RmtNodeSrvcVstrPt, Utf16, , p_ClntMediaPocsThrdPt->m_TkbkClnt.m_RmtNodeSrvcVstrPt ) != 0 ) //设置远端套接字绑定的远端节点服务动态字符串的指针。
+				{
+					if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "客户端媒体处理线程：初始化远端套接字绑定的远端节点名称动态字符串失败。" ) );
+					goto OutTkbkClntRecvOtptFrmSetUseAjb;
+				}
+				TkbkClntCnctInfoDstoy( &p_ClntMediaPocsThrdPt->m_TkbkClnt );
+			}
+
+			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_UseWhatRecvOtptFrm = 1;
+			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_AAjbParm.m_MinNeedBufFrmCnt = p_ThrdMsgTkbkClntRecvOtptFrmSetUseAjbPt->m_AAjbMinNeedBufFrmCnt;
+			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_AAjbParm.m_MaxNeedBufFrmCnt = p_ThrdMsgTkbkClntRecvOtptFrmSetUseAjbPt->m_AAjbMaxNeedBufFrmCnt;
+			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_AAjbParm.m_MaxCntuLostFrmCnt = p_ThrdMsgTkbkClntRecvOtptFrmSetUseAjbPt->m_AAjbMaxCntuLostFrmCnt;
+			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_AAjbParm.m_AdaptSensitivity = p_ThrdMsgTkbkClntRecvOtptFrmSetUseAjbPt->m_AAjbAdaptSensitivity;
+			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_VAjbParm.m_MinNeedBufFrmCnt = p_ThrdMsgTkbkClntRecvOtptFrmSetUseAjbPt->m_VAjbMinNeedBufFrmCnt;
+			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_VAjbParm.m_MaxNeedBufFrmCnt = p_ThrdMsgTkbkClntRecvOtptFrmSetUseAjbPt->m_VAjbMaxNeedBufFrmCnt;
+			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_VAjbParm.m_AdaptSensitivity = p_ThrdMsgTkbkClntRecvOtptFrmSetUseAjbPt->m_VAjbAdaptSensitivity;
+			
+			if( p_ClntMediaPocsThrdPt->m_TkbkClnt.m_CnctIsInit != 0 )
+			{
+				TkbkClntCnctInfoInit( &p_ClntMediaPocsThrdPt->m_TkbkClnt, p_IsTcpOrAudpPrtcl, p_RmtNodeNameVstrPt, p_RmtNodeSrvcVstrPt );
+			}
+
+			OutTkbkClntRecvOtptFrmSetUseAjb:
+			if( p_RmtNodeNameVstrPt != NULL )
+			{
+				VstrDstoy( p_RmtNodeNameVstrPt );
+				p_RmtNodeNameVstrPt = NULL;
+			}
+			if( p_RmtNodeSrvcVstrPt != NULL )
+			{
+				VstrDstoy( p_RmtNodeSrvcVstrPt );
+				p_RmtNodeSrvcVstrPt = NULL;
+			}
+			break;
+		}
 		case ClntMediaPocsThrd::ThrdMsgTypTkbkClntSetIsTstNtwkDly:
 		{
-			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_TstNtwkDly.m_IsTstNtwkDly = ( ( ClntMediaPocsThrd::ThrdMsgTkbkClntSetIsTstNtwkDly * )MsgParmPt )->m_IsTstNtwkDly; //设置是否测试网络延迟。
-			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_TstNtwkDly.m_SendIntvlMsec = ( ( ClntMediaPocsThrd::ThrdMsgTkbkClntSetIsTstNtwkDly * )MsgParmPt )->m_SendIntvlMsec; //设置测试网络延迟包的发送间隔。
+			ClntMediaPocsThrd::ThrdMsgTkbkClntSetIsTstNtwkDly * p_ThrdMsgTkbkClntSetIsTstNtwkDlyPt = ( ClntMediaPocsThrd::ThrdMsgTkbkClntSetIsTstNtwkDly * )MsgParmPt;
+
+			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_TstNtwkDly.m_IsTstNtwkDly = p_ThrdMsgTkbkClntSetIsTstNtwkDlyPt->m_IsTstNtwkDly; //设置是否测试网络延迟。
+			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_TstNtwkDly.m_SendIntvlMsec = p_ThrdMsgTkbkClntSetIsTstNtwkDlyPt->m_SendIntvlMsec; //设置测试网络延迟包的发送间隔。
 
 			if( p_ClntMediaPocsThrdPt->m_TkbkClnt.m_TstNtwkDly.m_IsTstNtwkDly != 0 )
 			{
@@ -812,15 +1014,17 @@ int __cdecl ClntMediaPocsThrdUserMsg( MediaPocsThrd * MediaPocsThrdPt, unsigned 
 		}
 		case ClntMediaPocsThrd::ThrdMsgTypTkbkClntCnctInit:
 		{
-			int32_t p_IsTcpOrAudpPrtcl = ( ( ClntMediaPocsThrd::ThrdMsgTkbkClntCnctInit * )MsgParmPt )->m_IsTcpOrAudpPrtcl;
-			Vstr * p_RmtNodeNameVstrPt = ( ( ClntMediaPocsThrd::ThrdMsgTkbkClntCnctInit * )MsgParmPt )->m_RmtNodeNameVstrPt;
-			Vstr * p_RmtNodeSrvcVstrPt = ( ( ClntMediaPocsThrd::ThrdMsgTkbkClntCnctInit * )MsgParmPt )->m_RmtNodeSrvcVstrPt;
+			ClntMediaPocsThrd::ThrdMsgTkbkClntCnctInit * p_ThrdMsgTkbkClntCnctInitPt = ( ClntMediaPocsThrd::ThrdMsgTkbkClntCnctInit * )MsgParmPt;
+
+			int32_t p_IsTcpOrAudpPrtcl = p_ThrdMsgTkbkClntCnctInitPt->m_IsTcpOrAudpPrtcl;
+			Vstr * p_RmtNodeNameVstrPt = p_ThrdMsgTkbkClntCnctInitPt->m_RmtNodeNameVstrPt;
+			Vstr * p_RmtNodeSrvcVstrPt = p_ThrdMsgTkbkClntCnctInitPt->m_RmtNodeSrvcVstrPt;
 
 			if( p_ClntMediaPocsThrdPt->m_TkbkClnt.m_CnctIsInit != 0 )
 			{
 				VstrFmtCpy( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "客户端媒体处理线程：对讲客户端：已初始化与远端节点%vs[%vs:%vs]的服务端连接，请先销毁再初始化。" ), ( ( p_ClntMediaPocsThrdPt->m_TkbkClnt.m_IsTcpOrAudpPrtcl == 0 ) ? Cu8vstr( "Tcp协议" ) : Cu8vstr( "高级Udp协议" ) ), p_ClntMediaPocsThrdPt->m_TkbkClnt.m_RmtNodeNameVstrPt, p_ClntMediaPocsThrdPt->m_TkbkClnt.m_RmtNodeSrvcVstrPt );
 				if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
-				p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsShowLog != 0 ) p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 				goto OutTkbkClntCnctInit;
 			}
 
@@ -828,7 +1032,7 @@ int __cdecl ClntMediaPocsThrdUserMsg( MediaPocsThrd * MediaPocsThrdPt, unsigned 
 			VstrFmtCpy( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "ping -n 1 -w 1 %vs" ), p_RmtNodeNameVstrPt );
 			WinExec( ( char * )p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt->m_StrPt, SW_HIDE );
 
-			if( TkbkClntCnctInfoInit( &p_ClntMediaPocsThrdPt->m_TkbkClnt, p_IsTcpOrAudpPrtcl, p_RmtNodeNameVstrPt, p_RmtNodeSrvcVstrPt ) != 0 ) goto Out;
+			if( TkbkClntCnctInfoInit( &p_ClntMediaPocsThrdPt->m_TkbkClnt, p_IsTcpOrAudpPrtcl, p_RmtNodeNameVstrPt, p_RmtNodeSrvcVstrPt ) != 0 ) goto OutTkbkClntCnctInit;
 
 			OutTkbkClntCnctInit:
 			VstrDstoy( p_RmtNodeNameVstrPt );
@@ -837,61 +1041,72 @@ int __cdecl ClntMediaPocsThrdUserMsg( MediaPocsThrd * MediaPocsThrdPt, unsigned 
 		}
 		case ClntMediaPocsThrd::ThrdMsgTypTkbkClntCnctDstoy:
 		{
+			ClntMediaPocsThrd::ThrdMsgTkbkClntCnctDstoy * p_ThrdMsgTkbkClntCnctDstoyPt = ( ClntMediaPocsThrd::ThrdMsgTkbkClntCnctDstoy * )MsgParmPt;
+
 			TkbkClntCnctInfoDstoy( &p_ClntMediaPocsThrdPt->m_TkbkClnt );
 			break;
 		}
 		case ClntMediaPocsThrd::ThrdMsgTypTkbkClntLclTkbkMode:
 		{
-			int32_t p_LclTkbkMode = ( ( ClntMediaPocsThrd::ThrdMsgTkbkClntLclTkbkMode * )MsgParmPt )->m_LclTkbkMode; //设置本端对讲模式。
+			ClntMediaPocsThrd::ThrdMsgTkbkClntLclTkbkMode * p_ThrdMsgTkbkClntLclTkbkModePt = ( ClntMediaPocsThrd::ThrdMsgTkbkClntLclTkbkMode * )MsgParmPt;
+
+			int32_t p_LclTkbkMode = p_ThrdMsgTkbkClntLclTkbkModePt->m_LclTkbkMode; //设置本端对讲模式。
 			int32_t p_OldLclTkbkMode = p_ClntMediaPocsThrdPt->m_TkbkClnt.m_LclTkbkMode; //设置旧本端对讲模式。
 
 			if( p_LclTkbkMode != ClntMediaPocsThrd::TkbkModeNoChg ) p_ClntMediaPocsThrdPt->m_TkbkClnt.m_LclTkbkMode = p_LclTkbkMode; //设置本端对讲模式。
-			if( p_ClntMediaPocsThrdPt->m_TkbkClnt.m_MyTkbkIdx != -1 ) ClntMediaPocsThrdSetTkbkMode( p_ClntMediaPocsThrdPt, 1, 1 ); //如果已设置我的对讲索引，就只设置不使用的对讲模式。因为在调用用户定义的对讲客户端本端对讲模式函数时，可能会对不使用的做一些销毁工作，并对要使用的做一些初始化工作，所以先只设置不使用的。
-			p_ClntMediaPocsThrdPt->m_UserTkbkClntLclTkbkModeFuncPt( p_ClntMediaPocsThrdPt, p_OldLclTkbkMode, p_ClntMediaPocsThrdPt->m_TkbkClnt.m_LclTkbkMode ); //调用用户定义的对讲客户端本端对讲模式函数。
+			if( p_ClntMediaPocsThrdPt->m_TkbkClnt.m_MyTkbkIdx != -1 ) ClntMediaPocsThrdSetTkbkMode( p_ClntMediaPocsThrdPt, 1, 1 ); //如果已设置我的对讲索引，就只设置不使用的对讲模式。因为在调用用户定义的对讲客户端设置本端对讲模式函数时，可能会对不使用的做一些销毁工作，并对要使用的做一些初始化工作，所以先只设置不使用的。
+			p_ClntMediaPocsThrdPt->m_UserTkbkClntSetLclTkbkModeFuncPt( p_ClntMediaPocsThrdPt, p_OldLclTkbkMode, p_ClntMediaPocsThrdPt->m_TkbkClnt.m_LclTkbkMode ); //调用用户定义的对讲客户端设置本端对讲模式函数。
 			if( ( p_ClntMediaPocsThrdPt->m_TkbkClnt.m_CurCnctSts == ClntMediaPocsThrd::CnctStsCnct ) && ( p_ClntMediaPocsThrdPt->m_TkbkClnt.m_MyTkbkIdx != -1 ) ) TkbkClntCnctSendTkbkModePkt( &p_ClntMediaPocsThrdPt->m_TkbkClnt, p_ClntMediaPocsThrdPt->m_TkbkClnt.m_LclTkbkMode ); //如果当前连接状态为已连接，且已设置我的对讲索引，就发送对讲模式包。
 			if( p_ClntMediaPocsThrdPt->m_TkbkClnt.m_MyTkbkIdx != -1 ) ClntMediaPocsThrdSetTkbkMode( p_ClntMediaPocsThrdPt, 1, 2 ); //如果已设置我的对讲索引，就只设置要使用的对讲模式。
 			break;
 		}
 		case ClntMediaPocsThrd::ThrdMsgTypTkbkClntPttBtnDown:
 		{
+			ClntMediaPocsThrd::ThrdMsgTkbkClntPttBtnDown * p_ThrdMsgTkbkClntPttBtnDownPt = ( ClntMediaPocsThrd::ThrdMsgTkbkClntPttBtnDown * )MsgParmPt;
+
 			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_PttBtnIsDown = 1; //设置一键即按即通按钮为按下。
 			ClntMediaPocsThrdSetTkbkMode( p_ClntMediaPocsThrdPt, 1, 0 ); //设置对讲模式。
 			break;
 		}
 		case ClntMediaPocsThrd::ThrdMsgTypTkbkClntPttBtnUp:
 		{
+			ClntMediaPocsThrd::ThrdMsgTkbkClntPttBtnUp * p_ThrdMsgTkbkClntPttBtnUpPt = ( ClntMediaPocsThrd::ThrdMsgTkbkClntPttBtnUp * )MsgParmPt;
+
 			p_ClntMediaPocsThrdPt->m_TkbkClnt.m_PttBtnIsDown = 0; //设置一键即按即通按钮为弹起。
 			ClntMediaPocsThrdSetTkbkMode( p_ClntMediaPocsThrdPt, 1, 0 ); //设置对讲模式。
 			break;
 		}
 		case ClntMediaPocsThrd::ThrdMsgTypBdctClntInit:
 		{
-			int32_t p_CnctNumIsDecr = ( ( ClntMediaPocsThrd::ThrdMsgBdctClntInit * )MsgParmPt )->m_CnctNumIsDecr;
-			int32_t p_LclTkbkMode = ( ( ClntMediaPocsThrd::ThrdMsgBdctClntInit * )MsgParmPt )->m_LclTkbkMode;
+			ClntMediaPocsThrd::ThrdMsgBdctClntInit * p_ThrdMsgBdctClntInitPt = ( ClntMediaPocsThrd::ThrdMsgBdctClntInit * )MsgParmPt;
 
 			if( p_ClntMediaPocsThrdPt->m_BdctClnt.m_IsInit != 0 )
 			{
 				VstrCpy( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "客户端媒体处理线程：广播客户端：已初始化广播客户端，请先销毁再初始化。" ), , );
 				if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
-				p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsShowLog != 0 ) p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 				goto OutBdctClntInit;
 			}
 
-			if( BdctClntInit( &p_ClntMediaPocsThrdPt->m_BdctClnt, p_CnctNumIsDecr, p_LclTkbkMode ) != 0 ) goto Out;
+			if( BdctClntInit( &p_ClntMediaPocsThrdPt->m_BdctClnt, p_ThrdMsgBdctClntInitPt->m_CnctNumIsDecr, p_ThrdMsgBdctClntInitPt->m_LclTkbkMode ) != 0 ) goto Out;
 
 			OutBdctClntInit:
 			break;
 		}
 		case ClntMediaPocsThrd::ThrdMsgTypBdctClntDstoy:
 		{
+			ClntMediaPocsThrd::ThrdMsgBdctClntDstoy * p_ThrdMsgBdctClntDstoyPt = ( ClntMediaPocsThrd::ThrdMsgBdctClntDstoy * )MsgParmPt;
+
 			BdctClntDstoy( &p_ClntMediaPocsThrdPt->m_BdctClnt );
 			break;
 		}
 		case ClntMediaPocsThrd::ThrdMsgTypBdctClntCnctInit:
 		{
-			int32_t p_IsTcpOrAudpPrtcl = ( ( ClntMediaPocsThrd::ThrdMsgBdctClntCnctInit * )MsgParmPt )->m_IsTcpOrAudpPrtcl;
-			Vstr * p_RmtNodeNameVstrPt = ( ( ClntMediaPocsThrd::ThrdMsgBdctClntCnctInit * )MsgParmPt )->m_RmtNodeNameVstrPt;
-			Vstr * p_RmtNodeSrvcVstrPt = ( ( ClntMediaPocsThrd::ThrdMsgBdctClntCnctInit * )MsgParmPt )->m_RmtNodeSrvcVstrPt;
+			ClntMediaPocsThrd::ThrdMsgBdctClntCnctInit * p_ThrdMsgBdctClntCnctInitPt = ( ClntMediaPocsThrd::ThrdMsgBdctClntCnctInit * )MsgParmPt;
+
+			int32_t p_IsTcpOrAudpPrtcl = p_ThrdMsgBdctClntCnctInitPt->m_IsTcpOrAudpPrtcl;
+			Vstr * p_RmtNodeNameVstrPt = p_ThrdMsgBdctClntCnctInitPt->m_RmtNodeNameVstrPt;
+			Vstr * p_RmtNodeSrvcVstrPt = p_ThrdMsgBdctClntCnctInitPt->m_RmtNodeSrvcVstrPt;
 			BdctClnt::CnctInfo * p_BdctClntCnctInfoTmpPt;
 			int p_CmpRslt; //存放比较结果。
 
@@ -904,7 +1119,7 @@ int __cdecl ClntMediaPocsThrdUserMsg( MediaPocsThrd * MediaPocsThrdPt, unsigned 
 				{
 					VstrFmtCpy( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "客户端媒体处理线程：广播客户端：已存在与远端节点%vs[%vs:%vs]的连接，无需重复连接。" ), ( ( p_IsTcpOrAudpPrtcl == 0 ) ? Cu8vstr( "Tcp协议" ) : Cu8vstr( "高级Udp协议" ) ), p_RmtNodeNameVstrPt, p_RmtNodeSrvcVstrPt );
 					if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
-					p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+					if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsShowLog != 0 ) p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 					goto OutBdctClntCnctInit;
 				}
 			}
@@ -922,20 +1137,20 @@ int __cdecl ClntMediaPocsThrdUserMsg( MediaPocsThrd * MediaPocsThrdPt, unsigned 
 		}
 		case ClntMediaPocsThrd::ThrdMsgTypBdctClntCnctDstoy:
 		{
-			int p_CnctNum = ( ( ClntMediaPocsThrd::ThrdMsgBdctClntCnctDstoy * )MsgParmPt )->m_CnctNum;
+			ClntMediaPocsThrd::ThrdMsgBdctClntCnctDstoy * p_ThrdMsgBdctClntCnctDstoyPt = ( ClntMediaPocsThrd::ThrdMsgBdctClntCnctDstoy * )MsgParmPt;
 			BdctClnt::CnctInfo * p_BdctClntCnctInfoTmpPt = NULL;
 
-			if( ( p_CnctNum > p_ClntMediaPocsThrdPt->m_BdctClnt.m_CnctInfoCurMaxNum ) || ( p_CnctNum < 0 ) )
+			if( ( p_ThrdMsgBdctClntCnctDstoyPt->m_CnctNum > p_ClntMediaPocsThrdPt->m_BdctClnt.m_CnctInfoCurMaxNum ) || ( p_ThrdMsgBdctClntCnctDstoyPt->m_CnctNum < 0 ) )
 			{
-				VstrFmtCpy( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "客户端媒体处理线程：广播客户端：没有序号为%d的连接，无法删除。" ), p_CnctNum );
+				VstrFmtCpy( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "客户端媒体处理线程：广播客户端：没有序号为%d的连接，无法删除。" ), p_ThrdMsgBdctClntCnctDstoyPt->m_CnctNum );
 				if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
-				p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsShowLog != 0 ) p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 				goto OutBdctClntCnctDstoy;
 			}
 
 			for( size_t p_CnctInfoLstIdx = 0; CQueueGetByNum( p_ClntMediaPocsThrdPt->m_BdctClnt.m_CnctInfoCntnrPt, p_CnctInfoLstIdx, NULL, ( void * * )&p_BdctClntCnctInfoTmpPt, 0, 0, NULL ) == 0; p_CnctInfoLstIdx++ )
 			{
-				if( ( p_BdctClntCnctInfoTmpPt->m_IsInit != 0 ) && ( p_BdctClntCnctInfoTmpPt->m_Num == p_CnctNum ) )
+				if( ( p_BdctClntCnctInfoTmpPt->m_IsInit != 0 ) && ( p_BdctClntCnctInfoTmpPt->m_Num == p_ThrdMsgBdctClntCnctDstoyPt->m_CnctNum ) )
 				{
 					p_BdctClntCnctInfoTmpPt->m_IsRqstDstoy = 1; //设置已请求销毁。
 					break;
@@ -944,7 +1159,7 @@ int __cdecl ClntMediaPocsThrdUserMsg( MediaPocsThrd * MediaPocsThrdPt, unsigned 
 
 			VstrFmtCpy( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "客户端媒体处理线程：广播客户端：连接%uzd：请求销毁远端节点%vs[%vs:%vs]的连接。" ), p_BdctClntCnctInfoTmpPt->m_Idx, ( ( p_BdctClntCnctInfoTmpPt->m_IsTcpOrAudpPrtcl == 0 ) ? Cu8vstr( "Tcp协议" ) : Cu8vstr( "高级Udp协议" ) ), p_BdctClntCnctInfoTmpPt->m_RmtNodeNameVstrPt, p_BdctClntCnctInfoTmpPt->m_RmtNodeSrvcVstrPt );
 			if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
-			p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+			if( p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_IsShowLog != 0 ) p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, p_ClntMediaPocsThrdPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 
 			p_Rslt = 0; //设置本函数执行成功。
 
@@ -983,13 +1198,139 @@ int __cdecl ClntMediaPocsThrdUserMsg( MediaPocsThrd * MediaPocsThrdPt, unsigned 
 	return p_Rslt;
 }
 
-//用户定义的设备改变函数。
-void __cdecl ClntMediaPocsThrdUserDvcChg( MediaPocsThrd * MediaPocsThrdPt, Vstr * AdoInptDvcNameVstrPt, Vstr * AdoOtptDvcNameVstrPt, Vstr * VdoInptDvcNameVstrPt )
+//用户定义的显示日志函数。
+void __cdecl ClntMediaPocsThrdUserShowLog( MediaPocsThrd * MediaPocsThrdPt, Vstr * InfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
 	ClntMediaPocsThrd * p_ClntMediaPocsThrdPt = ( ClntMediaPocsThrd * )MediaPocsThrdPt->m_UserDataPt; //存放客户端媒体处理线程的指针。
 
-	p_ClntMediaPocsThrdPt->m_UserDvcChgFuncPt( p_ClntMediaPocsThrdPt, AdoInptDvcNameVstrPt, AdoOtptDvcNameVstrPt, VdoInptDvcNameVstrPt ); //调用用户定义的设备改变函数。
+	p_ClntMediaPocsThrdPt->m_UserShowLogFuncPt( p_ClntMediaPocsThrdPt, InfoVstrPt ); //调用用户定义的显示日志函数。
+
+	p_Rslt = 0; //设置本函数执行成功。
+
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+		
+	}
+	return;
+}
+
+//用户定义的显示Toast函数。
+void __cdecl ClntMediaPocsThrdUserShowToast( MediaPocsThrd * MediaPocsThrdPt, Vstr * InfoVstrPt )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	ClntMediaPocsThrd * p_ClntMediaPocsThrdPt = ( ClntMediaPocsThrd * )MediaPocsThrdPt->m_UserDataPt; //存放客户端媒体处理线程的指针。
+
+	p_ClntMediaPocsThrdPt->m_UserShowToastFuncPt( p_ClntMediaPocsThrdPt, InfoVstrPt ); //调用用户定义的显示Toast函数。
+
+	p_Rslt = 0; //设置本函数执行成功。
+
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+		
+	}
+	return;
+}
+
+//用户定义的振动函数。
+void __cdecl ClntMediaPocsThrdUserVibrate( MediaPocsThrd * MediaPocsThrdPt )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	ClntMediaPocsThrd * p_ClntMediaPocsThrdPt = ( ClntMediaPocsThrd * )MediaPocsThrdPt->m_UserDataPt; //存放客户端媒体处理线程的指针。
+
+	p_ClntMediaPocsThrdPt->m_UserVibrateFuncPt( p_ClntMediaPocsThrdPt ); //调用用户定义的振动函数。
+
+	p_Rslt = 0; //设置本函数执行成功。
+
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+		
+	}
+	return;
+}
+
+//用户定义的音频输入设备改变函数。
+void __cdecl ClntMediaPocsThrdUserAdoInptDvcChg( MediaPocsThrd * MediaPocsThrdPt, Vstr * AdoInptDvcNameVstrPt )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	ClntMediaPocsThrd * p_ClntMediaPocsThrdPt = ( ClntMediaPocsThrd * )MediaPocsThrdPt->m_UserDataPt; //存放客户端媒体处理线程的指针。
+
+	p_ClntMediaPocsThrdPt->m_UserAdoInptDvcChgFuncPt( p_ClntMediaPocsThrdPt, AdoInptDvcNameVstrPt ); //调用用户定义的音频输入设备改变函数。
+
+	p_Rslt = 0; //设置本函数执行成功。
+
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+		
+	}
+	return;
+}
+
+//用户定义的音频输出设备改变函数。
+void __cdecl ClntMediaPocsThrdUserAdoOtptDvcChg( MediaPocsThrd * MediaPocsThrdPt, Vstr * AdoOtptDvcNameVstrPt )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	ClntMediaPocsThrd * p_ClntMediaPocsThrdPt = ( ClntMediaPocsThrd * )MediaPocsThrdPt->m_UserDataPt; //存放客户端媒体处理线程的指针。
+
+	p_ClntMediaPocsThrdPt->m_UserAdoOtptDvcChgFuncPt( p_ClntMediaPocsThrdPt, AdoOtptDvcNameVstrPt ); //调用用户定义的音频输出设备改变函数。
+
+	p_Rslt = 0; //设置本函数执行成功。
+
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+		
+	}
+	return;
+}
+
+//用户定义的视频输入设备改变函数。
+void __cdecl ClntMediaPocsThrdUserVdoInptDvcChg( MediaPocsThrd * MediaPocsThrdPt, Vstr * VdoInptDvcNameVstrPt )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	ClntMediaPocsThrd * p_ClntMediaPocsThrdPt = ( ClntMediaPocsThrd * )MediaPocsThrdPt->m_UserDataPt; //存放客户端媒体处理线程的指针。
+
+	p_ClntMediaPocsThrdPt->m_UserVdoInptDvcChgFuncPt( p_ClntMediaPocsThrdPt, VdoInptDvcNameVstrPt ); //调用用户定义的视频输入设备改变函数。
+
+	p_Rslt = 0; //设置本函数执行成功。
+
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+		
+	}
+	return;
+}
+
+//用户定义的视频输入帧的大小改变函数。
+void __cdecl ClntMediaPocsThrdUserVdoInptFrmSzChg( MediaPocsThrd * MediaPocsThrdPt, int32_t OldYu12RsltFrmWidth, int32_t OldYu12RsltFrmHeight, int32_t NewYu12RsltFrmWidth, int32_t NewYu12RsltFrmHeight )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	ClntMediaPocsThrd * p_ClntMediaPocsThrdPt = ( ClntMediaPocsThrd * )MediaPocsThrdPt->m_UserDataPt; //存放客户端媒体处理线程的指针。
+
+	p_ClntMediaPocsThrdPt->m_UserVdoInptFrmSzChgFuncPt( p_ClntMediaPocsThrdPt, OldYu12RsltFrmWidth, OldYu12RsltFrmHeight, NewYu12RsltFrmWidth, NewYu12RsltFrmHeight ); //调用用户定义的视频输入设备改变函数。
+
+	p_Rslt = 0; //设置本函数执行成功。
+
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+		
+	}
+	return;
+}
+
+//用户定义的视频输出帧的大小改变函数。
+void __cdecl ClntMediaPocsThrdUserVdoOtptFrmSzChg( MediaPocsThrd * MediaPocsThrdPt, int32_t VdoOtptStrmIdx, int32_t OldYu12SrcFrmWidth, int32_t OldYu12SrcFrmHeight, int32_t NewYu12SrcFrmWidth, int32_t NewYu12SrcFrmHeight )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	ClntMediaPocsThrd * p_ClntMediaPocsThrdPt = ( ClntMediaPocsThrd * )MediaPocsThrdPt->m_UserDataPt; //存放客户端媒体处理线程的指针。
+
+	p_ClntMediaPocsThrdPt->m_UserVdoOtptFrmSzChgFuncPt( p_ClntMediaPocsThrdPt, VdoOtptStrmIdx, OldYu12SrcFrmWidth, OldYu12SrcFrmHeight, NewYu12SrcFrmWidth, NewYu12SrcFrmHeight ); //调用用户定义的视频输入设备改变函数。
 
 	p_Rslt = 0; //设置本函数执行成功。
 
@@ -1070,7 +1411,7 @@ void __cdecl ClntMediaPocsThrdUserGetAdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt
 }
 
 //用户定义的写入视频输出帧函数。
-void __cdecl ClntMediaPocsThrdUserWriteVdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt, uint32_t VdoOtptStrmIdx,
+void __cdecl ClntMediaPocsThrdUserWriteVdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt, int32_t VdoOtptStrmIdx,
 												   uint8_t * VdoOtptYu12SrcFrmPt, int32_t * VdoOtptYu12SrcFrmWidthPt, int32_t * VdoOtptYu12SrcFrmHeightPt,
 												   uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmSzByt, size_t * VdoOtptEncdSrcFrmLenBytPt )
 {
@@ -1086,7 +1427,7 @@ void __cdecl ClntMediaPocsThrdUserWriteVdoOtptFrm( MediaPocsThrd * MediaPocsThrd
 }
 
 //用户定义的获取视频输出帧函数。
-void __cdecl ClntMediaPocsThrdUserGetVdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt, uint32_t VdoOtptStrmIdx,
+void __cdecl ClntMediaPocsThrdUserGetVdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt, int32_t VdoOtptStrmIdx,
 												 uint8_t * VdoOtptYu12SrcFrmPt, int32_t VdoOtptYu12SrcFrmWidth, int32_t VdoOtptYu12SrcFrmHeight,
 												 uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmLenByt )
 {
@@ -1098,19 +1439,19 @@ void __cdecl ClntMediaPocsThrdUserGetVdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt
 }
 
 //回调ClntMediaPocsThrdCls类的用户定义的初始化函数。
-extern "C" void __cdecl ClntMediaPocsThrdClsUserClntMediaPocsThrdInit( ClntMediaPocsThrd * ClntMediaPocsThrdPt )
+extern "C" void __cdecl ClntMediaPocsThrdClsUserInit( ClntMediaPocsThrd * ClntMediaPocsThrdPt )
 {
 	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserInit();
 }
 
 //回调ClntMediaPocsThrdCls类的用户定义的销毁函数。
-extern "C" void __cdecl ClntMediaPocsThrdClsUserClntMediaPocsThrdDstoy( ClntMediaPocsThrd * ClntMediaPocsThrdPt )
+extern "C" void __cdecl ClntMediaPocsThrdClsUserDstoy( ClntMediaPocsThrd * ClntMediaPocsThrdPt )
 {
 	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserDstoy();
 }
 
 //回调ClntMediaPocsThrdCls类的用户定义的处理函数。
-extern "C" void __cdecl ClntMediaPocsThrdClsUserClntMediaPocsThrdPocs( ClntMediaPocsThrd * ClntMediaPocsThrdPt )
+extern "C" void __cdecl ClntMediaPocsThrdClsUserPocs( ClntMediaPocsThrd * ClntMediaPocsThrdPt )
 {
 	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserPocs();
 }
@@ -1121,13 +1462,53 @@ extern "C" int __cdecl ClntMediaPocsThrdClsUserMsg( ClntMediaPocsThrd * ClntMedi
 	return ( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserMsg( MsgTyp, MsgParmPt, MsgParmLenByt );
 }
 
-//回调ClntMediaPocsThrdCls类的用户定义的设备改变函数。
-extern "C" void __cdecl ClntMediaPocsThrdClsUserDvcChg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * AdoInptDvcNameVstrPt, Vstr * AdoOtptDvcNameVstrPt, Vstr * VdoInptDvcNameVstrPt )
+//回调ClntMediaPocsThrdCls类的用户定义的显示日志函数。
+extern "C" void __cdecl ClntMediaPocsThrdClsUserShowLog( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * InfoVstrPt )
 {
-	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserDvcChg( AdoInptDvcNameVstrPt, AdoOtptDvcNameVstrPt, VdoInptDvcNameVstrPt );
+	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserShowLog( InfoVstrPt );
 }
 
+//回调ClntMediaPocsThrdCls类的用户定义的显示Toast函数。
+extern "C" void __cdecl ClntMediaPocsThrdClsUserShowToast( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * InfoVstrPt )
+{
+	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserShowToast( InfoVstrPt );
+}
 
+//回调ClntMediaPocsThrdCls类的用户定义的振动函数。
+extern "C" void __cdecl ClntMediaPocsThrdClsUserVibrate( ClntMediaPocsThrd * ClntMediaPocsThrdPt )
+{
+	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserVibrate();
+}
+
+//回调ClntMediaPocsThrdCls类的用户定义的音频输入设备改变函数。
+extern "C" void __cdecl ClntMediaPocsThrdClsUserAdoInptDvcChg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * AdoInptDvcNameVstrPt )
+{
+	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserAdoInptDvcChg( AdoInptDvcNameVstrPt );
+}
+
+//回调ClntMediaPocsThrdCls类的用户定义的音频输出设备改变函数。
+extern "C" void __cdecl ClntMediaPocsThrdClsUserAdoOtptDvcChg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * AdoOtptDvcNameVstrPt )
+{
+	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserAdoOtptDvcChg( AdoOtptDvcNameVstrPt );
+}
+
+//回调ClntMediaPocsThrdCls类的用户定义的视频输入设备改变函数。
+extern "C" void __cdecl ClntMediaPocsThrdClsUserVdoInptDvcChg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * VdoInptDvcNameVstrPt )
+{
+	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserVdoInptDvcChg( VdoInptDvcNameVstrPt );
+}
+
+//回调ClntMediaPocsThrdCls类的用户定义的视频输入帧的大小改变函数。
+extern "C" void __cdecl ClntMediaPocsThrdClsUserVdoInptFrmSzChg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int32_t OldYu12RsltFrmWidth, int32_t OldYu12RsltFrmHeight, int32_t NewYu12RsltFrmWidth, int32_t NewYu12RsltFrmHeight )
+{
+	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserVdoInptFrmSzChg( OldYu12RsltFrmWidth, OldYu12RsltFrmHeight, NewYu12RsltFrmWidth, NewYu12RsltFrmHeight );
+}
+
+//回调ClntMediaPocsThrdCls类的用户定义的视频输出帧的大小改变函数。
+extern "C" void __cdecl ClntMediaPocsThrdClsUserVdoOtptFrmSzChg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int32_t VdoOtptStrmIdx, int32_t OldYu12SrcFrmWidth, int32_t OldYu12SrcFrmHeight, int32_t NewYu12SrcFrmWidth, int32_t NewYu12SrcFrmHeight )
+{
+	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserVdoOtptFrmSzChg( VdoOtptStrmIdx, OldYu12SrcFrmWidth, OldYu12SrcFrmHeight, NewYu12SrcFrmWidth, NewYu12SrcFrmHeight );
+}
 
 //回调ClntMediaPocsThrdCls类的用户定义的读取音视频输入帧函数。
 extern "C" void __cdecl ClntMediaPocsThrdClsUserReadAdoVdoInptFrm( ClntMediaPocsThrd * ClntMediaPocsThrdPt,
@@ -1163,7 +1544,7 @@ extern "C" void __cdecl ClntMediaPocsThrdClsUserGetAdoOtptFrm( ClntMediaPocsThrd
 }
 
 //回调ClntMediaPocsThrdCls类的用户定义的写入视频输出帧函数。
-extern "C" void __cdecl ClntMediaPocsThrdClsUserWriteVdoOtptFrm( ClntMediaPocsThrd * ClntMediaPocsThrdPt, uint32_t VdoOtptStrmIdx,
+extern "C" void __cdecl ClntMediaPocsThrdClsUserWriteVdoOtptFrm( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int32_t VdoOtptStrmIdx,
 															  uint8_t * VdoOtptYu12SrcFrmPt, int32_t * VdoOtptYu12SrcFrmWidthPt, int32_t * VdoOtptYu12SrcFrmHeightPt,
 															  uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmSzByt, size_t * VdoOtptEncdSrcFrmLenBytPt )
 {
@@ -1173,25 +1554,13 @@ extern "C" void __cdecl ClntMediaPocsThrdClsUserWriteVdoOtptFrm( ClntMediaPocsTh
 }
 
 //回调ClntMediaPocsThrdCls类的用户定义的获取视频输出帧函数。
-extern "C" void __cdecl ClntMediaPocsThrdClsUserGetVdoOtptFrm( ClntMediaPocsThrd * ClntMediaPocsThrdPt, uint32_t VdoOtptStrmIdx,
+extern "C" void __cdecl ClntMediaPocsThrdClsUserGetVdoOtptFrm( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int32_t VdoOtptStrmIdx,
 															uint8_t * VdoOtptYu12SrcFrmPt, int32_t VdoOtptYu12SrcFrmWidth, int32_t VdoOtptYu12SrcFrmHeight,
 															uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmLenByt )
 {
 	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserGetVdoOtptFrm( VdoOtptStrmIdx,
 																						VdoOtptYu12SrcFrmPt, VdoOtptYu12SrcFrmWidth, VdoOtptYu12SrcFrmHeight,
 																						VdoOtptEncdSrcFrmPt, VdoOtptEncdSrcFrmLenByt );
-}
-
-//回调ClntMediaPocsThrdCls类的用户定义的显示日志函数。
-extern "C" void __cdecl ClntMediaPocsThrdClsUserShowLog( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * InfoVstrPt )
-{
-	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserShowLog( InfoVstrPt );
-}
-
-//回调ClntMediaPocsThrdCls类的用户定义的显示Toast函数。
-extern "C" void __cdecl ClntMediaPocsThrdClsUserShowToast( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * InfoVstrPt )
-{
-	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserShowToast( InfoVstrPt );
 }
 
 //回调ClntMediaPocsThrdCls类的用户定义的对讲客户端连接初始化函数。
@@ -1218,10 +1587,10 @@ extern "C" void __cdecl ClntMediaPocsThrdClsUserTkbkClntMyTkbkIdx( ClntMediaPocs
 	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserTkbkClntMyTkbkIdx( MyTkbkIdx );
 }
 
-//回调ClntMediaPocsThrdCls类的用户定义的对讲客户端本端对讲模式函数。
-extern "C" void __cdecl ClntMediaPocsThrdClsUserTkbkClntLclTkbkMode( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int32_t OldLclTkbkMode, int32_t NewLclTkbkMode )
+//回调ClntMediaPocsThrdCls类的用户定义的对讲客户端设置本端对讲模式函数。
+extern "C" void __cdecl ClntMediaPocsThrdClsUserTkbkClntSetLclTkbkMode( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int32_t OldLclTkbkMode, int32_t NewLclTkbkMode )
 {
-	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserTkbkClntLclTkbkMode( OldLclTkbkMode, NewLclTkbkMode );
+	( ( ClntMediaPocsThrdCls * )ClntMediaPocsThrdPt->m_UserDataPt )->UserTkbkClntSetLclTkbkMode( OldLclTkbkMode, NewLclTkbkMode );
 }
 
 //回调ClntMediaPocsThrdCls类的用户定义的对讲客户端对讲信息初始化函数。
@@ -1281,13 +1650,14 @@ extern "C" void __cdecl ClntMediaPocsThrdClsUserBdctClntCnctSts( ClntMediaPocsTh
 int ClntMediaPocsThrdCls::Init( const void * LicnCodePt, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = ClntMediaPocsThrdInit( &m_ClntMediaPocsThrdPt, LicnCodePt, this,
-										ClntMediaPocsThrdClsUserClntMediaPocsThrdInit, ClntMediaPocsThrdClsUserClntMediaPocsThrdDstoy,
-										ClntMediaPocsThrdClsUserClntMediaPocsThrdPocs, ClntMediaPocsThrdClsUserMsg, ClntMediaPocsThrdClsUserDvcChg,
+										ClntMediaPocsThrdClsUserInit, ClntMediaPocsThrdClsUserDstoy,
+										ClntMediaPocsThrdClsUserPocs, ClntMediaPocsThrdClsUserMsg,
+										ClntMediaPocsThrdClsUserShowLog, ClntMediaPocsThrdClsUserShowToast, ClntMediaPocsThrdClsUserVibrate,
+										ClntMediaPocsThrdClsUserAdoInptDvcChg, ClntMediaPocsThrdClsUserAdoOtptDvcChg, ClntMediaPocsThrdClsUserVdoInptDvcChg, ClntMediaPocsThrdClsUserVdoInptFrmSzChg, ClntMediaPocsThrdClsUserVdoOtptFrmSzChg,
 										ClntMediaPocsThrdClsUserReadAdoVdoInptFrm,
 										ClntMediaPocsThrdClsUserWriteAdoOtptFrm, ClntMediaPocsThrdClsUserGetAdoOtptFrm,
 										ClntMediaPocsThrdClsUserWriteVdoOtptFrm, ClntMediaPocsThrdClsUserGetVdoOtptFrm,
-										ClntMediaPocsThrdClsUserShowLog, ClntMediaPocsThrdClsUserShowToast,
-										ClntMediaPocsThrdClsUserTkbkClntCnctInit, ClntMediaPocsThrdClsUserTkbkClntCnctDstoy, ClntMediaPocsThrdClsUserTkbkClntCnctSts, ClntMediaPocsThrdClsUserTkbkClntMyTkbkIdx, ClntMediaPocsThrdClsUserTkbkClntLclTkbkMode,
+										ClntMediaPocsThrdClsUserTkbkClntCnctInit, ClntMediaPocsThrdClsUserTkbkClntCnctDstoy, ClntMediaPocsThrdClsUserTkbkClntCnctSts, ClntMediaPocsThrdClsUserTkbkClntMyTkbkIdx, ClntMediaPocsThrdClsUserTkbkClntSetLclTkbkMode,
 										ClntMediaPocsThrdClsUserTkbkClntTkbkInfoInit, ClntMediaPocsThrdClsUserTkbkClntTkbkInfoDstoy, ClntMediaPocsThrdClsUserTkbkClntTkbkInfoRmtTkbkMode, ClntMediaPocsThrdClsUserTkbkClntTstNtwkDly,
 										ClntMediaPocsThrdClsUserBdctClntInit, ClntMediaPocsThrdClsUserBdctClntDstoy, ClntMediaPocsThrdClsUserBdctClntCnctInit, ClntMediaPocsThrdClsUserBdctClntCnctDstoy, ClntMediaPocsThrdClsUserBdctClntCnctSts,
 							            ErrInfoVstrPt );

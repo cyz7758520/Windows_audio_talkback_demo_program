@@ -30,8 +30,29 @@ public:
 	//用户定义的消息函数。
 	int UserMsg( unsigned int MsgTyp, void * MsgParmPt, size_t MsgParmLenByt );
 	
-	//用户定义的设备改变函数。
-	void UserDvcChg( Vstr * AdoInptDvcNameVstrPt, Vstr * AdoOtptDvcNameVstrPt, Vstr * VdoInptDvcNameVstrPt );
+	//用户定义的显示日志函数。
+	void UserShowLog( Vstr * InfoVstrPt );
+
+	//用户定义的显示Toast函数。
+	void UserShowToast( Vstr * InfoVstrPt );
+	
+	//用户定义的振动函数。
+	void UserVibrate();
+	
+	//用户定义的音频输入设备改变函数。
+	void UserAdoInptDvcChg( Vstr * AdoInptDvcNameVstrPt );
+	
+	//用户定义的音频输出设备改变函数。
+	void UserAdoOtptDvcChg( Vstr * AdoOtptDvcNameVstrPt );
+
+	//用户定义的视频输入设备改变函数。
+	void UserVdoInptDvcChg( Vstr * VdoInptDvcNameVstrPt );
+	
+	//用户定义的视频输入帧的大小改变函数。
+	void UserVdoInptFrmSzChg( int32_t OldYu12RsltFrmWidth, int32_t OldYu12RsltFrmHeight, int32_t NewYu12RsltFrmWidth, int32_t NewYu12RsltFrmHeight );
+
+	//用户定义的视频输出帧的大小改变函数。
+	void UserVdoOtptFrmSzChg( int32_t VdoOtptStrmIdx, int32_t OldYu12SrcFrmWidth, int32_t OldYu12SrcFrmHeight, int32_t NewYu12SrcFrmWidth, int32_t NewYu12SrcFrmHeight );
 
 	//用户定义的读取音视频输入帧函数。
 	void UserReadAdoVdoInptFrm( int16_t * AdoInptPcmSrcFrmPt, int16_t * AdoInptPcmRsltFrmPt, size_t AdoInptPcmFrmLenUnit, int32_t AdoInptPcmRsltFrmVoiceActSts,
@@ -51,21 +72,15 @@ public:
 							uint8_t * AdoOtptEncdSrcFrmPt, size_t AdoOtptEncdSrcFrmLenByt );
 
 	//用户定义的写入视频输出帧函数。
-	void UserWriteVdoOtptFrm( uint32_t VdoOtptStrmIdx,
+	void UserWriteVdoOtptFrm( int32_t VdoOtptStrmIdx,
 							  uint8_t * VdoOtptYu12SrcFrmPt, int32_t * VdoOtptYu12SrcFrmWidthPt, int32_t * VdoOtptYu12SrcFrmHeightPt,
 							  uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmSzByt, size_t * VdoOtptEncdSrcFrmLenBytPt );
 
 	//用户定义的获取视频输出帧函数。
-	void UserGetVdoOtptFrm( uint32_t VdoOtptStrmIdx,
+	void UserGetVdoOtptFrm( int32_t VdoOtptStrmIdx,
 							uint8_t * VdoOtptYu12SrcFrmPt, int32_t VdoOtptYu12SrcFrmWidth, int32_t VdoOtptYu12SrcFrmHeight,
 							uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmLenByt );
 
-	//用户定义的显示日志函数。
-	void UserShowLog( Vstr * InfoVstrPt );
-
-	//用户定义的显示Toast函数。
-	void UserShowToast( Vstr * InfoVstrPt );
-	
 	//用户定义的对讲客户端连接初始化函数。
 	void UserTkbkClntCnctInit( int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt );
 	
@@ -78,8 +93,8 @@ public:
 	//用户定义的对讲客户端我的对讲索引函数。
 	void UserTkbkClntMyTkbkIdx( int32_t MyTkbkIdx );
 	
-	//用户定义的对讲客户端本端对讲模式函数。
-	void UserTkbkClntLclTkbkMode( int32_t OldLclTkbkMode, int32_t NewLclTkbkMode );
+	//用户定义的对讲客户端设置本端对讲模式函数。
+	void UserTkbkClntSetLclTkbkMode( int32_t OldLclTkbkMode, int32_t NewLclTkbkMode );
 	
 	//用户定义的对讲客户端对讲信息初始化函数。
 	void UserTkbkClntTkbkInfoInit( TkbkClnt::TkbkInfo * TkbkInfoPt );

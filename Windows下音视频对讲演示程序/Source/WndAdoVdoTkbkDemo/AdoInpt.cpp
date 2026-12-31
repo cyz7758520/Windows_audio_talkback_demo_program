@@ -4,6 +4,89 @@
 DWORD WINAPI AdoInptThrdRun( AdoInpt * AdoInptPt );
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * 函数名称：AdoInptWebRtcAgcInit
+ * 功能说明：初始化音频输入的WebRtc自动增益控制器。
+ * 参数说明：参数1名称：[输入|输出|输入&输出]，存放此参数的使用说明。
+             参数2名称：[输入|输出|输入&输出]，存放此参数的使用说明。
+             ……
+             ErrInfoVstrPt：[输出]，存放错误信息动态字符串的指针，可以为NULL。
+ * 返回说明：0：成功。
+             非0：失败。
+             ……
+ * 线程安全：是 或 否
+ * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+int AdoInptWebRtcAgcInit( AdoInpt * AdoInptPt )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+
+	if( AdoInptPt->m_WebRtcAgc.m_IsUseWebRtcAgc != 0 )
+	{
+		#if IsIcludWebRtc
+		if( WebRtcAgcInit( &AdoInptPt->m_WebRtcAgc.m_Pt,
+						   AdoInptPt->m_SmplRate,
+						   AdoInptPt->m_FrmLenUnit,
+						   AdoInptPt->m_WebRtcAgc.m_TargetLevelDbfs,
+						   AdoInptPt->m_WebRtcAgc.m_CompressionGainDb,
+						   AdoInptPt->m_WebRtcAgc.m_IsUseLimiter,
+						   AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
+		{
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化WebRtc自动增益控制器成功。" ) );
+		}
+		else
+		#else
+		VstrCpy( AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "未包含WebRtc。" ), , );
+		#endif
+		{
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：初始化WebRtc自动增益控制器失败。原因：%vs" ), AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+			goto Out;
+		}
+	}
+
+	p_Rslt = 0; //设置本函数执行成功。
+	
+	Out:
+	//if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+		
+	}
+	return p_Rslt;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * 函数名称：AdoInptWebRtcAgcDstoy
+ * 功能说明：销毁音频输入的WebRtc自动增益控制器。
+ * 参数说明：参数1名称：[输入|输出|输入&输出]，存放此参数的使用说明。
+             参数2名称：[输入|输出|输入&输出]，存放此参数的使用说明。
+             ……
+             ErrInfoVstrPt：[输出]，存放错误信息动态字符串的指针，可以为NULL。
+ * 返回说明：0：成功。
+             非0：失败。
+             ……
+ * 线程安全：是 或 否
+ * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+void AdoInptWebRtcAgcDstoy( AdoInpt * AdoInptPt )
+{
+	if( AdoInptPt->m_WebRtcAgc.m_Pt != NULL )
+	{
+		#if IsIcludWebRtc
+		if( WebRtcAgcDstoy( AdoInptPt->m_WebRtcAgc.m_Pt ) == 0 )
+		{
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc自动增益控制器成功。" ) );
+		}
+		else
+		#endif
+		{
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc自动增益控制器失败。" ) );
+		}
+		AdoInptPt->m_WebRtcAgc.m_Pt = NULL;
+	}
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
  * 函数名称：AdoInptAecInit
  * 功能说明：初始化音频输入的声学回音消除器。
  * 参数说明：参数1名称：[输入|输出|输入&输出]，存放此参数的使用说明。
@@ -25,14 +108,14 @@ int AdoInptAecInit( AdoInpt * AdoInptPt )
 	{
 		case 0: //如果不使用声学回音消除器。
 		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：不使用声学回音消除器。" ) );
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：不使用声学回音消除器。" ) );
 			break;
 		}
 		case 1: //如果要使用Speex声学回音消除器。
 		{
 			if( SpeexAecInit( AdoInptPt->m_MediaPocsThrdPt->m_LicnCodePt, &AdoInptPt->m_SpeexAec.m_Pt, AdoInptPt->m_SmplRate, AdoInptPt->m_FrmLenUnit, AdoInptPt->m_SpeexAec.m_FilterLenMsec, AdoInptPt->m_SpeexAec.m_IsUseRec, AdoInptPt->m_SpeexAec.m_EchoMutp, AdoInptPt->m_SpeexAec.m_EchoCntu, AdoInptPt->m_SpeexAec.m_EchoSupes, AdoInptPt->m_SpeexAec.m_EchoSupesAct, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化Speex声学回音消除器成功。" ) );
+				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化Speex声学回音消除器成功。" ) );
 			}
 			else
 			{
@@ -46,7 +129,7 @@ int AdoInptAecInit( AdoInpt * AdoInptPt )
 			#if IsIcludWebRtc
 			if( WebRtcAecmInit( &AdoInptPt->m_WebRtcAecm.m_Pt, AdoInptPt->m_SmplRate, AdoInptPt->m_FrmLenUnit, AdoInptPt->m_WebRtcAecm.m_IsUseCNGMode, AdoInptPt->m_WebRtcAecm.m_EchoMode, AdoInptPt->m_WebRtcAecm.m_Delay, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化WebRtc定点版声学回音消除器成功。" ) );
+				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化WebRtc定点版声学回音消除器成功。" ) );
 			}
 			else
 			#else
@@ -63,7 +146,7 @@ int AdoInptAecInit( AdoInpt * AdoInptPt )
 			#if IsIcludWebRtc
 			if( WebRtcAecInit( AdoInptPt->m_MediaPocsThrdPt->m_LicnCodePt, &AdoInptPt->m_WebRtcAec.m_Pt, AdoInptPt->m_SmplRate, AdoInptPt->m_FrmLenUnit, AdoInptPt->m_WebRtcAec.m_EchoMode, AdoInptPt->m_WebRtcAec.m_Delay, AdoInptPt->m_WebRtcAec.m_IsUseDelayAgstcMode, AdoInptPt->m_WebRtcAec.m_IsUseExtdFilterMode, AdoInptPt->m_WebRtcAec.m_IsUseRefinedFilterAdaptAecMode, AdoInptPt->m_WebRtcAec.m_IsUseAdaptAdjDelay, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化WebRtc浮点版声学回音消除器成功。" ) );
+				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化WebRtc浮点版声学回音消除器成功。" ) );
 			}
 			else
 			#else
@@ -80,7 +163,7 @@ int AdoInptAecInit( AdoInpt * AdoInptPt )
 			#if IsIcludWebRtc3
 			if( WebRtcAec3Init( AdoInptPt->m_MediaPocsThrdPt->m_LicnCodePt, &AdoInptPt->m_WebRtcAec3.m_Pt, AdoInptPt->m_SmplRate, AdoInptPt->m_FrmLenUnit, AdoInptPt->m_WebRtcAec3.m_Delay, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化WebRtc第三版声学回音消除器成功。" ) );
+				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化WebRtc第三版声学回音消除器成功。" ) );
 			}
 			else
 			#else
@@ -97,7 +180,7 @@ int AdoInptAecInit( AdoInpt * AdoInptPt )
 			#if IsIcludSpeexWebRtcAec
 			if( SpeexWebRtcAecInit( AdoInptPt->m_MediaPocsThrdPt->m_LicnCodePt, &AdoInptPt->m_SpeexWebRtcAec.m_Pt, AdoInptPt->m_SmplRate, AdoInptPt->m_FrmLenUnit, AdoInptPt->m_SpeexWebRtcAec.m_WorkMode, AdoInptPt->m_SpeexWebRtcAec.m_SpeexAecFilterLenMsec, AdoInptPt->m_SpeexWebRtcAec.m_SpeexAecIsUseRec, AdoInptPt->m_SpeexWebRtcAec.m_SpeexAecEchoMutp, AdoInptPt->m_SpeexWebRtcAec.m_SpeexAecEchoCntu, AdoInptPt->m_SpeexWebRtcAec.m_SpeexAecEchoSupes, AdoInptPt->m_SpeexWebRtcAec.m_SpeexAecEchoSupesAct, AdoInptPt->m_SpeexWebRtcAec.m_WebRtcAecmIsUseCNGMode, AdoInptPt->m_SpeexWebRtcAec.m_WebRtcAecmEchoMode, AdoInptPt->m_SpeexWebRtcAec.m_WebRtcAecmDelay, AdoInptPt->m_SpeexWebRtcAec.m_WebRtcAecEchoMode, AdoInptPt->m_SpeexWebRtcAec.m_WebRtcAecDelay, AdoInptPt->m_SpeexWebRtcAec.m_WebRtcAecIsUseDelayAgstcMode, AdoInptPt->m_SpeexWebRtcAec.m_WebRtcAecIsUseExtdFilterMode, AdoInptPt->m_SpeexWebRtcAec.m_WebRtcAecIsUseRefinedFilterAdaptAecMode, AdoInptPt->m_SpeexWebRtcAec.m_WebRtcAecIsUseAdaptAdjDelay, AdoInptPt->m_SpeexWebRtcAec.m_WebRtcAec3Delay, AdoInptPt->m_SpeexWebRtcAec.m_IsUseSameRoomAec, AdoInptPt->m_SpeexWebRtcAec.m_SameRoomEchoMinDelay, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化SpeexWebRtc三重声学回音消除器成功。" ) );
+				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化SpeexWebRtc三重声学回音消除器成功。" ) );
 			}
 			else
 			#else
@@ -153,7 +236,7 @@ void AdoInptAecDstoy( AdoInpt * AdoInptPt )
 				}
 				else
 				{
-					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：销毁Speex声学回音消除器失败。" ) );
+					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：销毁Speex声学回音消除器失败。" ) );
 				}
 				AdoInptPt->m_SpeexAec.m_Pt = NULL;
 			}
@@ -171,7 +254,7 @@ void AdoInptAecDstoy( AdoInpt * AdoInptPt )
 				else
 				#endif
 				{
-					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc定点版声学回音消除器失败。" ) );
+					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc定点版声学回音消除器失败。" ) );
 				}
 				AdoInptPt->m_WebRtcAecm.m_Pt = NULL;
 			}
@@ -184,12 +267,12 @@ void AdoInptAecDstoy( AdoInpt * AdoInptPt )
 				#if IsIcludWebRtc
 				if( WebRtcAecDstoy( AdoInptPt->m_WebRtcAec.m_Pt ) == 0 )
 				{
-					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc浮点版声学回音消除器成功。" ) );
+					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc浮点版声学回音消除器成功。" ) );
 				}
 				else
 				#endif
 				{
-					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc浮点版声学回音消除器失败。" ) );
+					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc浮点版声学回音消除器失败。" ) );
 				}
 				AdoInptPt->m_WebRtcAec.m_Pt = NULL;
 			}
@@ -202,12 +285,12 @@ void AdoInptAecDstoy( AdoInpt * AdoInptPt )
 				#if IsIcludWebRtc3
 				if( WebRtcAec3Dstoy( AdoInptPt->m_WebRtcAec3.m_Pt ) == 0 )
 				{
-					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc第三版声学回音消除器成功。" ) );
+					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc第三版声学回音消除器成功。" ) );
 				}
 				else
 				#endif
 				{
-					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc第三版声学回音消除器失败。" ) );
+					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc第三版声学回音消除器失败。" ) );
 				}
 				AdoInptPt->m_WebRtcAec3.m_Pt = NULL;
 			}
@@ -227,7 +310,7 @@ void AdoInptAecDstoy( AdoInpt * AdoInptPt )
 				VstrCpy( AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "未包含SpeexWebRtcAec。" ), , );
 				#endif
 				{
-					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：销毁SpeexWebRtc三重声学回音消除器失败。" ) );
+					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：销毁SpeexWebRtc三重声学回音消除器失败。" ) );
 				}
 				AdoInptPt->m_SpeexWebRtcAec.m_Pt = NULL;
 			}
@@ -258,12 +341,34 @@ int AdoInptNsInit( AdoInpt * AdoInptPt )
 	{
 		case 0: //如果不使用噪音抑制器。
 		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：不使用噪音抑制器。" ) );
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：不使用噪音抑制器。" ) );
 			break;
 		}
 		case 1: //如果要使用Speex预处理器的噪音抑制。
 		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：在初始化Speex预处理器时一起初始化Speex预处理器的噪音抑制。" ) );
+			if( SpeexPrpocsInit( &AdoInptPt->m_SpeexPrpocs.m_Pt,
+								 AdoInptPt->m_SmplRate,
+								 AdoInptPt->m_FrmLenUnit,
+								 AdoInptPt->m_SpeexPrpocs.m_IsUseNs,
+								 AdoInptPt->m_SpeexPrpocs.m_NoiseSupes,
+								 AdoInptPt->m_SpeexPrpocs.m_IsUseDereverb,
+								 AdoInptPt->m_SpeexPrpocs.m_IsUseVad,
+								 AdoInptPt->m_SpeexPrpocs.m_VadProbStart,
+								 AdoInptPt->m_SpeexPrpocs.m_VadProbCntu,
+								 AdoInptPt->m_SpeexPrpocs.m_IsUseAgc,
+								 AdoInptPt->m_SpeexPrpocs.m_AgcLevel,
+								 AdoInptPt->m_SpeexPrpocs.m_AgcIncrement,
+								 AdoInptPt->m_SpeexPrpocs.m_AgcDecrement,
+								 AdoInptPt->m_SpeexPrpocs.m_AgcMaxGain,
+								 AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
+			{
+				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化Speex预处理器成功。" ) );
+			}
+			else
+			{
+				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：初始化Speex预处理器失败。原因：%vs" ), AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+				goto Out;
+			}
 			break;
 		}
 		case 2: //如果要使用WebRtc定点版噪音抑制器。
@@ -271,7 +376,7 @@ int AdoInptNsInit( AdoInpt * AdoInptPt )
 			#if IsIcludWebRtc
 			if( WebRtcNsxInit( &AdoInptPt->m_WebRtcNsx.m_Pt, AdoInptPt->m_SmplRate, AdoInptPt->m_FrmLenUnit, AdoInptPt->m_WebRtcNsx.m_PolicyMode, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化WebRtc定点版噪音抑制器成功。" ) );
+				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化WebRtc定点版噪音抑制器成功。" ) );
 			}
 			else
 			#else
@@ -288,7 +393,7 @@ int AdoInptNsInit( AdoInpt * AdoInptPt )
 			#if IsIcludWebRtc
 			if( WebRtcNsInit( &AdoInptPt->m_WebRtcNs.m_Pt, AdoInptPt->m_SmplRate, AdoInptPt->m_FrmLenUnit, AdoInptPt->m_WebRtcNs.m_PolicyMode, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化WebRtc浮点版噪音抑制器成功。" ) );
+				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化WebRtc浮点版噪音抑制器成功。" ) );
 			}
 			else
 			#else
@@ -305,7 +410,7 @@ int AdoInptNsInit( AdoInpt * AdoInptPt )
 			#if IsIcludRNNoise
 			if( RNNoiseInit( AdoInptPt->m_MediaPocsThrdPt->m_LicnCodePt, &AdoInptPt->m_RNNoise.m_Pt, AdoInptPt->m_SmplRate, AdoInptPt->m_FrmLenUnit, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化RNNoise噪音抑制器成功。" ) );
+				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化RNNoise噪音抑制器成功。" ) );
 			}
 			else
 			#else
@@ -353,7 +458,18 @@ void AdoInptNsDstoy( AdoInpt * AdoInptPt )
 		}
 		case 1: //如果要使用Speex预处理器的噪音抑制。
 		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：在销毁Speex预处理器时一起销毁Speex预处理器的噪音抑制。" ) );
+			if( AdoInptPt->m_SpeexPrpocs.m_Pt != NULL )
+			{
+				if( SpeexPrpocsDstoy( AdoInptPt->m_SpeexPrpocs.m_Pt ) == 0 )
+				{
+					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：销毁Speex预处理器成功。" ) );
+				}
+				else
+				{
+					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：销毁Speex预处理器失败。" ) );
+				}
+				AdoInptPt->m_SpeexPrpocs.m_Pt = NULL;
+			}
 			break;
 		}
 		case 2: //如果要使用WebRtc定点版噪音抑制器。
@@ -368,7 +484,7 @@ void AdoInptNsDstoy( AdoInpt * AdoInptPt )
 				else
 				#endif
 				{
-					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc定点版噪音抑制器失败。" ) );
+					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc定点版噪音抑制器失败。" ) );
 				}
 				AdoInptPt->m_WebRtcNsx.m_Pt = NULL;
 			}
@@ -386,7 +502,7 @@ void AdoInptNsDstoy( AdoInpt * AdoInptPt )
 				else
 				#endif
 				{
-					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc浮点版噪音抑制器失败。" ) );
+					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc浮点版噪音抑制器失败。" ) );
 				}
 				AdoInptPt->m_WebRtcNs.m_Pt = NULL;
 			}
@@ -404,7 +520,7 @@ void AdoInptNsDstoy( AdoInpt * AdoInptPt )
 				else
 				#endif
 				{
-					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：销毁RNNoise噪音抑制器失败。" ) );
+					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：销毁RNNoise噪音抑制器失败。" ) );
 				}
 				AdoInptPt->m_RNNoise.m_Pt = NULL;
 			}
@@ -414,8 +530,8 @@ void AdoInptNsDstoy( AdoInpt * AdoInptPt )
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * 函数名称：AdoInptSpeexPrpocsInit
- * 功能说明：初始化音频输入的Speex预处理器。
+ * 函数名称：AdoInptWebRtcVadInit
+ * 功能说明：初始化音频输入的WebRtc语音活动检测器。
  * 参数说明：参数1名称：[输入|输出|输入&输出]，存放此参数的使用说明。
              参数2名称：[输入|输出|输入&输出]，存放此参数的使用说明。
              ……
@@ -427,33 +543,27 @@ void AdoInptNsDstoy( AdoInpt * AdoInptPt )
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int AdoInptSpeexPrpocsInit( AdoInpt * AdoInptPt )
+int AdoInptWebRtcVadInit( AdoInpt * AdoInptPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
 
-	if( ( AdoInptPt->m_UseWhatNs == 1 ) || ( AdoInptPt->m_SpeexPrpocs.m_IsUseSpeexPrpocs != 0 ) )
+	if( AdoInptPt->m_WebRtcVad.m_IsUseWebRtcVad != 0 )
 	{
-		if( SpeexPrpocsInit( &AdoInptPt->m_SpeexPrpocs.m_Pt,
-							 AdoInptPt->m_SmplRate,
-							 AdoInptPt->m_FrmLenUnit,
-							 ( AdoInptPt->m_UseWhatNs == 1 ) ? AdoInptPt->m_SpeexPrpocsNs.m_IsUseNs : 0,
-							 AdoInptPt->m_SpeexPrpocsNs.m_NoiseSupes,
-							 ( AdoInptPt->m_UseWhatNs == 1 ) ? AdoInptPt->m_SpeexPrpocsNs.m_IsUseDereverb : 0,
-							 ( AdoInptPt->m_SpeexPrpocs.m_IsUseSpeexPrpocs != 0 ) ? AdoInptPt->m_SpeexPrpocs.m_IsUseVad : 0,
-							 AdoInptPt->m_SpeexPrpocs.m_VadProbStart,
-							 AdoInptPt->m_SpeexPrpocs.m_VadProbCntu,
-							 ( AdoInptPt->m_SpeexPrpocs.m_IsUseSpeexPrpocs != 0 ) ? AdoInptPt->m_SpeexPrpocs.m_IsUseAgc : 0,
-							 AdoInptPt->m_SpeexPrpocs.m_AgcLevel,
-							 AdoInptPt->m_SpeexPrpocs.m_AgcIncrement,
-							 AdoInptPt->m_SpeexPrpocs.m_AgcDecrement,
-							 AdoInptPt->m_SpeexPrpocs.m_AgcMaxGain,
-							 AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
+		#if IsIcludWebRtc
+		if( WebRtcVadInit( &AdoInptPt->m_WebRtcVad.m_Pt,
+						   AdoInptPt->m_SmplRate,
+						   AdoInptPt->m_FrmLenUnit,
+						   AdoInptPt->m_WebRtcVad.m_AggressivenessMode,
+						   AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化Speex预处理器成功。" ) );
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化WebRtc语音活动检测器成功。" ) );
 		}
 		else
+		#else
+		VstrCpy( AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "未包含WebRtc。" ), , );
+		#endif
 		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：初始化Speex预处理器失败。原因：%vs" ), AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：初始化WebRtc语音活动检测器失败。原因：%vs" ), AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 			goto Out;
 		}
 	}
@@ -469,8 +579,8 @@ int AdoInptSpeexPrpocsInit( AdoInpt * AdoInptPt )
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * 函数名称：AdoInptSpeexPrpocsDstoy
- * 功能说明：销毁音频输入的Speex预处理器。
+ * 函数名称：AdoInptWebRtcVadDstoy
+ * 功能说明：销毁音频输入的WebRtc语音活动检测器。
  * 参数说明：参数1名称：[输入|输出|输入&输出]，存放此参数的使用说明。
              参数2名称：[输入|输出|输入&输出]，存放此参数的使用说明。
              ……
@@ -482,19 +592,21 @@ int AdoInptSpeexPrpocsInit( AdoInpt * AdoInptPt )
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-void AdoInptSpeexPrpocsDstoy( AdoInpt * AdoInptPt )
+void AdoInptWebRtcVadDstoy( AdoInpt * AdoInptPt )
 {
-	if( AdoInptPt->m_SpeexPrpocs.m_Pt != NULL )
+	if( AdoInptPt->m_WebRtcVad.m_Pt != NULL )
 	{
-		if( SpeexPrpocsDstoy( AdoInptPt->m_SpeexPrpocs.m_Pt ) == 0 )
+		#if IsIcludWebRtc
+		if( WebRtcVadDstoy( AdoInptPt->m_WebRtcVad.m_Pt ) == 0 )
 		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：销毁Speex预处理器成功。" ) );
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc语音活动检测器成功。" ) );
 		}
 		else
+		#endif
 		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：销毁Speex预处理器失败。" ) );
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：销毁WebRtc语音活动检测器失败。" ) );
 		}
-		AdoInptPt->m_SpeexPrpocs.m_Pt = NULL;
+		AdoInptPt->m_WebRtcVad.m_Pt = NULL;
 	}
 }
 
@@ -520,32 +632,32 @@ int AdoInptEncdInit( AdoInpt * AdoInptPt )
 	{
 		case 0: //如果要使用Pcm原始数据。
 		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化Pcm原始数据成功。" ) );
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化Pcm原始数据成功。" ) );
 			break;
 		}
 		case 1: //如果要使用Speex编码器。
 		{
 			if( AdoInptPt->m_FrmLenMsec != 20 )
 			{
-				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：帧的长度不为20毫秒不能使用Speex编码器。" ) );
+				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：帧的长度不为20毫秒不能使用Speex编码器。" ) );
 				goto Out;
 			}
 			#if IsIcludSpeex
 			if( SpeexEncdInit( &AdoInptPt->m_SpeexEncd.m_Pt, AdoInptPt->m_SmplRate, AdoInptPt->m_SpeexEncd.m_UseCbrOrVbr, AdoInptPt->m_SpeexEncd.m_Qualt, AdoInptPt->m_SpeexEncd.m_Cmplxt, AdoInptPt->m_SpeexEncd.m_PlcExptLossRate ) == 0 )
 			{
-				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化Speex编码器成功。" ) );
+				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化Speex编码器成功。" ) );
 			}
 			else
 			#endif
 			{
-				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：初始化Speex编码器失败。" ) );
+				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：初始化Speex编码器失败。" ) );
 				goto Out;
 			}
 			break;
 		}
 		case 2: //如果要使用Opus编码器。
 		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：暂不支持使用Opus编码器。" ) );
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：暂不支持使用Opus编码器。" ) );
 			goto Out;
 		}
 	}
@@ -595,7 +707,7 @@ void AdoInptEncdDstoy( AdoInpt * AdoInptPt )
 				else
 				#endif
 				{
-					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：销毁Speex编码器失败。" ) );
+					if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：音频输入：销毁Speex编码器失败。" ) );
 				}
 				AdoInptPt->m_SpeexEncd.m_Pt = NULL;
 			}
@@ -631,7 +743,7 @@ int AdoInptWavfmInit( AdoInpt * AdoInptPt )
 		#if IsIcludAdoWavfm
 		if( AdoWavfmInit( &AdoInptPt->m_Wavfm.m_SrcPt, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化原始波形器成功。" ) );
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化原始波形器成功。" ) );
 		}
 		else
 		#else
@@ -644,7 +756,7 @@ int AdoInptWavfmInit( AdoInpt * AdoInptPt )
 		#if IsIcludAdoWavfm
 		if( AdoWavfmInit( &AdoInptPt->m_Wavfm.m_RsltPt, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化结果波形器成功。" ) );
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化结果波形器成功。" ) );
 		}
 		else
 		#else
@@ -961,7 +1073,6 @@ int AdoInptDvcAndThrdInit( AdoInpt * AdoInptPt )
 			if( p_HRslt != S_OK )
 			{
 				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：初始化设备失败。原因：%vs" ), GetWinSysErrInfo( p_HRslt, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) );
-				if( AdoInptPt->m_MediaPocsThrdPt->m_IsShowToast != 0 ) ToastFmt( AdoInptPt->m_MediaPocsThrdPt->m_ShowToastWndHdl, 3000, NULL, Cu8vstr( "媒体处理线程：初始化设备失败。原因：%vs" ), GetWinSysErrInfo( p_HRslt, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) );
 				goto Out;
 			}
 		}
@@ -978,7 +1089,6 @@ int AdoInptDvcAndThrdInit( AdoInpt * AdoInptPt )
 			if( p_HRslt != S_OK )
 			{
 				if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：初始化设备失败。原因：%vs" ), GetWinSysErrInfo( p_HRslt, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) );
-				if( AdoInptPt->m_MediaPocsThrdPt->m_IsShowToast != 0 ) ToastFmt( AdoInptPt->m_MediaPocsThrdPt->m_ShowToastWndHdl, 3000, NULL, Cu8vstr( "媒体处理线程：音频输入：初始化设备失败。原因：%vs" ), GetWinSysErrInfo( p_HRslt, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) );
 				goto Out;
 			}
 		}
@@ -1338,7 +1448,7 @@ int AdoInptDvcAndThrdInit( AdoInpt * AdoInptPt )
 			}
 		}
 
-		if( ( AdoInptPt->m_Dvc.m_ClntPt == NULL ) && ( AdoInptPt->m_Dvc.m_SecondSystemAecNsAgcMediaObjPt == NULL ) )
+		if( ( AdoInptPt->m_Dvc.m_ClntPt == NULL ) && ( AdoInptPt->m_Dvc.m_SecondSystemAecNsAgcMediaObjPt == NULL ) ) //如果没有初始化第一种和第二种系统自带的声学回音消除器、噪音抑制器和自动增益控制器。
 		{
 			p_HRslt = AdoInptPt->m_Dvc.m_Pt->Activate( IID_IAudioClient, CLSCTX_INPROC_SERVER, NULL, ( void * * )&AdoInptPt->m_Dvc.m_ClntPt ); //激活设备的客户端接口。
 			if( p_HRslt != S_OK )
@@ -1379,7 +1489,7 @@ int AdoInptDvcAndThrdInit( AdoInpt * AdoInptPt )
 			}
 		}
 
-		if( AdoInptPt->m_Dvc.m_ClntPt != NULL )
+		if( AdoInptPt->m_Dvc.m_ClntPt != NULL ) //如果没有初始化第二种系统自带的声学回音消除器、噪音抑制器和自动增益控制器。
 		{
 			p_HRslt = AdoInptPt->m_Dvc.m_ClntPt->GetBufferSize( &AdoInptPt->m_Dvc.m_BufSzUnit ); //获取设备的缓冲区的大小。
 			if( p_HRslt != S_OK )
@@ -1417,6 +1527,19 @@ int AdoInptDvcAndThrdInit( AdoInpt * AdoInptPt )
 			goto Out;
 		}
 
+		//开始录音和播放。
+		{
+			if( AdoInptPt->m_Dvc.m_SecondSystemAecNsAgcMediaObjPt != NULL ) AdoInptPt->m_Dvc.m_SecondSystemAecNsAgcMediaObjPt->AllocateStreamingResources(); //让音频输入设备开始录音。
+			else AdoInptPt->m_Dvc.m_ClntPt->Start(); //让音频输入设备开始录音。
+			if( AdoInptPt->m_MediaPocsThrdPt->m_AdoOtpt.m_IsInit != 0 ) //如果已初始化音频输出。
+			{
+				AdoInptPt->m_MediaPocsThrdPt->m_AdoOtpt.m_Thrd.m_ThrdIsStart = 1; //设置音频输出线程已开始。
+			}
+
+			AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec = FuncGetTickAsMsec(); //设置第一帧的当前帧的时间戳。
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：第一帧的当前帧的时间戳：%uz64d。" ), AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec );
+		}
+
 		//发送音频输入设备改变线程消息。
 		{
 			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：发送音频输入设备改变线程消息。" ) );
@@ -1434,7 +1557,7 @@ int AdoInptDvcAndThrdInit( AdoInpt * AdoInptPt )
 	//初始化Pcm格式原始帧容器。
 	if( AdoInptPt->m_PcmSrcFrmCntnr.Init( sizeof( AdoInpt::Frm * ), 1, BufAutoExtdMethFreeNumber, 1, SIZE_MAX, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 	{
-		if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化Pcm格式原始帧容器成功。" ) );
+		if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化Pcm格式原始帧容器成功。" ) );
 	}
 	else
 	{
@@ -1445,7 +1568,7 @@ int AdoInptDvcAndThrdInit( AdoInpt * AdoInptPt )
 	//初始化Pcm格式空闲帧容器。
 	if( AdoInptPt->m_PcmIdleFrmCntnr.Init( sizeof( AdoInpt::Frm * ), 1, BufAutoExtdMethFreeNumber, 1, SIZE_MAX, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 	{
-		if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：初始化Pcm格式空闲帧容器成功。" ) );
+		if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化Pcm格式空闲帧容器成功。" ) );
 	}
 	else
 	{
@@ -1457,9 +1580,9 @@ int AdoInptDvcAndThrdInit( AdoInpt * AdoInptPt )
 	{
 		AdoInptPt->m_Thrd.m_IsInitThrdTmpVar = 1; //设置已初始化线程的临时变量。
 		AdoInptPt->m_Thrd.m_PcmSrcFrmPt = NULL; //初始化Pcm格式原始帧的指针。
-		AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec = 0; //初始化当前帧的时间戳。
 		AdoInptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec = 0; //初始化补帧或丢帧的起始时间戳。
 		AdoInptPt->m_Thrd.m_AddPcmSrcFrmPt = NULL; //初始化补的Pcm格式原始帧的指针。
+		AdoInptPt->m_Thrd.m_IsSendAdoInptDvcClosMsg = 0; //初始化是否发送了音频输入设备关闭消息。
 		AdoInptPt->m_Thrd.m_LastTickMsec = 0; //初始化上次的嘀嗒钟。
 		AdoInptPt->m_Thrd.m_NowTickMsec = 0; //初始化本次的嘀嗒钟。
 		if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：初始化线程的临时变量成功。" ) );
@@ -1467,7 +1590,6 @@ int AdoInptDvcAndThrdInit( AdoInpt * AdoInptPt )
 
 	//初始化线程。
 	{
-		AdoInptPt->m_Thrd.m_IsStartAdoOtptThrd = 0; //设置未开始音频输出线程。
 		AdoInptPt->m_Thrd.m_ExitFlag = 0; //设置退出标记为0表示保持运行。
 		if( ThrdInit( &AdoInptPt->m_Thrd.m_ThrdInfoPt, ( LPTHREAD_START_ROUTINE )AdoInptThrdRun, AdoInptPt, AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 		{
@@ -1475,7 +1597,7 @@ int AdoInptDvcAndThrdInit( AdoInpt * AdoInptPt )
 		}
 		else
 		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != NULL ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：初始化线程失败。原因：%vs" ), AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入：初始化线程失败。原因：%vs" ), AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 			goto Out;
 		}
 	}
@@ -1513,7 +1635,6 @@ void AdoInptDvcAndThrdDstoy( AdoInpt * AdoInptPt )
 		ThrdWaitDstoy( AdoInptPt->m_Thrd.m_ThrdInfoPt, NULL ); //等待线程退出并销毁。
 		AdoInptPt->m_Thrd.m_ThrdInfoPt = NULL;
 		AdoInptPt->m_Thrd.m_ExitFlag = 0;
-		AdoInptPt->m_Thrd.m_IsStartAdoOtptThrd = 0;
 		if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：销毁线程成功。" ) );
 	}
 
@@ -1522,9 +1643,9 @@ void AdoInptDvcAndThrdDstoy( AdoInpt * AdoInptPt )
 	{
 		AdoInptPt->m_Thrd.m_IsInitThrdTmpVar = 0; //设置未初始化线程的临时变量。
 		AdoInptPt->m_Thrd.m_PcmSrcFrmPt = NULL; //销毁Pcm格式原始帧的指针。
-		AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec = 0; //销毁当前帧的时间戳。
 		AdoInptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec = 0; //销毁补帧或丢帧的起始时间戳。
 		AdoInptPt->m_Thrd.m_AddPcmSrcFrmPt = NULL; //销毁补的Pcm格式原始帧的指针。
+		AdoInptPt->m_Thrd.m_IsSendAdoInptDvcClosMsg = 0; //销毁是否发送了音频输入设备关闭消息。
 		AdoInptPt->m_Thrd.m_LastTickMsec = 0; //销毁上次的嘀嗒钟。
 		AdoInptPt->m_Thrd.m_NowTickMsec = 0; //销毁本次的嘀嗒钟。
 		if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：销毁线程的临时变量成功。" ) );
@@ -1570,6 +1691,7 @@ void AdoInptDvcAndThrdDstoy( AdoInpt * AdoInptPt )
 
 	//销毁设备。
 	{
+		AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec = 0; //销毁当前帧的时间戳。
 		if( AdoInptPt->m_Dvc.m_PcmSrcFrmSpeexResamplerPt != NULL ) //销毁Pcm格式原始帧Speex重采样器。
 		{
 			SpeexResamplerDstoy( AdoInptPt->m_Dvc.m_PcmSrcFrmSpeexResamplerPt );
@@ -1580,12 +1702,12 @@ void AdoInptDvcAndThrdDstoy( AdoInpt * AdoInptPt )
 			free( AdoInptPt->m_Dvc.m_PcmBufFrmPt );
 			AdoInptPt->m_Dvc.m_PcmBufFrmPt = NULL;
 		}
+		AdoInptPt->m_Dvc.m_PcmBufFrmLenUnit = 0; //销毁Pcm格式缓冲区帧的长度。
+		AdoInptPt->m_Dvc.m_PcmBufFrmLenByt = 0; //销毁Pcm格式缓冲区帧的长度。
 		if( AdoInptPt->m_Dvc.m_PcmBufFrmBufQueue.m_Pt != NULL ) //销毁Pcm格式缓冲区帧的缓冲区队列。
 		{
 			AdoInptPt->m_Dvc.m_PcmBufFrmBufQueue.Dstoy( NULL );
 		}
-		AdoInptPt->m_Dvc.m_PcmBufFrmLenUnit = 0; //销毁Pcm格式缓冲区帧的长度。
-		AdoInptPt->m_Dvc.m_PcmBufFrmLenByt = 0; //销毁Pcm格式缓冲区帧的长度。
 		if( AdoInptPt->m_Dvc.m_SecondSystemAecNsAgcMediaObjPt != NULL )
 		{
 			if( AdoInptPt->m_Dvc.m_SecondSystemAecNsAgcOtptDataBufPt != NULL ) //销毁第二种系统自带的声学回音消除器、噪音抑制器和自动增益控制器输出数据缓冲区对象。
@@ -1604,7 +1726,7 @@ void AdoInptDvcAndThrdDstoy( AdoInpt * AdoInptPt )
 				AdoInptPt->m_Dvc.m_SecondSystemAecNsAgcMediaObjPt->Release();
 				AdoInptPt->m_Dvc.m_SecondSystemAecNsAgcMediaObjPt = NULL;
 			}
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入：销毁第二种系统自带的声学回音消除器、噪音抑制器和自动增益控制器成功。" ) );
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：音频输入：销毁第二种系统自带的声学回音消除器、噪音抑制器和自动增益控制器成功。" ) );
 		}
 		if( AdoInptPt->m_Dvc.m_Pt != NULL )
 		{
@@ -1678,9 +1800,10 @@ int AdoInptInit( AdoInpt * AdoInptPt )
 	
 	if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) p_LastTickMsec = FuncGetTickAsMsec(); //记录初始化开始的嘀嗒钟。
 	
+	if( AdoInptWebRtcAgcInit( AdoInptPt ) != 0 ) goto Out;
 	if( AdoInptAecInit( AdoInptPt ) != 0 ) goto Out;
 	if( AdoInptNsInit( AdoInptPt ) != 0 ) goto Out;
-	if( AdoInptSpeexPrpocsInit( AdoInptPt ) != 0 ) goto Out;
+	if( AdoInptWebRtcVadInit( AdoInptPt ) != 0 ) goto Out;
 	if( AdoInptEncdInit( AdoInptPt ) != 0 ) goto Out;
 	if( AdoInptWavfmInit( AdoInptPt ) != 0 ) goto Out;
 	if( AdoInptWaveFileWriterInit( AdoInptPt ) != 0 ) goto Out;
@@ -1727,9 +1850,10 @@ void AdoInptDstoy( AdoInpt * AdoInptPt )
 	AdoInptWaveFileWriterDstoy( AdoInptPt );
 	AdoInptWavfmDstoy( AdoInptPt );
 	AdoInptEncdDstoy( AdoInptPt );
-	AdoInptSpeexPrpocsDstoy( AdoInptPt );
+	AdoInptWebRtcVadDstoy( AdoInptPt );
 	AdoInptNsDstoy( AdoInptPt );
 	AdoInptAecDstoy( AdoInptPt );
+	AdoInptWebRtcAgcDstoy( AdoInptPt );
 	
 	if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 )
 	{
@@ -1837,102 +1961,15 @@ DWORD WINAPI AdoInptThrdRun( AdoInpt * AdoInptPt )
 	sprintf( path, "F:\\%lld-AdoInptAndOtpt-Inpt3.pcm", time( NULL ) );
 	AdoInptFile3Pt = fopen( path, "wb+" );*/
 
-	if( AdoInptPt->m_IsCanUseAec != 0 ) //如果可以使用声学回音消除器，就自适应计算回音延迟，并设置到声学回音消除器。放在音频输入线程中计算，可以减少媒体处理线程的初始化时间。
-	{
-		int32_t p_AdoInptDelay; //存放音频输入延迟。
-		int32_t p_AdoOtptDelay; //存放音频输出延迟。
-		int32_t p_Delay; //存放回音延迟，单位为毫秒。
-		int32_t p_TmpInt32;
-
-		//计算音频输入的延迟。
-		p_AdoInptDelay = /*AdoInptPt->m_Dvc.m_BufSzUnit * 1000 / AdoInptPt->m_Dvc.m_WaveFmtExPt->nSamplesPerSec*/10; //音频输入延迟固定为10毫秒。
-		if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：音频输入延迟 %z32d 毫秒。" ), p_AdoInptDelay );
-
-		//计算音频输出的延迟。
-		p_AdoOtptDelay = AdoInptPt->m_MediaPocsThrdPt->m_AdoOtpt.m_Dvc.m_BufSzUnit * 1000 / AdoInptPt->m_MediaPocsThrdPt->m_AdoOtpt.m_Dvc.m_WaveFmtExPt->nSamplesPerSec;
-		if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：音频输出延迟 %z32d 毫秒。" ), p_AdoOtptDelay );
-
-		//计算回音延迟。
-		p_Delay = p_AdoInptDelay + p_AdoOtptDelay;
-		if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：回音延迟 %z32d 毫秒。" ), p_Delay );
-
-		#if IsIcludWebRtc
-		if( ( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAecm.m_Pt != NULL ) && ( WebRtcAecmGetDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAecm.m_Pt, &p_TmpInt32 ) == 0 ) && ( p_TmpInt32 == 0 ) ) //如果要使用WebRtc定点版声学回音消除器，且需要自适应设置回音延迟。
-		{
-			WebRtcAecmSetDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAecm.m_Pt, p_Delay / 2 ); //WebRtc定点版声学回音消除器的回音延迟应为实际回音延迟的二分之一，这样效果最好。
-			WebRtcAecmGetDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAecm.m_Pt, &p_TmpInt32 );
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：自适应设置WebRtc定点版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
-		}
-		if( ( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_Pt != NULL ) && ( WebRtcAecGetDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_Pt, &p_TmpInt32 ) == 0 ) && ( p_TmpInt32 == 0 ) ) //如果要使用WebRtc浮点版声学回音消除器，且需要自适应设置回音延迟。
-		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_IsUseDelayAgstcMode == 0 ) //如果WebRtc浮点版声学回音消除器不使用回音延迟不可知模式。
-			{
-				WebRtcAecSetDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_Pt, p_Delay );
-				WebRtcAecGetDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_Pt, &p_TmpInt32 );
-			}
-			else //如果WebRtc浮点版声学回音消除器要使用回音延迟不可知模式。
-			{
-				WebRtcAecSetDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_Pt, 20 );
-				WebRtcAecGetDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_Pt, &p_TmpInt32 );
-			}
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：自适应设置WebRtc浮点版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
-		}
-		#endif
-		#if IsIcludWebRtc3
-		if( ( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec3.m_Pt != NULL ) && ( WebRtcAec3GetDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec3.m_Pt, &p_TmpInt32 ) == 0 ) && ( p_TmpInt32 == 0 ) ) //如果要使用WebRtc第三版声学回音消除器，且需要自适应设置回音延迟。
-		{
-			WebRtcAec3SetDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec3.m_Pt, p_Delay );
-			WebRtcAec3GetDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec3.m_Pt, &p_TmpInt32 );
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：自适应设置WebRtc第三版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
-		}
-		#endif
-		#if IsIcludSpeexWebRtcAec
-		if( ( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt != NULL ) && ( SpeexWebRtcAecGetWebRtcAecmDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, &p_TmpInt32 ) == 0 ) && ( p_TmpInt32 == 0 ) ) //如果要使用SpeexWebRtc三重声学回音消除器，且WebRtc定点版声学回音消除器需要自适应设置回音延迟。
-		{
-			SpeexWebRtcAecSetWebRtcAecmDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, p_Delay / 2 ); //设置WebRtc定点版声学回音消除器的回音延迟为实际回音延迟的二分之一，这样效果最好。
-			SpeexWebRtcAecGetWebRtcAecmDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, &p_TmpInt32 );
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：自适应设置SpeexWebRtc三重声学回音消除器的WebRtc定点版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
-		}
-		if( ( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt != NULL ) && ( SpeexWebRtcAecGetWebRtcAecDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, &p_TmpInt32 ) == 0 ) && ( p_TmpInt32 == 0 ) ) //如果要使用SpeexWebRtc三重声学回音消除器，且WebRtc浮点版声学回音消除器需要自适应设置回音延迟。
-		{
-			if( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_WebRtcAecIsUseDelayAgstcMode == 0 ) //如果SpeexWebRtc三重声学回音消除器的WebRtc浮点版声学回音消除器不使用回音延迟不可知模式。
-			{
-				SpeexWebRtcAecSetWebRtcAecDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, p_Delay );
-				SpeexWebRtcAecGetWebRtcAecDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, &p_TmpInt32 );
-			}
-			else //如果SpeexWebRtc三重声学回音消除器的WebRtc浮点版声学回音消除器要使用回音延迟不可知模式。
-			{
-				SpeexWebRtcAecSetWebRtcAecDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, 20 );
-				SpeexWebRtcAecGetWebRtcAecDelay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, &p_TmpInt32 );
-			}
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：自适应设置SpeexWebRtc三重声学回音消除器的WebRtc浮点版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
-		}
-		if( ( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt != NULL ) && ( SpeexWebRtcAecGetWebRtcAec3Delay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, &p_TmpInt32 ) == 0 ) && ( p_TmpInt32 == 0 ) ) //如果要使用SpeexWebRtc三重声学回音消除器，且WebRtc第三版声学回音消除器需要自适应设置回音延迟。
-		{
-			SpeexWebRtcAecSetWebRtcAec3Delay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, p_Delay );
-			SpeexWebRtcAecGetWebRtcAec3Delay( AdoInptPt->m_MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, &p_TmpInt32 );
-			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：自适应设置SpeexWebRtc三重声学回音消除器的WebRtc第三版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
-		}
-		#endif
-	} //自适应设置回音延迟完毕。
-	{
-		if( AdoInptPt->m_Dvc.m_SecondSystemAecNsAgcMediaObjPt != NULL ) AdoInptPt->m_Dvc.m_SecondSystemAecNsAgcMediaObjPt->AllocateStreamingResources(); //让音频输入设备开始录音。
-		else AdoInptPt->m_Dvc.m_ClntPt->Start(); //让音频输入设备开始录音。
-		AdoInptPt->m_Thrd.m_IsStartAdoOtptThrd = 1; //设置已开始音频输出线程。在开始音频输出线程前设置，这样可以保证不会误判断。
-		if( AdoInptPt->m_MediaPocsThrdPt->m_AdoOtpt.m_IsInit != 0 ) //如果已初始化音频输出。
-		{
-			AdoInptPt->m_MediaPocsThrdPt->m_AdoOtpt.m_Thrd.m_ThrdIsStart = 1; //设置音频输出线程已开始。
-		}
-	}
-	
-	AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec = FuncGetTickAsMsec(); //设置当前帧的时间戳。
-	if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：开始准备音频输入。当前帧的时间戳：%uz64d。" ), AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec );
+	if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "音频输入线程：开始准备音频输入。" ) );
 
 	//音频输入循环开始。
 	if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) AdoInptPt->m_Thrd.m_LastTickMsec = FuncGetTickAsMsec();
 	while( 1 )
 	{
 		{
+			if( AdoInptPt->m_Thrd.m_IsSendAdoInptDvcClosMsg != 0 ) goto OutPocs; //如果已经发送了音频输入设备关闭消息，就跳过处理，防止重复发送。
+
 			if( AdoInptPt->m_Dvc.m_SecondSystemAecNsAgcMediaObjPt != NULL ) //如果要使用第二种系统自带的声学回音消除器、噪音抑制器和自动增益控制器。
 			{
 				p_HRslt = AdoInptPt->m_Dvc.m_SecondSystemAecNsAgcMediaObjPt->ProcessOutput( DMO_PROCESS_OUTPUT_DISCARD_WHEN_NO_BUFFER, 1, AdoInptPt->m_Dvc.m_SecondSystemAecNsAgcOtptDataBufPt, &p_DvcBufFlag ); //从第二种系统自带的声学回音消除器、噪音抑制器和自动增益控制器获取Pcm格式缓冲区帧。
@@ -1946,9 +1983,6 @@ DWORD WINAPI AdoInptThrdRun( AdoInpt * AdoInptPt )
 						AdoInptPt->m_Dvc.m_PcmBufFrmBufQueue.PutTail( p_PcmBufFrmPt, p_DvcBufLenByt, 0, NULL ); //将Pcm格式缓冲区帧放入Pcm格式缓冲区帧的缓冲区队列。
 						AdoInptPt->m_Dvc.m_SecondSystemAecNsAgcOtptDataBufPt->pBuffer->SetLength( 0 ); //清空第二种系统自带的声学回音消除器、噪音抑制器和自动增益控制器输出数据缓冲区。
 					}
-
-					AdoInptPt->m_Dvc.m_PcmBufFrmBufQueue.GetLen( &p_TmpSz, 0, NULL ); //获取Pcm格式缓冲区帧缓冲区队列的长度。
-					if( p_TmpSz < AdoInptPt->m_Dvc.m_PcmBufFrmLenByt ) goto OutPocs; //如果Pcm格式缓冲区帧缓冲区队列的长度不够一个Pcm格式缓冲区帧的长度，就跳出处理。
 				}
 				else //如果获取失败。
 				{
@@ -1998,11 +2032,7 @@ DWORD WINAPI AdoInptThrdRun( AdoInpt * AdoInptPt )
 					//fwrite( p_PcmBufFrmPt, p_DvcBufLenByt, 1, AdoInptFile1Pt );
 
 					AdoInptPt->m_Dvc.m_PcmBufFrmBufQueue.PutTail( p_PcmBufFrmPt, p_DvcBufLenByt, 0, NULL ); //将Pcm格式缓冲区帧放入Pcm格式缓冲区帧的缓冲区队列。
-
 					AdoInptPt->m_Dvc.m_CptrClntPt->ReleaseBuffer( p_DvcBufLenUnit ); //释放设备的Pcm格式缓冲区。
-
-					AdoInptPt->m_Dvc.m_PcmBufFrmBufQueue.GetLen( &p_TmpSz, 0, NULL ); //获取Pcm格式缓冲区帧的缓冲区队列的长度。
-					if( p_TmpSz < AdoInptPt->m_Dvc.m_PcmBufFrmLenByt ) goto OutPocs; //如果Pcm格式缓冲区帧的缓冲区队列的长度不够一个Pcm格式缓冲区帧的长度，就跳出处理。
 				}
 				else //如果获取设备的Pcm格式缓冲区失败。
 				{
@@ -2051,6 +2081,11 @@ DWORD WINAPI AdoInptThrdRun( AdoInpt * AdoInptPt )
 				}
 			}
 
+			AdoInptPt->m_Dvc.m_PcmBufFrmBufQueue.GetLen( &p_TmpSz, 0, NULL ); //获取Pcm格式缓冲区帧缓冲区队列的长度。
+			if( p_TmpSz < AdoInptPt->m_Dvc.m_PcmBufFrmLenByt ) goto OutPocs; //如果Pcm格式缓冲区帧缓冲区队列的长度不够一个Pcm格式缓冲区帧的长度，就跳出处理。
+
+			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：当前帧的时间戳：%uz64d。" ), AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec );
+
 			//获取一个Pcm格式空闲帧。
 			AdoInptPt->m_Thrd.m_PcmSrcFrmPt = AdoInptGetPcmIdleFrm( AdoInptPt, 1 );
 			if( AdoInptPt->m_Thrd.m_PcmSrcFrmPt == NULL )
@@ -2078,21 +2113,21 @@ DWORD WINAPI AdoInptThrdRun( AdoInpt * AdoInptPt )
 				//判断是否需要补帧或丢帧。
 				{
 					AdoInptPt->m_Thrd.m_NowTickMsec = FuncGetTickAsMsec() - AdoInptPt->m_FrmLenMsec; //设置本次的滴答钟。因为当前帧的时间戳为帧的起始时间，而音频输入帧是在帧结束后才获取的，所以要递减一个帧长。
-					//LOGFE( Cu8vstr( "音频输入线程：本次的滴答钟：%uz64d，当前帧的时间戳：%uz64d。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec );
+					//LOGFE( Cu8vstr( "音频输入线程：本次的滴答钟：%uz64d，当前帧的时间戳：%uz64d。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec );
 
-					if( ( AdoInptPt->m_Thrd.m_NowTickMsec > AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec ) && ( AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec > AdoInptPt->m_FrmLenMsec ) ) //如果本次的滴答钟比当前帧的时间戳高一个帧长，就表示当前少帧了，需要补帧。
+					if( ( AdoInptPt->m_Thrd.m_NowTickMsec > AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec ) && ( AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec > AdoInptPt->m_FrmLenMsec ) ) //如果本次的滴答钟比当前帧的时间戳高一个帧长，就表示当前少帧了，需要补帧。
 					{
-						if( AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec < 1000 ) //如果本次的滴答钟比当前帧的时间戳高了小于1秒，就表示可以补帧。
+						if( AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec < 1000 ) //如果本次的滴答钟比当前帧的时间戳高了小于1秒，就表示可以补帧。
 						{
 							if( ( int64_t )AdoInptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec > 0 ) //如果已经准备开始补帧。
 							{
-								if( AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec < 1000 / ( ( AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec ) / AdoInptPt->m_FrmLenMsec ) ) //如果已经准备开始补帧小于1秒/少了几帧，为了少帧越多补帧越快。
+								if( AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec < 1000 / ( ( AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec ) / AdoInptPt->m_FrmLenMsec ) ) //如果已经准备开始补帧小于1秒/少了几帧，为了少帧越多补帧越快。
 								{
-									if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前少帧了，继续准备补帧。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec, AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec, ( AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec ) / AdoInptPt->m_FrmLenMsec, AdoInptPt->m_FrmLenMsec );
+									if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前少帧了，继续准备补帧。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec, AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec, ( AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec ) / AdoInptPt->m_FrmLenMsec, AdoInptPt->m_FrmLenMsec );
 								}
 								else //如果已经准备开始补帧大于等于0.5秒，才开始补帧，因为可能是帧数不稳定导致误判需要补帧。
 								{
-									if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前少帧了，立即开始补帧。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec, AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec, ( AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec ) / AdoInptPt->m_FrmLenMsec, AdoInptPt->m_FrmLenMsec );
+									if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前少帧了，立即开始补帧。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec, AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec, ( AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec ) / AdoInptPt->m_FrmLenMsec, AdoInptPt->m_FrmLenMsec );
 
 									//获取一个Pcm格式空闲帧。
 									AdoInptPt->m_Thrd.m_AddPcmSrcFrmPt = AdoInptGetPcmIdleFrm( AdoInptPt, 0 );
@@ -2103,17 +2138,17 @@ DWORD WINAPI AdoInptThrdRun( AdoInpt * AdoInptPt )
 
 									//放入本次补的Pcm格式原始帧到Pcm格式原始帧容器。注意：从取出到放入过程中不能跳出，否则会内存泄露。
 									memcpy( AdoInptPt->m_Thrd.m_AddPcmSrcFrmPt->m_PcmFrmPt, AdoInptPt->m_Thrd.m_PcmSrcFrmPt->m_PcmFrmPt, AdoInptPt->m_FrmLenByt );
-									AdoInptPt->m_Thrd.m_AddPcmSrcFrmPt->m_TimeStampMsec = AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec;
+									AdoInptPt->m_Thrd.m_AddPcmSrcFrmPt->m_TimeStampMsec = AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec;
 									AdoInptPt->m_PcmSrcFrmCntnr.PutTail( &AdoInptPt->m_Thrd.m_AddPcmSrcFrmPt, NULL, 1, NULL );
 									AdoInptPt->m_Thrd.m_AddPcmSrcFrmPt = NULL;
 
-									AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec += AdoInptPt->m_FrmLenMsec; //递增当前帧的时间戳。
+									AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec += AdoInptPt->m_FrmLenMsec; //递增当前帧的时间戳。
 									AdoInptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec = 0; //清空补帧或丢帧的起始时间戳。
 								}
 							}
 							else
 							{
-								if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前少帧了，准备开始补帧。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec, AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec, ( AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec ) / AdoInptPt->m_FrmLenMsec, AdoInptPt->m_FrmLenMsec );
+								if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前少帧了，准备开始补帧。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec, AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec, ( AdoInptPt->m_Thrd.m_NowTickMsec - AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec ) / AdoInptPt->m_FrmLenMsec, AdoInptPt->m_FrmLenMsec );
 
 								AdoInptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec = AdoInptPt->m_Thrd.m_NowTickMsec; //设置补帧的起始时间戳。
 							}
@@ -2124,30 +2159,31 @@ DWORD WINAPI AdoInptThrdRun( AdoInpt * AdoInptPt )
 							AdoInptPt->m_PcmIdleFrmCntnr.PutTail( &AdoInptPt->m_Thrd.m_PcmSrcFrmPt, NULL, 1, NULL );
 							AdoInptPt->m_Thrd.m_PcmSrcFrmPt = NULL;
 
-							if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了大于等于1秒，就表示不要补帧了，直接发送音频输入设备关闭线程消息来重启音频输入。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec );
+							if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 高了大于等于1秒，就表示不要补帧了，直接发送音频输入设备关闭线程消息来重启音频输入。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec );
 							{
 								MediaPocsThrd::ThrdMsgAdoInptDvcClos p_ThrdMsgAdoInptDvcClos;
 								if( MsgQueueSendMsg( AdoInptPt->m_MediaPocsThrdPt->m_ThrdMsgQueuePt, 0, 0, MediaPocsThrd::ThrdMsgTypAdoInptDvcClos, &p_ThrdMsgAdoInptDvcClos, sizeof( p_ThrdMsgAdoInptDvcClos ), AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
 								{
 									if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输入线程：发送音频输入设备关闭线程消息失败。原因：%vs" ), AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 								}
+								AdoInptPt->m_Thrd.m_IsSendAdoInptDvcClosMsg = 1; //设置已经发送了音频输入设备关闭消息。
+								goto OutPocs;
 							}
-							break; //这里要退出线程，防止多次发送线程消息。
 						}
 					}
-					else if( ( AdoInptPt->m_Thrd.m_NowTickMsec < AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec ) && ( AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec > AdoInptPt->m_FrmLenMsec ) ) //如果本次的滴答钟比当前帧的时间戳低一个帧长，就表示当前多帧了，需要丢帧。
+					else if( ( AdoInptPt->m_Thrd.m_NowTickMsec < AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec ) && ( AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec > AdoInptPt->m_FrmLenMsec ) ) //如果本次的滴答钟比当前帧的时间戳低一个帧长，就表示当前多帧了，需要丢帧。
 					{
-						if( AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec < 1000 ) //如果本次的滴答钟比当前帧的时间戳低了小于1秒，就表示可以丢帧。
+						if( AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec < 1000 ) //如果本次的滴答钟比当前帧的时间戳低了小于1秒，就表示可以丢帧。
 						{
 							if( ( int64_t )AdoInptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec < 0 ) //如果已经准备开始丢帧。
 							{
-								if( AdoInptPt->m_Thrd.m_NowTickMsec - ( -( int64_t )AdoInptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec ) < 1000 / ( ( AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec ) / AdoInptPt->m_FrmLenMsec ) ) //如果已经准备开始丢帧小于1秒/多了几帧，为多帧越多丢帧越快。
+								if( AdoInptPt->m_Thrd.m_NowTickMsec - ( -( int64_t )AdoInptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec ) < 1000 / ( ( AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec ) / AdoInptPt->m_FrmLenMsec ) ) //如果已经准备开始丢帧小于1秒/多了几帧，为多帧越多丢帧越快。
 								{
-									if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 低了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前多帧了，继续准备丢帧。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec, AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec, ( AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec ) / AdoInptPt->m_FrmLenMsec, AdoInptPt->m_FrmLenMsec );
+									if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 低了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前多帧了，继续准备丢帧。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec, AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec, ( AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec ) / AdoInptPt->m_FrmLenMsec, AdoInptPt->m_FrmLenMsec );
 								}
 								else //如果已经准备开始丢帧大于等于0.5秒，才开始丢帧，因为可能是帧数不稳定导致误判需要丢帧。
 								{
-									if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 低了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前多帧了，立即开始丢帧。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec, AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec, ( AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec ) / AdoInptPt->m_FrmLenMsec, AdoInptPt->m_FrmLenMsec );
+									if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 低了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前多帧了，立即开始丢帧。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec, AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec, ( AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec ) / AdoInptPt->m_FrmLenMsec, AdoInptPt->m_FrmLenMsec );
 
 									//放入本次丢的Pcm格式原始帧到Pcm格式空闲帧容器。注意：从取出到放入过程中不能跳出，否则会内存泄露。
 									AdoInptPt->m_PcmIdleFrmCntnr.PutTail( &AdoInptPt->m_Thrd.m_PcmSrcFrmPt, NULL, 1, NULL );
@@ -2160,7 +2196,7 @@ DWORD WINAPI AdoInptThrdRun( AdoInpt * AdoInptPt )
 							}
 							else
 							{
-								if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 低了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前多帧了，准备开始丢帧。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec, AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec, ( AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec ) / AdoInptPt->m_FrmLenMsec, AdoInptPt->m_FrmLenMsec );
+								if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 低了 %uz64d 大于 %uz64d 个帧长 %uzd，就表示当前多帧了，准备开始丢帧。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec, AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec, ( AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec - AdoInptPt->m_Thrd.m_NowTickMsec ) / AdoInptPt->m_FrmLenMsec, AdoInptPt->m_FrmLenMsec );
 
 								AdoInptPt->m_Thrd.m_AddOrDropFrmStartTimeStampMsec = -( int64_t )AdoInptPt->m_Thrd.m_NowTickMsec; //设置丢帧的起始时间戳。
 							}
@@ -2171,15 +2207,16 @@ DWORD WINAPI AdoInptThrdRun( AdoInpt * AdoInptPt )
 							AdoInptPt->m_PcmIdleFrmCntnr.PutTail( &AdoInptPt->m_Thrd.m_PcmSrcFrmPt, NULL, 1, NULL );
 							AdoInptPt->m_Thrd.m_PcmSrcFrmPt = NULL;
 
-							if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 低了大于等于1秒，就表示不要丢帧了，直接发送音频输入设备关闭线程消息来重启音频输入。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec );
+							if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输入线程：本次的滴答钟 %uz64d 比当前帧的时间戳 %uz64d 低了大于等于1秒，就表示不要丢帧了，直接发送音频输入设备关闭线程消息来重启音频输入。" ), AdoInptPt->m_Thrd.m_NowTickMsec, AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec );
 							{
 								MediaPocsThrd::ThrdMsgAdoInptDvcClos p_ThrdMsgAdoInptDvcClos;
 								if( MsgQueueSendMsg( AdoInptPt->m_MediaPocsThrdPt->m_ThrdMsgQueuePt, 0, 0, MediaPocsThrd::ThrdMsgTypAdoInptDvcClos, &p_ThrdMsgAdoInptDvcClos, sizeof( p_ThrdMsgAdoInptDvcClos ), AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
 								{
 									if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "音频输入线程：发送音频输入设备关闭线程消息失败。原因：%vs" ), AdoInptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 								}
+								AdoInptPt->m_Thrd.m_IsSendAdoInptDvcClosMsg = 1; //设置已经发送了音频输入设备关闭消息。
+								goto OutPocs;
 							}
-							break; //这里要退出线程，防止多次发送线程消息。
 						}
 					}
 					else //如果不需要补帧或丢帧。
@@ -2190,11 +2227,11 @@ DWORD WINAPI AdoInptThrdRun( AdoInpt * AdoInptPt )
 				OutAddOrDropFrm:;
 
 				//放入本次Pcm格式原始帧到Pcm格式原始帧容器。注意：从取出到放入过程中不能跳出，否则会内存泄露。
-				AdoInptPt->m_Thrd.m_PcmSrcFrmPt->m_TimeStampMsec = AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec;
+				AdoInptPt->m_Thrd.m_PcmSrcFrmPt->m_TimeStampMsec = AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec;
 				AdoInptPt->m_PcmSrcFrmCntnr.PutTail( &AdoInptPt->m_Thrd.m_PcmSrcFrmPt, NULL, 1, NULL );
 				AdoInptPt->m_Thrd.m_PcmSrcFrmPt = NULL;
 
-				AdoInptPt->m_Thrd.m_CurFrmTimeStampMsec += AdoInptPt->m_FrmLenMsec; //递增当前帧的时间戳。
+				AdoInptPt->m_Dvc.m_CurFrmTimeStampMsec += AdoInptPt->m_FrmLenMsec; //递增当前帧的时间戳。
 			}
 			OutPutFrm:;
 
@@ -2212,6 +2249,8 @@ DWORD WINAPI AdoInptThrdRun( AdoInpt * AdoInptPt )
 			if( AdoInptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "音频输入线程：接收退出请求。" ) );
 			break;
 		}
+
+		SleepMsec( 1 ); //暂停一下，避免CPU使用率过高。
 	} //音频输入循环结束。
 
 	/*if( AdoInptFile1Pt != NULL ) fclose( AdoInptFile1Pt );

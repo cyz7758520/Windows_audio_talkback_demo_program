@@ -202,12 +202,20 @@ void SaveStngToXmlFile()
 		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_StngDlgWndHdl, IsSaveStsToTxtFileCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
 		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
 
-		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsPrintLogShowToast" );
-		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_StngDlgWndHdl, IsPrintLogShowToastCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
+		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsPrintLog" );
+		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_StngDlgWndHdl, IsPrintLogCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
 		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
-
-		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsUsePrvntSysSleep" );
-		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_StngDlgWndHdl, IsUsePrvntSysSleepCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
+		
+		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsShowLog" );
+		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_StngDlgWndHdl, IsShowLogCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
+		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
+		
+		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsShowToast" );
+		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_StngDlgWndHdl, IsShowToastCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
+		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
+		
+		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsUseWakeLock" );
+		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_StngDlgWndHdl, IsUseWakeLockCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
 		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
 		
 		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsTstNtwkDly" );
@@ -238,7 +246,11 @@ void SaveStngToXmlFile()
 		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsUseSecondSystemAecNsAgc" );
 		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_StngDlgWndHdl, IsUseSecondSystemAecNsAgcCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
 		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
-
+		
+		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsUseWebRtcAgc" );
+		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_StngDlgWndHdl, IsUseWebRtcAgcCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
+		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
+		
 		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "UseWhatAec" );
 		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_StngDlgWndHdl, UseNoAecRdBtnId ) == BST_CHECKED ) ? "NoAec" :
 									 ( IsDlgButtonChecked( g_StngDlgWndHdl, UseSpeexAecRdBtnId ) == BST_CHECKED ) ? "SpeexAec" :
@@ -250,20 +262,26 @@ void SaveStngToXmlFile()
 
 		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "UseWhatNs" );
 		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_StngDlgWndHdl, UseNoNsRdBtnId ) == BST_CHECKED ) ? "NoNs" :
-									 ( IsDlgButtonChecked( g_StngDlgWndHdl, UseSpeexPrpocsNsRdBtnId ) == BST_CHECKED ) ? "SpeexPrpocsNs" :
+									 ( IsDlgButtonChecked( g_StngDlgWndHdl, UseSpeexPrpocsRdBtnId ) == BST_CHECKED ) ? "SpeexPrpocs" :
 									 ( IsDlgButtonChecked( g_StngDlgWndHdl, UseWebRtcNsxRdBtnId ) == BST_CHECKED ) ? "WebRtcNsx" :
 									 ( IsDlgButtonChecked( g_StngDlgWndHdl, UseWebRtcNsRdBtnId ) == BST_CHECKED ) ? "WebRtcNs" :
 									 ( IsDlgButtonChecked( g_StngDlgWndHdl, UseRNNoiseRdBtnId ) == BST_CHECKED ) ? "RNNoise" : "RNNoise" );
 		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
 
-		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsUseSpeexPrpocs" );
-		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_StngDlgWndHdl, IsUseSpeexPrpocsCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
+		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsUseWebRtcVad" );
+		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_StngDlgWndHdl, IsUseWebRtcVadCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
 		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
 
 		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "AdoUseWhatCodec" );
 		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_StngDlgWndHdl, UsePcmRdBtnId ) == BST_CHECKED ) ? "Pcm" :
 									 ( IsDlgButtonChecked( g_StngDlgWndHdl, UseSpeexCodecRdBtnId ) == BST_CHECKED ) ? "SpeexCodec" :
 									 ( IsDlgButtonChecked( g_StngDlgWndHdl, UseOpusCodecRdBtnId ) == BST_CHECKED ) ? "OpusCodec" : "SpeexCodec" );
+		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
+		
+		GetDlgItemText( g_StngDlgWndHdl, AdoOtptPcmSrcFrmPocsDelayEdTxtId, ( wchar_t * )p_U16TxtVstrPt->m_StrPt, p_U16TxtVstrPt->m_SzChr );
+		VstrCpy( p_U8TxtVstrPt, p_U16TxtVstrPt, , );
+		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "AdoOtptPcmSrcFrmPocsDelay" );
+		p_TmpXMLElement2Pt->SetText( ( const char * )p_U8TxtVstrPt->m_StrPt );
 		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
 
 		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsSaveAdoInptOtptToWaveFile" );
@@ -403,6 +421,28 @@ void SaveStngToXmlFile()
 
 		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsSaveVdoOtpt" );
 		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_SaveAdoVdoInptOtptToAviFileStngDlgWndHdl, SaveAdoVdoInptOtptToAviFileIsSaveVdoOtptCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
+		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
+	}
+	
+	//WebRtc自动增益控制器设置对话框。
+	{
+		p_TmpXMLElement1Pt = p_XMLDocument.NewElement( "WebRtcAgcStng" );
+		p_StngXMLElementPt->InsertEndChild( p_TmpXMLElement1Pt );
+
+		GetDlgItemText( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcTargetLevelDbfsEdTxtId, ( wchar_t * )p_U16TxtVstrPt->m_StrPt, p_U16TxtVstrPt->m_SzChr );
+		VstrCpy( p_U8TxtVstrPt, p_U16TxtVstrPt, , );
+		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "TargetLevelDbfs" );
+		p_TmpXMLElement2Pt->SetText( ( const char * )p_U8TxtVstrPt->m_StrPt );
+		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
+		
+		GetDlgItemText( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcCompressionGainDbEdTxtId, ( wchar_t * )p_U16TxtVstrPt->m_StrPt, p_U16TxtVstrPt->m_SzChr );
+		VstrCpy( p_U8TxtVstrPt, p_U16TxtVstrPt, , );
+		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "CompressionGainDb" );
+		p_TmpXMLElement2Pt->SetText( ( const char * )p_U8TxtVstrPt->m_StrPt );
+		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
+
+		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsUseLimiter" );
+		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcIsUseLimiterCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
 		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
 	}
 
@@ -622,54 +662,24 @@ void SaveStngToXmlFile()
 		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
 	}
 
-	//Speex预处理器的噪音抑制设置对话框。
+	//Speex预处理器设置对话框。
 	{
-		p_TmpXMLElement1Pt = p_XMLDocument.NewElement( "SpeexPrpocsNsStng" );
+		p_TmpXMLElement1Pt = p_XMLDocument.NewElement( "SpeexPrpocsStng" );
 		p_StngXMLElementPt->InsertEndChild( p_TmpXMLElement1Pt );
 
 		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsUseNs" );
-		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
+		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
 		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
 
-		GetDlgItemText( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId, ( wchar_t * )p_U16TxtVstrPt->m_StrPt, p_U16TxtVstrPt->m_SzChr );
+		GetDlgItemText( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId, ( wchar_t * )p_U16TxtVstrPt->m_StrPt, p_U16TxtVstrPt->m_SzChr );
 		VstrCpy( p_U8TxtVstrPt, p_U16TxtVstrPt, , );
 		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "NoiseSupes" );
 		p_TmpXMLElement2Pt->SetText( ( const char * )p_U8TxtVstrPt->m_StrPt );
 		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
 
 		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsUseDereverb" );
-		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
+		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
 		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
-	}
-
-	//WebRtc定点版噪音抑制器设置对话框。
-	{
-		p_TmpXMLElement1Pt = p_XMLDocument.NewElement( "WebRtcNsxStng" );
-		p_StngXMLElementPt->InsertEndChild( p_TmpXMLElement1Pt );
-	
-		GetDlgItemText( g_WebRtcNsxStngDlgWndHdl, WebRtcNsxPolicyModeEdTxtId, ( wchar_t * )p_U16TxtVstrPt->m_StrPt, p_U16TxtVstrPt->m_SzChr );
-		VstrCpy( p_U8TxtVstrPt, p_U16TxtVstrPt, , );
-		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "PolicyMode" );
-		p_TmpXMLElement2Pt->SetText( ( const char * )p_U8TxtVstrPt->m_StrPt );
-		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
-	}
-
-	//WebRtc浮点版噪音抑制器设置对话框。
-	{
-		p_TmpXMLElement1Pt = p_XMLDocument.NewElement( "WebRtcNsStng" );
-		p_StngXMLElementPt->InsertEndChild( p_TmpXMLElement1Pt );
-	
-		GetDlgItemText( g_WebRtcNsStngDlgWndHdl, WebRtcNsPolicyModeEdTxtId, ( wchar_t * )p_U16TxtVstrPt->m_StrPt, p_U16TxtVstrPt->m_SzChr );
-		VstrCpy( p_U8TxtVstrPt, p_U16TxtVstrPt, , );
-		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "PolicyMode" );
-		p_TmpXMLElement2Pt->SetText( ( const char * )p_U8TxtVstrPt->m_StrPt );
-		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
-	}
-
-	//Speex预处理器设置对话框。
-	{
-		p_TmpXMLElement1Pt = p_XMLDocument.NewElement( "SpeexPrpocsStng" );
-		p_StngXMLElementPt->InsertEndChild( p_TmpXMLElement1Pt );
 
 		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "IsUseVad" );
 		p_TmpXMLElement2Pt->SetText( ( IsDlgButtonChecked( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseVadCkBoxId ) == BST_CHECKED ) ? 1 : 0 );
@@ -712,6 +722,42 @@ void SaveStngToXmlFile()
 		GetDlgItemText( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcMaxGainEdTxtId, ( wchar_t * )p_U16TxtVstrPt->m_StrPt, p_U16TxtVstrPt->m_SzChr );
 		VstrCpy( p_U8TxtVstrPt, p_U16TxtVstrPt, , );
 		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "AgcMaxGain" );
+		p_TmpXMLElement2Pt->SetText( ( const char * )p_U8TxtVstrPt->m_StrPt );
+		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
+	}
+
+	//WebRtc定点版噪音抑制器设置对话框。
+	{
+		p_TmpXMLElement1Pt = p_XMLDocument.NewElement( "WebRtcNsxStng" );
+		p_StngXMLElementPt->InsertEndChild( p_TmpXMLElement1Pt );
+	
+		GetDlgItemText( g_WebRtcNsxStngDlgWndHdl, WebRtcNsxPolicyModeEdTxtId, ( wchar_t * )p_U16TxtVstrPt->m_StrPt, p_U16TxtVstrPt->m_SzChr );
+		VstrCpy( p_U8TxtVstrPt, p_U16TxtVstrPt, , );
+		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "PolicyMode" );
+		p_TmpXMLElement2Pt->SetText( ( const char * )p_U8TxtVstrPt->m_StrPt );
+		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
+	}
+
+	//WebRtc浮点版噪音抑制器设置对话框。
+	{
+		p_TmpXMLElement1Pt = p_XMLDocument.NewElement( "WebRtcNsStng" );
+		p_StngXMLElementPt->InsertEndChild( p_TmpXMLElement1Pt );
+	
+		GetDlgItemText( g_WebRtcNsStngDlgWndHdl, WebRtcNsPolicyModeEdTxtId, ( wchar_t * )p_U16TxtVstrPt->m_StrPt, p_U16TxtVstrPt->m_SzChr );
+		VstrCpy( p_U8TxtVstrPt, p_U16TxtVstrPt, , );
+		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "PolicyMode" );
+		p_TmpXMLElement2Pt->SetText( ( const char * )p_U8TxtVstrPt->m_StrPt );
+		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
+	}
+
+	//WebRtc语音活动检测器设置对话框。
+	{
+		p_TmpXMLElement1Pt = p_XMLDocument.NewElement( "WebRtcVadStng" );
+		p_StngXMLElementPt->InsertEndChild( p_TmpXMLElement1Pt );
+
+		GetDlgItemText( g_WebRtcVadStngDlgWndHdl, WebRtcVadAggressivenessModeEdTxtId, ( wchar_t * )p_U16TxtVstrPt->m_StrPt, p_U16TxtVstrPt->m_SzChr );
+		VstrCpy( p_U8TxtVstrPt, p_U16TxtVstrPt, , );
+		p_TmpXMLElement2Pt = p_XMLDocument.NewElement( "AggressivenessMode" );
 		p_TmpXMLElement2Pt->SetText( ( const char * )p_U8TxtVstrPt->m_StrPt );
 		p_TmpXMLElement1Pt->InsertEndChild( p_TmpXMLElement2Pt );
 	}
@@ -1177,26 +1223,48 @@ void ReadStngFromXmlFile()
 								CheckDlgButton( g_StngDlgWndHdl, IsSaveStsToTxtFileCkBoxId, BST_CHECKED );
 							}
 						}
-						else if( strcmp( p_TmpXMLElement2Pt->Name(), "IsPrintLogShowToast" ) == 0 )
+						else if( strcmp( p_TmpXMLElement2Pt->Name(), "IsPrintLog" ) == 0 )
 						{
 							if( strcmp( p_TmpXMLElement2Pt->GetText(), "0" ) == 0 )
 							{
-								CheckDlgButton( g_StngDlgWndHdl, IsPrintLogShowToastCkBoxId, BST_UNCHECKED );
+								CheckDlgButton( g_StngDlgWndHdl, IsPrintLogCkBoxId, BST_UNCHECKED );
 							}
 							else
 							{
-								CheckDlgButton( g_StngDlgWndHdl, IsPrintLogShowToastCkBoxId, BST_CHECKED );
+								CheckDlgButton( g_StngDlgWndHdl, IsPrintLogCkBoxId, BST_CHECKED );
 							}
 						}
-						else if( strcmp( p_TmpXMLElement2Pt->Name(), "IsUsePrvntSysSleep" ) == 0 )
+						else if( strcmp( p_TmpXMLElement2Pt->Name(), "IsShowLog" ) == 0 )
 						{
 							if( strcmp( p_TmpXMLElement2Pt->GetText(), "0" ) == 0 )
 							{
-								CheckDlgButton( g_StngDlgWndHdl, IsUsePrvntSysSleepCkBoxId, BST_UNCHECKED );
+								CheckDlgButton( g_StngDlgWndHdl, IsShowLogCkBoxId, BST_UNCHECKED );
 							}
 							else
 							{
-								CheckDlgButton( g_StngDlgWndHdl, IsUsePrvntSysSleepCkBoxId, BST_CHECKED );
+								CheckDlgButton( g_StngDlgWndHdl, IsShowLogCkBoxId, BST_CHECKED );
+							}
+						}
+						else if( strcmp( p_TmpXMLElement2Pt->Name(), "IsShowToast" ) == 0 )
+						{
+							if( strcmp( p_TmpXMLElement2Pt->GetText(), "0" ) == 0 )
+							{
+								CheckDlgButton( g_StngDlgWndHdl, IsShowToastCkBoxId, BST_UNCHECKED );
+							}
+							else
+							{
+								CheckDlgButton( g_StngDlgWndHdl, IsShowToastCkBoxId, BST_CHECKED );
+							}
+						}
+						else if( strcmp( p_TmpXMLElement2Pt->Name(), "IsUseWakeLock" ) == 0 )
+						{
+							if( strcmp( p_TmpXMLElement2Pt->GetText(), "0" ) == 0 )
+							{
+								CheckDlgButton( g_StngDlgWndHdl, IsUseWakeLockCkBoxId, BST_UNCHECKED );
+							}
+							else
+							{
+								CheckDlgButton( g_StngDlgWndHdl, IsUseWakeLockCkBoxId, BST_CHECKED );
 							}
 						}
 						else if( strcmp( p_TmpXMLElement2Pt->Name(), "IsTstNtwkDly" ) == 0 )
@@ -1277,6 +1345,17 @@ void ReadStngFromXmlFile()
 								CheckDlgButton( g_StngDlgWndHdl, IsUseSecondSystemAecNsAgcCkBoxId, BST_CHECKED );
 							}
 						}
+						else if( strcmp( p_TmpXMLElement2Pt->Name(), "IsUseWebRtcAgc" ) == 0 )
+						{
+							if( strcmp( p_TmpXMLElement2Pt->GetText(), "0" ) == 0 )
+							{
+								CheckDlgButton( g_StngDlgWndHdl, IsUseWebRtcAgcCkBoxId, BST_UNCHECKED );
+							}
+							else
+							{
+								CheckDlgButton( g_StngDlgWndHdl, IsUseWebRtcAgcCkBoxId, BST_CHECKED );
+							}
+						}
 						else if( strcmp( p_TmpXMLElement2Pt->Name(), "UseWhatAec" ) == 0 )
 						{
 							if( strcmp( p_TmpXMLElement2Pt->GetText(), "NoAec" ) == 0 )
@@ -1310,9 +1389,9 @@ void ReadStngFromXmlFile()
 							{
 								CheckRadioButton( g_StngDlgWndHdl, UseNoNsRdBtnId, UseRNNoiseRdBtnId, UseNoNsRdBtnId );
 							}
-							else if( strcmp( p_TmpXMLElement2Pt->GetText(), "SpeexPrpocsNs" ) == 0 )
+							else if( strcmp( p_TmpXMLElement2Pt->GetText(), "SpeexPrpocs" ) == 0 )
 							{
-								CheckRadioButton( g_StngDlgWndHdl, UseNoNsRdBtnId, UseRNNoiseRdBtnId, UseSpeexPrpocsNsRdBtnId );
+								CheckRadioButton( g_StngDlgWndHdl, UseNoNsRdBtnId, UseRNNoiseRdBtnId, UseSpeexPrpocsRdBtnId );
 							}
 							else if( strcmp( p_TmpXMLElement2Pt->GetText(), "WebRtcNsx" ) == 0 )
 							{
@@ -1327,15 +1406,15 @@ void ReadStngFromXmlFile()
 								CheckRadioButton( g_StngDlgWndHdl, UseNoNsRdBtnId, UseRNNoiseRdBtnId, UseRNNoiseRdBtnId );
 							}
 						}
-						else if( strcmp( p_TmpXMLElement2Pt->Name(), "IsUseSpeexPrpocs" ) == 0 )
+						else if( strcmp( p_TmpXMLElement2Pt->Name(), "IsUseWebRtcVad" ) == 0 )
 						{
 							if( strcmp( p_TmpXMLElement2Pt->GetText(), "0" ) == 0 )
 							{
-								CheckDlgButton( g_StngDlgWndHdl, IsUseSpeexPrpocsCkBoxId, BST_UNCHECKED );
+								CheckDlgButton( g_StngDlgWndHdl, IsUseWebRtcVadCkBoxId, BST_UNCHECKED );
 							}
 							else
 							{
-								CheckDlgButton( g_StngDlgWndHdl, IsUseSpeexPrpocsCkBoxId, BST_CHECKED );
+								CheckDlgButton( g_StngDlgWndHdl, IsUseWebRtcVadCkBoxId, BST_CHECKED );
 							}
 						}
 						else if( strcmp( p_TmpXMLElement2Pt->Name(), "AdoUseWhatCodec" ) == 0 )
@@ -1352,6 +1431,11 @@ void ReadStngFromXmlFile()
 							{
 								CheckRadioButton( g_StngDlgWndHdl, UsePcmRdBtnId, UseOpusCodecRdBtnId, UseOpusCodecRdBtnId );
 							}
+						}
+						else if( strcmp( p_TmpXMLElement2Pt->Name(), "AdoOtptPcmSrcFrmPocsDelay" ) == 0 )
+						{
+							VstrCpy( p_U16TxtVstrPt, Cu8vstr( p_TmpXMLElement2Pt->GetText() ), , );
+							SetDlgItemText( g_StngDlgWndHdl, AdoOtptPcmSrcFrmPocsDelayEdTxtId, ( LPCWSTR )p_U16TxtVstrPt->m_StrPt );
 						}
 						else if( strcmp( p_TmpXMLElement2Pt->Name(), "IsSaveAdoInptOtptToWaveFile" ) == 0 )
 						{
@@ -1549,6 +1633,33 @@ void ReadStngFromXmlFile()
 							else
 							{
 								CheckDlgButton( g_SaveAdoVdoInptOtptToAviFileStngDlgWndHdl, SaveAdoVdoInptOtptToAviFileIsSaveVdoOtptCkBoxId, BST_CHECKED );
+							}
+						}
+					}
+				}
+				else if( strcmp( p_TmpXMLElement1Pt->Name(), "WebRtcAgcStng" ) == 0 )
+				{
+					for( p_TmpXMLElement2Pt = p_TmpXMLElement1Pt->FirstChildElement(); p_TmpXMLElement2Pt != NULL; p_TmpXMLElement2Pt = p_TmpXMLElement2Pt->NextSiblingElement() )
+					{
+						if( strcmp( p_TmpXMLElement2Pt->Name(), "TargetLevelDbfs" ) == 0 )
+						{
+							VstrCpy( p_U16TxtVstrPt, Cu8vstr( p_TmpXMLElement2Pt->GetText() ), , );
+							SetDlgItemText( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcTargetLevelDbfsEdTxtId, ( LPCWSTR )p_U16TxtVstrPt->m_StrPt );
+						}
+						else if( strcmp( p_TmpXMLElement2Pt->Name(), "CompressionGainDb" ) == 0 )
+						{
+							VstrCpy( p_U16TxtVstrPt, Cu8vstr( p_TmpXMLElement2Pt->GetText() ), , );
+							SetDlgItemText( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcCompressionGainDbEdTxtId, ( LPCWSTR )p_U16TxtVstrPt->m_StrPt );
+						}
+						else if( strcmp( p_TmpXMLElement2Pt->Name(), "IsUseLimiter" ) == 0 )
+						{
+							if( strcmp( p_TmpXMLElement2Pt->GetText(), "0" ) == 0 )
+							{
+								CheckDlgButton( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcIsUseLimiterCkBoxId, BST_UNCHECKED );
+							}
+							else
+							{
+								CheckDlgButton( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcIsUseLimiterCkBoxId, BST_CHECKED );
 							}
 						}
 					}
@@ -1854,7 +1965,7 @@ void ReadStngFromXmlFile()
 						}
 					}
 				}
-				else if( strcmp( p_TmpXMLElement1Pt->Name(), "SpeexPrpocsNsStng" ) == 0 )
+				else if( strcmp( p_TmpXMLElement1Pt->Name(), "SpeexPrpocsStng" ) == 0 )
 				{
 					for( p_TmpXMLElement2Pt = p_TmpXMLElement1Pt->FirstChildElement(); p_TmpXMLElement2Pt != NULL; p_TmpXMLElement2Pt = p_TmpXMLElement2Pt->NextSiblingElement() )
 					{
@@ -1862,58 +1973,30 @@ void ReadStngFromXmlFile()
 						{
 							if( strcmp( p_TmpXMLElement2Pt->GetText(), "0" ) == 0 )
 							{
-								CheckDlgButton( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId, BST_UNCHECKED );
+								CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId, BST_UNCHECKED );
 							}
 							else
 							{
-								CheckDlgButton( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId, BST_CHECKED );
+								CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId, BST_CHECKED );
 							}
 						}
 						else if( strcmp( p_TmpXMLElement2Pt->Name(), "NoiseSupes" ) == 0 )
 						{
 							VstrCpy( p_U16TxtVstrPt, Cu8vstr( p_TmpXMLElement2Pt->GetText() ), , );
-							SetDlgItemText( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId, ( LPCWSTR )p_U16TxtVstrPt->m_StrPt );
+							SetDlgItemText( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId, ( LPCWSTR )p_U16TxtVstrPt->m_StrPt );
 						}
 						else if( strcmp( p_TmpXMLElement2Pt->Name(), "IsUseDereverb" ) == 0 )
 						{
 							if( strcmp( p_TmpXMLElement2Pt->GetText(), "0" ) == 0 )
 							{
-								CheckDlgButton( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId, BST_UNCHECKED );
+								CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId, BST_UNCHECKED );
 							}
 							else
 							{
-								CheckDlgButton( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId, BST_CHECKED );
+								CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId, BST_CHECKED );
 							}
 						}
-					}
-				}
-				else if( strcmp( p_TmpXMLElement1Pt->Name(), "WebRtcNsxStng" ) == 0 )
-				{
-					for( p_TmpXMLElement2Pt = p_TmpXMLElement1Pt->FirstChildElement(); p_TmpXMLElement2Pt != NULL; p_TmpXMLElement2Pt = p_TmpXMLElement2Pt->NextSiblingElement() )
-					{
-						if( strcmp( p_TmpXMLElement2Pt->Name(), "PolicyMode" ) == 0 )
-						{
-							VstrCpy( p_U16TxtVstrPt, Cu8vstr( p_TmpXMLElement2Pt->GetText() ), , );
-							SetDlgItemText( g_WebRtcNsxStngDlgWndHdl, WebRtcNsxPolicyModeEdTxtId, ( LPCWSTR )p_U16TxtVstrPt->m_StrPt );
-						}
-					}
-				}
-				else if( strcmp( p_TmpXMLElement1Pt->Name(), "WebRtcNsStng" ) == 0 )
-				{
-					for( p_TmpXMLElement2Pt = p_TmpXMLElement1Pt->FirstChildElement(); p_TmpXMLElement2Pt != NULL; p_TmpXMLElement2Pt = p_TmpXMLElement2Pt->NextSiblingElement() )
-					{
-						if( strcmp( p_TmpXMLElement2Pt->Name(), "PolicyMode" ) == 0 )
-						{
-							VstrCpy( p_U16TxtVstrPt, Cu8vstr( p_TmpXMLElement2Pt->GetText() ), , );
-							SetDlgItemText( g_WebRtcNsStngDlgWndHdl, WebRtcNsPolicyModeEdTxtId, ( LPCWSTR )p_U16TxtVstrPt->m_StrPt );
-						}
-					}
-				}
-				else if( strcmp( p_TmpXMLElement1Pt->Name(), "SpeexPrpocsStng" ) == 0 )
-				{
-					for( p_TmpXMLElement2Pt = p_TmpXMLElement1Pt->FirstChildElement(); p_TmpXMLElement2Pt != NULL; p_TmpXMLElement2Pt = p_TmpXMLElement2Pt->NextSiblingElement() )
-					{
-						if( strcmp( p_TmpXMLElement2Pt->Name(), "IsUseVad" ) == 0 )
+						else if( strcmp( p_TmpXMLElement2Pt->Name(), "IsUseVad" ) == 0 )
 						{
 							if( strcmp( p_TmpXMLElement2Pt->GetText(), "0" ) == 0 )
 							{
@@ -1964,6 +2047,39 @@ void ReadStngFromXmlFile()
 						{
 							VstrCpy( p_U16TxtVstrPt, Cu8vstr( p_TmpXMLElement2Pt->GetText() ), , );
 							SetDlgItemText( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcMaxGainEdTxtId, ( LPCWSTR )p_U16TxtVstrPt->m_StrPt );
+						}
+					}
+				}
+				else if( strcmp( p_TmpXMLElement1Pt->Name(), "WebRtcNsxStng" ) == 0 )
+				{
+					for( p_TmpXMLElement2Pt = p_TmpXMLElement1Pt->FirstChildElement(); p_TmpXMLElement2Pt != NULL; p_TmpXMLElement2Pt = p_TmpXMLElement2Pt->NextSiblingElement() )
+					{
+						if( strcmp( p_TmpXMLElement2Pt->Name(), "PolicyMode" ) == 0 )
+						{
+							VstrCpy( p_U16TxtVstrPt, Cu8vstr( p_TmpXMLElement2Pt->GetText() ), , );
+							SetDlgItemText( g_WebRtcNsxStngDlgWndHdl, WebRtcNsxPolicyModeEdTxtId, ( LPCWSTR )p_U16TxtVstrPt->m_StrPt );
+						}
+					}
+				}
+				else if( strcmp( p_TmpXMLElement1Pt->Name(), "WebRtcNsStng" ) == 0 )
+				{
+					for( p_TmpXMLElement2Pt = p_TmpXMLElement1Pt->FirstChildElement(); p_TmpXMLElement2Pt != NULL; p_TmpXMLElement2Pt = p_TmpXMLElement2Pt->NextSiblingElement() )
+					{
+						if( strcmp( p_TmpXMLElement2Pt->Name(), "PolicyMode" ) == 0 )
+						{
+							VstrCpy( p_U16TxtVstrPt, Cu8vstr( p_TmpXMLElement2Pt->GetText() ), , );
+							SetDlgItemText( g_WebRtcNsStngDlgWndHdl, WebRtcNsPolicyModeEdTxtId, ( LPCWSTR )p_U16TxtVstrPt->m_StrPt );
+						}
+					}
+				}
+				else if( strcmp( p_TmpXMLElement1Pt->Name(), "WebRtcVadStng" ) == 0 )
+				{
+					for( p_TmpXMLElement2Pt = p_TmpXMLElement1Pt->FirstChildElement(); p_TmpXMLElement2Pt != NULL; p_TmpXMLElement2Pt = p_TmpXMLElement2Pt->NextSiblingElement() )
+					{
+						if( strcmp( p_TmpXMLElement2Pt->Name(), "AggressivenessMode" ) == 0 )
+						{
+							VstrCpy( p_U16TxtVstrPt, Cu8vstr( p_TmpXMLElement2Pt->GetText() ), , );
+							SetDlgItemText( g_WebRtcVadStngDlgWndHdl, WebRtcVadAggressivenessModeEdTxtId, ( LPCWSTR )p_U16TxtVstrPt->m_StrPt );
 						}
 					}
 				}
@@ -2244,7 +2360,7 @@ void ResetStng()
 	{
 		//设置一般设置。
 		CheckRadioButton( g_StngDlgWndHdl, UseCntnrRecvOtptFrmRdBtnId, UseAjbRecvOtptFrmRdBtnId, UseAjbRecvOtptFrmRdBtnId );
-		CheckDlgButton( g_StngDlgWndHdl, IsUsePrvntSysSleepCkBoxId, BST_CHECKED );
+		CheckDlgButton( g_StngDlgWndHdl, IsUseWakeLockCkBoxId, BST_CHECKED );
 
 		//设置视频帧的大小。
 		SendMessage( GetDlgItem( g_StngDlgWndHdl, VdoFrmSzPrsetCbBoxId ), CB_RESETCONTENT, ( WPARAM )0, ( LPARAM )0 );
@@ -2316,15 +2432,21 @@ void SetEffectAecTendStng()
 			CheckRadioButton( g_StngDlgWndHdl, UseAdoFrmLen10msRdBtnId, UseAdoFrmLen30msRdBtnId, UseAdoFrmLen20msRdBtnId );
 			CheckDlgButton( g_StngDlgWndHdl, IsUseFirstSystemAecNsAgcCkBoxId, BST_CHECKED );
 			CheckDlgButton( g_StngDlgWndHdl, IsUseSecondSystemAecNsAgcCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_StngDlgWndHdl, IsUseWebRtcAgcCkBoxId, BST_CHECKED );
 			if( p_UseWhatAecTend == 0 ) CheckRadioButton( g_StngDlgWndHdl, UseNoAecRdBtnId, UseSpeexWebRtcAecRdBtnId, UseWebRtcAecmRdBtnId ); //声学回音消除倾向：消除彻底，双讲吃音。
 			else CheckRadioButton( g_StngDlgWndHdl, UseNoAecRdBtnId, UseSpeexWebRtcAecRdBtnId, UseSpeexAecRdBtnId ); //声学回音消除倾向：双讲流畅，残余回音。
-			CheckRadioButton( g_StngDlgWndHdl, UseNoNsRdBtnId, UseRNNoiseRdBtnId, UseSpeexPrpocsNsRdBtnId );
-			CheckDlgButton( g_StngDlgWndHdl, IsUseSpeexPrpocsCkBoxId, BST_CHECKED );
+			CheckRadioButton( g_StngDlgWndHdl, UseNoNsRdBtnId, UseRNNoiseRdBtnId, UseSpeexPrpocsRdBtnId );
+			CheckDlgButton( g_StngDlgWndHdl, IsUseWebRtcVadCkBoxId, BST_CHECKED );
 			CheckRadioButton( g_StngDlgWndHdl, UsePcmRdBtnId, UseOpusCodecRdBtnId, UseSpeexCodecRdBtnId );
+			SetWindowText( GetDlgItem( g_StngDlgWndHdl, AdoOtptPcmSrcFrmPocsDelayEdTxtId ), L"0" );
 			CheckRadioButton( g_StngDlgWndHdl, UseVdoSmplRate12RdBtnId, UseVdoSmplRate30RdBtnId, UseVdoSmplRate12RdBtnId );
 			CheckRadioButton( g_StngDlgWndHdl, UseVdoFrmSzPrsetRdBtnId, UseVdoFrmSzOtherRdBtnId, UseVdoFrmSzPrsetRdBtnId );
 			SendMessage( GetDlgItem( g_StngDlgWndHdl, VdoFrmSzPrsetCbBoxId ), CB_SELECTSTRING, ( WPARAM )-1, ( LPARAM )L"120×160" );
 			CheckRadioButton( g_StngDlgWndHdl, UseYu12RdBtnId, UseOpenH264CodecRdBtnId, UseOpenH264CodecRdBtnId );
+			
+			SetWindowText( GetDlgItem( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcTargetLevelDbfsEdTxtId ), L"3" );
+			SetWindowText( GetDlgItem( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcCompressionGainDbEdTxtId ), L"30" );
+			CheckDlgButton( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcIsUseLimiterCkBoxId, BST_CHECKED );
 
 			SetWindowText( GetDlgItem( g_SpeexAecStngDlgWndHdl, SpeexAecFilterLenMsecEdTxtId ), L"500" );
 			CheckDlgButton( g_SpeexAecStngDlgWndHdl, SpeexAecIsUseRecCkBoxId, BST_CHECKED );
@@ -2367,23 +2489,23 @@ void SetEffectAecTendStng()
 			CheckDlgButton( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecIsUseSameRoomAecCkBoxId, BST_UNCHECKED );
 			SetWindowText( GetDlgItem( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecSameRoomEchoMinDelayEdTxtId ), L"320" );
 
-			CheckDlgButton( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId, BST_CHECKED );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId ), L"-32768" );
-			CheckDlgButton( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId, BST_CHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId ), L"-32768" );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseVadCkBoxId, BST_UNCHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbStartEdTxtId ), L"95" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbCntuEdTxtId ), L"95" );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_UNCHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcLevelEdTxtId ), L"23198" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcIncrementEdTxtId ), L"10" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcDecrementEdTxtId ), L"-200" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcMaxGainEdTxtId ), L"20" );
 
 			SetWindowText( GetDlgItem( g_WebRtcNsxStngDlgWndHdl, WebRtcNsxPolicyModeEdTxtId ), L"3" );
 
 			SetWindowText( GetDlgItem( g_WebRtcNsStngDlgWndHdl, WebRtcNsPolicyModeEdTxtId ), L"3" );
 
-			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseVadCkBoxId, BST_CHECKED );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbStartEdTxtId ), L"95" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbCntuEdTxtId ), L"95" );
-			if( p_UseWhatAecTend == 0 ) CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_UNCHECKED ); //声学回音消除倾向：消除彻底，双讲吃音。
-			else CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_UNCHECKED ); //声学回音消除倾向：双讲流畅，残余回音。
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcLevelEdTxtId ), L"20000" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcIncrementEdTxtId ), L"10" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcDecrementEdTxtId ), L"-200" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcMaxGainEdTxtId ), L"20" );
+			SetWindowText( GetDlgItem( g_WebRtcVadStngDlgWndHdl, WebRtcVadAggressivenessModeEdTxtId ), L"2" );
 
 			CheckRadioButton( g_SpeexCodecStngDlgWndHdl, SpeexEncdUseCbrRdBtnId, SpeexEncdUseVbrRdBtnId, SpeexEncdUseCbrRdBtnId );
 			SetWindowText( GetDlgItem( g_SpeexCodecStngDlgWndHdl, SpeexEncdQualtEdTxtId ), L"1" ); //影响比特率。
@@ -2405,15 +2527,21 @@ void SetEffectAecTendStng()
 			CheckRadioButton( g_StngDlgWndHdl, UseAdoFrmLen10msRdBtnId, UseAdoFrmLen30msRdBtnId, UseAdoFrmLen20msRdBtnId );
 			CheckDlgButton( g_StngDlgWndHdl, IsUseFirstSystemAecNsAgcCkBoxId, BST_CHECKED );
 			CheckDlgButton( g_StngDlgWndHdl, IsUseSecondSystemAecNsAgcCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_StngDlgWndHdl, IsUseWebRtcAgcCkBoxId, BST_CHECKED );
 			if( p_UseWhatAecTend == 0 ) CheckRadioButton( g_StngDlgWndHdl, UseNoAecRdBtnId, UseSpeexWebRtcAecRdBtnId, UseWebRtcAecRdBtnId ); //声学回音消除倾向：消除彻底，双讲吃音。
 			else CheckRadioButton( g_StngDlgWndHdl, UseNoAecRdBtnId, UseSpeexWebRtcAecRdBtnId, UseWebRtcAec3RdBtnId ); //声学回音消除倾向：双讲流畅，残余回音。
 			CheckRadioButton( g_StngDlgWndHdl, UseNoNsRdBtnId, UseRNNoiseRdBtnId, UseWebRtcNsxRdBtnId );
-			CheckDlgButton( g_StngDlgWndHdl, IsUseSpeexPrpocsCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_StngDlgWndHdl, IsUseWebRtcVadCkBoxId, BST_CHECKED );
 			CheckRadioButton( g_StngDlgWndHdl, UsePcmRdBtnId, UseOpusCodecRdBtnId, UseSpeexCodecRdBtnId );
+			SetWindowText( GetDlgItem( g_StngDlgWndHdl, AdoOtptPcmSrcFrmPocsDelayEdTxtId ), L"0" );
 			CheckRadioButton( g_StngDlgWndHdl, UseVdoSmplRate12RdBtnId, UseVdoSmplRate30RdBtnId, UseVdoSmplRate15RdBtnId );
 			CheckRadioButton( g_StngDlgWndHdl, UseVdoFrmSzPrsetRdBtnId, UseVdoFrmSzOtherRdBtnId, UseVdoFrmSzPrsetRdBtnId );
 			SendMessage( GetDlgItem( g_StngDlgWndHdl, VdoFrmSzPrsetCbBoxId ), CB_SELECTSTRING, ( WPARAM )-1, ( LPARAM )L"240×320" );
 			CheckRadioButton( g_StngDlgWndHdl, UseYu12RdBtnId, UseOpenH264CodecRdBtnId, UseOpenH264CodecRdBtnId );
+			
+			SetWindowText( GetDlgItem( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcTargetLevelDbfsEdTxtId ), L"3" );
+			SetWindowText( GetDlgItem( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcCompressionGainDbEdTxtId ), L"30" );
+			CheckDlgButton( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcIsUseLimiterCkBoxId, BST_CHECKED );
 
 			SetWindowText( GetDlgItem( g_SpeexAecStngDlgWndHdl, SpeexAecFilterLenMsecEdTxtId ), L"500" );
 			CheckDlgButton( g_SpeexAecStngDlgWndHdl, SpeexAecIsUseRecCkBoxId, BST_CHECKED );
@@ -2456,23 +2584,23 @@ void SetEffectAecTendStng()
 			CheckDlgButton( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecIsUseSameRoomAecCkBoxId, BST_UNCHECKED );
 			SetWindowText( GetDlgItem( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecSameRoomEchoMinDelayEdTxtId ), L"320" );
 
-			CheckDlgButton( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId, BST_CHECKED );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId ), L"-32768" );
-			CheckDlgButton( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId, BST_CHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId ), L"-32768" );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseVadCkBoxId, BST_UNCHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbStartEdTxtId ), L"95" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbCntuEdTxtId ), L"95" );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_UNCHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcLevelEdTxtId ), L"23198" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcIncrementEdTxtId ), L"10" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcDecrementEdTxtId ), L"-200" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcMaxGainEdTxtId ), L"20" );
 
 			SetWindowText( GetDlgItem( g_WebRtcNsxStngDlgWndHdl, WebRtcNsxPolicyModeEdTxtId ), L"3" );
 
 			SetWindowText( GetDlgItem( g_WebRtcNsStngDlgWndHdl, WebRtcNsPolicyModeEdTxtId ), L"3" );
 
-			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseVadCkBoxId, BST_CHECKED );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbStartEdTxtId ), L"95" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbCntuEdTxtId ), L"95" );
-			if( p_UseWhatAecTend == 0 ) CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_CHECKED ); //声学回音消除倾向：消除彻底，双讲吃音。
-			else CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_UNCHECKED ); //声学回音消除倾向：双讲流畅，残余回音。
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcLevelEdTxtId ), L"20000" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcIncrementEdTxtId ), L"10" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcDecrementEdTxtId ), L"-200" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcMaxGainEdTxtId ), L"20" );
+			SetWindowText( GetDlgItem( g_WebRtcVadStngDlgWndHdl, WebRtcVadAggressivenessModeEdTxtId ), L"2" );
 
 			CheckRadioButton( g_SpeexCodecStngDlgWndHdl, SpeexEncdUseCbrRdBtnId, SpeexEncdUseVbrRdBtnId, SpeexEncdUseCbrRdBtnId );
 			SetWindowText( GetDlgItem( g_SpeexCodecStngDlgWndHdl, SpeexEncdQualtEdTxtId ), L"4" ); //影响比特率。
@@ -2494,15 +2622,21 @@ void SetEffectAecTendStng()
 			CheckRadioButton( g_StngDlgWndHdl, UseAdoFrmLen10msRdBtnId, UseAdoFrmLen30msRdBtnId, UseAdoFrmLen20msRdBtnId );
 			CheckDlgButton( g_StngDlgWndHdl, IsUseFirstSystemAecNsAgcCkBoxId, BST_CHECKED );
 			CheckDlgButton( g_StngDlgWndHdl, IsUseSecondSystemAecNsAgcCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_StngDlgWndHdl, IsUseWebRtcAgcCkBoxId, BST_CHECKED );
 			if( p_UseWhatAecTend == 0 ) CheckRadioButton( g_StngDlgWndHdl, UseNoAecRdBtnId, UseSpeexWebRtcAecRdBtnId, UseWebRtcAecRdBtnId ); //声学回音消除倾向：消除彻底，双讲吃音。
 			else CheckRadioButton( g_StngDlgWndHdl, UseNoAecRdBtnId, UseSpeexWebRtcAecRdBtnId, UseWebRtcAec3RdBtnId ); //声学回音消除倾向：双讲流畅，残余回音。
 			CheckRadioButton( g_StngDlgWndHdl, UseNoNsRdBtnId, UseRNNoiseRdBtnId, UseWebRtcNsRdBtnId );
-			CheckDlgButton( g_StngDlgWndHdl, IsUseSpeexPrpocsCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_StngDlgWndHdl, IsUseWebRtcVadCkBoxId, BST_CHECKED );
 			CheckRadioButton( g_StngDlgWndHdl, UsePcmRdBtnId, UseOpusCodecRdBtnId, UseSpeexCodecRdBtnId );
+			SetWindowText( GetDlgItem( g_StngDlgWndHdl, AdoOtptPcmSrcFrmPocsDelayEdTxtId ), L"0" );
 			CheckRadioButton( g_StngDlgWndHdl, UseVdoSmplRate12RdBtnId, UseVdoSmplRate30RdBtnId, UseVdoSmplRate15RdBtnId );
 			CheckRadioButton( g_StngDlgWndHdl, UseVdoFrmSzPrsetRdBtnId, UseVdoFrmSzOtherRdBtnId, UseVdoFrmSzPrsetRdBtnId );
 			SendMessage( GetDlgItem( g_StngDlgWndHdl, VdoFrmSzPrsetCbBoxId ), CB_SELECTSTRING, ( WPARAM )-1, ( LPARAM )L"480×640" );
 			CheckRadioButton( g_StngDlgWndHdl, UseYu12RdBtnId, UseOpenH264CodecRdBtnId, UseOpenH264CodecRdBtnId );
+			
+			SetWindowText( GetDlgItem( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcTargetLevelDbfsEdTxtId ), L"3" );
+			SetWindowText( GetDlgItem( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcCompressionGainDbEdTxtId ), L"30" );
+			CheckDlgButton( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcIsUseLimiterCkBoxId, BST_CHECKED );
 
 			SetWindowText( GetDlgItem( g_SpeexAecStngDlgWndHdl, SpeexAecFilterLenMsecEdTxtId ), L"500" );
 			CheckDlgButton( g_SpeexAecStngDlgWndHdl, SpeexAecIsUseRecCkBoxId, BST_CHECKED );
@@ -2545,23 +2679,23 @@ void SetEffectAecTendStng()
 			CheckDlgButton( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecIsUseSameRoomAecCkBoxId, BST_UNCHECKED );
 			SetWindowText( GetDlgItem( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecSameRoomEchoMinDelayEdTxtId ), L"320" );
 
-			CheckDlgButton( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId, BST_CHECKED );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId ), L"-32768" );
-			CheckDlgButton( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId, BST_CHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId ), L"-32768" );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseVadCkBoxId, BST_UNCHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbStartEdTxtId ), L"95" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbCntuEdTxtId ), L"95" );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_UNCHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcLevelEdTxtId ), L"23198" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcIncrementEdTxtId ), L"10" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcDecrementEdTxtId ), L"-200" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcMaxGainEdTxtId ), L"20" );
 
 			SetWindowText( GetDlgItem( g_WebRtcNsxStngDlgWndHdl, WebRtcNsxPolicyModeEdTxtId ), L"3" );
 
 			SetWindowText( GetDlgItem( g_WebRtcNsStngDlgWndHdl, WebRtcNsPolicyModeEdTxtId ), L"3" );
 
-			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseVadCkBoxId, BST_CHECKED );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbStartEdTxtId ), L"95" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbCntuEdTxtId ), L"95" );
-			if( p_UseWhatAecTend == 0 ) CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_CHECKED ); //声学回音消除倾向：消除彻底，双讲吃音。
-			else CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_UNCHECKED ); //声学回音消除倾向：双讲流畅，残余回音。
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcLevelEdTxtId ), L"20000" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcIncrementEdTxtId ), L"10" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcDecrementEdTxtId ), L"-200" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcMaxGainEdTxtId ), L"20" );
+			SetWindowText( GetDlgItem( g_WebRtcVadStngDlgWndHdl, WebRtcVadAggressivenessModeEdTxtId ), L"2" );
 
 			CheckRadioButton( g_SpeexCodecStngDlgWndHdl, SpeexEncdUseCbrRdBtnId, SpeexEncdUseVbrRdBtnId, SpeexEncdUseVbrRdBtnId );
 			SetWindowText( GetDlgItem( g_SpeexCodecStngDlgWndHdl, SpeexEncdQualtEdTxtId ), L"8" ); //影响比特率。
@@ -2583,15 +2717,21 @@ void SetEffectAecTendStng()
 			CheckRadioButton( g_StngDlgWndHdl, UseAdoFrmLen10msRdBtnId, UseAdoFrmLen30msRdBtnId, UseAdoFrmLen20msRdBtnId );
 			CheckDlgButton( g_StngDlgWndHdl, IsUseFirstSystemAecNsAgcCkBoxId, BST_CHECKED );
 			CheckDlgButton( g_StngDlgWndHdl, IsUseSecondSystemAecNsAgcCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_StngDlgWndHdl, IsUseWebRtcAgcCkBoxId, BST_CHECKED );
 			if( p_UseWhatAecTend == 0 ) CheckRadioButton( g_StngDlgWndHdl, UseNoAecRdBtnId, UseSpeexWebRtcAecRdBtnId, UseSpeexWebRtcAecRdBtnId ); //声学回音消除倾向：消除彻底，双讲吃音。
 			else CheckRadioButton( g_StngDlgWndHdl, UseNoAecRdBtnId, UseSpeexWebRtcAecRdBtnId, UseSpeexWebRtcAecRdBtnId ); //声学回音消除倾向：双讲流畅，残余回音。
 			CheckRadioButton( g_StngDlgWndHdl, UseNoNsRdBtnId, UseRNNoiseRdBtnId, UseRNNoiseRdBtnId );
-			CheckDlgButton( g_StngDlgWndHdl, IsUseSpeexPrpocsCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_StngDlgWndHdl, IsUseWebRtcVadCkBoxId, BST_CHECKED );
 			CheckRadioButton( g_StngDlgWndHdl, UsePcmRdBtnId, UseOpusCodecRdBtnId, UseSpeexCodecRdBtnId );
+			SetWindowText( GetDlgItem( g_StngDlgWndHdl, AdoOtptPcmSrcFrmPocsDelayEdTxtId ), L"0" );
 			CheckRadioButton( g_StngDlgWndHdl, UseVdoSmplRate12RdBtnId, UseVdoSmplRate30RdBtnId, UseVdoSmplRate24RdBtnId );
 			CheckRadioButton( g_StngDlgWndHdl, UseVdoFrmSzPrsetRdBtnId, UseVdoFrmSzOtherRdBtnId, UseVdoFrmSzPrsetRdBtnId );
 			SendMessage( GetDlgItem( g_StngDlgWndHdl, VdoFrmSzPrsetCbBoxId ), CB_SELECTSTRING, ( WPARAM )-1, ( LPARAM )L"480×640" );
 			CheckRadioButton( g_StngDlgWndHdl, UseYu12RdBtnId, UseOpenH264CodecRdBtnId, UseOpenH264CodecRdBtnId );
+			
+			SetWindowText( GetDlgItem( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcTargetLevelDbfsEdTxtId ), L"3" );
+			SetWindowText( GetDlgItem( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcCompressionGainDbEdTxtId ), L"30" );
+			CheckDlgButton( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcIsUseLimiterCkBoxId, BST_CHECKED );
 
 			SetWindowText( GetDlgItem( g_SpeexAecStngDlgWndHdl, SpeexAecFilterLenMsecEdTxtId ), L"500" );
 			CheckDlgButton( g_SpeexAecStngDlgWndHdl, SpeexAecIsUseRecCkBoxId, BST_CHECKED );
@@ -2634,23 +2774,23 @@ void SetEffectAecTendStng()
 			CheckDlgButton( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecIsUseSameRoomAecCkBoxId, BST_CHECKED );
 			SetWindowText( GetDlgItem( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecSameRoomEchoMinDelayEdTxtId ), L"320" );
 
-			CheckDlgButton( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId, BST_CHECKED );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId ), L"-32768" );
-			CheckDlgButton( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId, BST_CHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId ), L"-32768" );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseVadCkBoxId, BST_UNCHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbStartEdTxtId ), L"95" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbCntuEdTxtId ), L"95" );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_UNCHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcLevelEdTxtId ), L"23198" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcIncrementEdTxtId ), L"10" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcDecrementEdTxtId ), L"-200" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcMaxGainEdTxtId ), L"20" );
 
 			SetWindowText( GetDlgItem( g_WebRtcNsxStngDlgWndHdl, WebRtcNsxPolicyModeEdTxtId ), L"3" );
 
 			SetWindowText( GetDlgItem( g_WebRtcNsStngDlgWndHdl, WebRtcNsPolicyModeEdTxtId ), L"3" );
 
-			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseVadCkBoxId, BST_CHECKED );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbStartEdTxtId ), L"95" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbCntuEdTxtId ), L"95" );
-			if( p_UseWhatAecTend == 0 ) CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_CHECKED ); //声学回音消除倾向：消除彻底，双讲吃音。
-			else CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_UNCHECKED ); //声学回音消除倾向：双讲流畅，残余回音。
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcLevelEdTxtId ), L"20000" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcIncrementEdTxtId ), L"10" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcDecrementEdTxtId ), L"-200" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcMaxGainEdTxtId ), L"20" );
+			SetWindowText( GetDlgItem( g_WebRtcVadStngDlgWndHdl, WebRtcVadAggressivenessModeEdTxtId ), L"2" );
 
 			CheckRadioButton( g_SpeexCodecStngDlgWndHdl, SpeexEncdUseCbrRdBtnId, SpeexEncdUseVbrRdBtnId, SpeexEncdUseVbrRdBtnId );
 			SetWindowText( GetDlgItem( g_SpeexCodecStngDlgWndHdl, SpeexEncdQualtEdTxtId ), L"10" ); //影响比特率。
@@ -2672,15 +2812,21 @@ void SetEffectAecTendStng()
 			CheckRadioButton( g_StngDlgWndHdl, UseAdoFrmLen10msRdBtnId, UseAdoFrmLen30msRdBtnId, UseAdoFrmLen20msRdBtnId );
 			CheckDlgButton( g_StngDlgWndHdl, IsUseFirstSystemAecNsAgcCkBoxId, BST_CHECKED );
 			CheckDlgButton( g_StngDlgWndHdl, IsUseSecondSystemAecNsAgcCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_StngDlgWndHdl, IsUseWebRtcAgcCkBoxId, BST_CHECKED );
 			if( p_UseWhatAecTend == 0 ) CheckRadioButton( g_StngDlgWndHdl, UseNoAecRdBtnId, UseSpeexWebRtcAecRdBtnId, UseSpeexWebRtcAecRdBtnId ); //声学回音消除倾向：消除彻底，双讲吃音。
 			else CheckRadioButton( g_StngDlgWndHdl, UseNoAecRdBtnId, UseSpeexWebRtcAecRdBtnId, UseSpeexWebRtcAecRdBtnId ); //声学回音消除倾向：双讲流畅，残余回音。
 			CheckRadioButton( g_StngDlgWndHdl, UseNoNsRdBtnId, UseRNNoiseRdBtnId, UseRNNoiseRdBtnId );
-			CheckDlgButton( g_StngDlgWndHdl, IsUseSpeexPrpocsCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_StngDlgWndHdl, IsUseWebRtcVadCkBoxId, BST_CHECKED );
 			CheckRadioButton( g_StngDlgWndHdl, UsePcmRdBtnId, UseOpusCodecRdBtnId, UseSpeexCodecRdBtnId );
+			SetWindowText( GetDlgItem( g_StngDlgWndHdl, AdoOtptPcmSrcFrmPocsDelayEdTxtId ), L"0" );
 			CheckRadioButton( g_StngDlgWndHdl, UseVdoSmplRate12RdBtnId, UseVdoSmplRate30RdBtnId, UseVdoSmplRate30RdBtnId );
 			CheckRadioButton( g_StngDlgWndHdl, UseVdoFrmSzPrsetRdBtnId, UseVdoFrmSzOtherRdBtnId, UseVdoFrmSzPrsetRdBtnId );
 			SendMessage( GetDlgItem( g_StngDlgWndHdl, VdoFrmSzPrsetCbBoxId ), CB_SELECTSTRING, ( WPARAM )-1, ( LPARAM )L"960×1280" );
 			CheckRadioButton( g_StngDlgWndHdl, UseYu12RdBtnId, UseOpenH264CodecRdBtnId, UseOpenH264CodecRdBtnId );
+			
+			SetWindowText( GetDlgItem( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcTargetLevelDbfsEdTxtId ), L"3" );
+			SetWindowText( GetDlgItem( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcCompressionGainDbEdTxtId ), L"30" );
+			CheckDlgButton( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcIsUseLimiterCkBoxId, BST_CHECKED );
 
 			SetWindowText( GetDlgItem( g_SpeexAecStngDlgWndHdl, SpeexAecFilterLenMsecEdTxtId ), L"500" );
 			CheckDlgButton( g_SpeexAecStngDlgWndHdl, SpeexAecIsUseRecCkBoxId, BST_CHECKED );
@@ -2723,23 +2869,23 @@ void SetEffectAecTendStng()
 			CheckDlgButton( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecIsUseSameRoomAecCkBoxId, BST_CHECKED );
 			SetWindowText( GetDlgItem( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecSameRoomEchoMinDelayEdTxtId ), L"320" );
 
-			CheckDlgButton( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId, BST_CHECKED );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId ), L"-32768" );
-			CheckDlgButton( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId, BST_CHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId ), L"-32768" );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId, BST_CHECKED );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseVadCkBoxId, BST_UNCHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbStartEdTxtId ), L"95" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbCntuEdTxtId ), L"95" );
+			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_UNCHECKED );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcLevelEdTxtId ), L"23198" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcIncrementEdTxtId ), L"10" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcDecrementEdTxtId ), L"-200" );
+			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcMaxGainEdTxtId ), L"20" );
 
 			SetWindowText( GetDlgItem( g_WebRtcNsxStngDlgWndHdl, WebRtcNsxPolicyModeEdTxtId ), L"3" );
 
 			SetWindowText( GetDlgItem( g_WebRtcNsStngDlgWndHdl, WebRtcNsPolicyModeEdTxtId ), L"3" );
 
-			CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseVadCkBoxId, BST_CHECKED );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbStartEdTxtId ), L"95" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbCntuEdTxtId ), L"95" );
-			if( p_UseWhatAecTend == 0 ) CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_CHECKED ); //声学回音消除倾向：消除彻底，双讲吃音。
-			else CheckDlgButton( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId, BST_UNCHECKED ); //声学回音消除倾向：双讲流畅，残余回音。
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcLevelEdTxtId ), L"20000" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcIncrementEdTxtId ), L"10" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcDecrementEdTxtId ), L"-200" );
-			SetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcMaxGainEdTxtId ), L"20" );
+			SetWindowText( GetDlgItem( g_WebRtcVadStngDlgWndHdl, WebRtcVadAggressivenessModeEdTxtId ), L"2" );
 
 			CheckRadioButton( g_SpeexCodecStngDlgWndHdl, SpeexEncdUseCbrRdBtnId, SpeexEncdUseVbrRdBtnId, SpeexEncdUseVbrRdBtnId );
 			SetWindowText( GetDlgItem( g_SpeexCodecStngDlgWndHdl, SpeexEncdQualtEdTxtId ), L"10" ); //影响比特率。
@@ -2768,7 +2914,9 @@ void SetDebugInfoStng()
 	if( p_IsUseDebugInfo != 0 ) //如果要使用调试信息。
 	{
 		CheckDlgButton( g_StngDlgWndHdl, IsSaveStsToTxtFileCkBoxId, BST_CHECKED );
-		CheckDlgButton( g_StngDlgWndHdl, IsPrintLogShowToastCkBoxId, BST_CHECKED );
+		CheckDlgButton( g_StngDlgWndHdl, IsPrintLogCkBoxId, BST_CHECKED );
+		CheckDlgButton( g_StngDlgWndHdl, IsShowLogCkBoxId, BST_CHECKED );
+		CheckDlgButton( g_StngDlgWndHdl, IsShowToastCkBoxId, BST_CHECKED );
 		CheckDlgButton( g_StngDlgWndHdl, IsTstNtwkDlyCkBoxId, BST_CHECKED );
 		CheckDlgButton( g_StngDlgWndHdl, IsSaveAdoVdoInptOtptToAviFileCkBoxId, BST_CHECKED );
 
@@ -2777,7 +2925,9 @@ void SetDebugInfoStng()
 	else //如果不使用调试信息。
 	{
 		CheckDlgButton( g_StngDlgWndHdl, IsSaveStsToTxtFileCkBoxId, BST_UNCHECKED );
-		CheckDlgButton( g_StngDlgWndHdl, IsPrintLogShowToastCkBoxId, BST_UNCHECKED );
+		CheckDlgButton( g_StngDlgWndHdl, IsPrintLogCkBoxId, BST_UNCHECKED );
+		CheckDlgButton( g_StngDlgWndHdl, IsShowLogCkBoxId, BST_UNCHECKED );
+		CheckDlgButton( g_StngDlgWndHdl, IsShowToastCkBoxId, BST_UNCHECKED );
 		CheckDlgButton( g_StngDlgWndHdl, IsTstNtwkDlyCkBoxId, BST_UNCHECKED );
 		CheckDlgButton( g_StngDlgWndHdl, IsSaveAdoVdoInptOtptToAviFileCkBoxId, BST_UNCHECKED );
 

@@ -47,7 +47,11 @@ typedef struct AdoWavfm AdoWavfm;
 __ADOWAVFM_DLLAPI__ int AdoWavfmInit( AdoWavfm * * AdoWavfmPtPt, Vstr * ErrInfoVstrPt );
 __ADOWAVFM_DLLAPI__ int AdoWavfmDstoy( AdoWavfm * AdoWavfmPt, Vstr * ErrInfoVstrPt );
 
+#if( ( defined __MS_VCXX__ ) || ( defined __CYGWIN_GCC__ ) )
 __ADOWAVFM_DLLAPI__ int AdoWavfmDrawToWnd( AdoWavfm * AdoWavfmPt, int16_t * PcmFrmPt, size_t FrmLenUnit, HWND DstWndHdl, Vstr * ErrInfoVstrPt );
+#elif( defined __HARMONY_NDK__ )
+__ADOWAVFM_DLLAPI__ int AdoWavfmDrawToXComponent( AdoWavfm * AdoWavfmPt, int16_t * PcmFrmPt, size_t FrmLenUnit, const char * DstXComponentIdU8strPt, Vstr * ErrInfoVstrPt );
+#endif
 
 #ifdef __cplusplus
 }

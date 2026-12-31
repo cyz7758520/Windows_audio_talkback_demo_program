@@ -13,7 +13,7 @@
 #define _GNU_SOURCE							//Cygwin下：CLOCK_MONOTONIC_RAW
 #endif
 #include <stdio.h>							//*printf、*scanf、fopen、fseek、fread、fwrite、fclose、SEEK_CUR、SEEK_END、SEEK_SET
-#include <stdlib.h>							//*alloc、free、exit、system、rand
+#include <stdlib.h>							//calloc、malloc、realloc、free、exit、system、rand
 #include <stddef.h>							//size_t、wchar_t、NULL、offsetof
 #include <stdint.h>							//int*_t、uint*_t、INT*_MAX、INT*_MIN、UINT*_MAX、UINT*_MIN
 #include <stdarg.h>							//va_list、va_start、va_arg、va_end
@@ -21,6 +21,7 @@
 #include <limits.h>							//CHAR_BIT、SCHAR_MIN、SCHAR_MAX、UCHAR_MAX、CHAR_MIN、CHAR_MAX、MB_LEN_MAX、SHRT_MIN、SHRT_MAX、USHRT_MAX、INT_MIN、INT_MAX、UINT_MAX、LONG_MIN、LONG_MAX、ULONG_MAX、LLONG_MIN、LLONG_MIN、ULLONG_MAX
 #include <errno.h>							//errno
 #include <string.h>							//memchr、memcmp、memcpy、memmove、memset、strcat、strncat、strchr、strcmp、strncmp、strcoll、strcpy、strncpy、strcspn、strerror、strlen、strpbrk、strrchr、strspn、strstr、strtok、strxfrm
+#include <malloc.h>							//malloc_usable_size
 #include <inttypes.h>						//PRId*、PRIi*、PRIu*、PRIo*、PRIx*、PRIX*、SCNd*、SCNi*、SCNu*、SCNo*、SCNx*
 #include <locale.h>							//setlocale
 #define _USE_MATH_DEFINES					//设置包含数学定义宏
@@ -268,17 +269,21 @@ typedef int HANDLE;
 
 #include <napi/native_api.h>
 #include <hilog/log.h>
+#include <ohaudio/native_audio_routing_manager.h>//OH_AudioRoutingManager
 #include <ohaudio/native_audiostreambuilder.h>//OH_AudioStreamBuilder_Create、OH_AudioStreamBuilder_Destroy、OH_AudioStreamBuilder_SetSamplingRate、OH_AudioStreamBuilder_SetChannelCount、OH_AudioStreamBuilder_SetSampleFormat、OH_AudioStreamBuilder_SetEncodingType、OH_AudioStreamBuilder_SetCapturerInfo、OH_AudioStreamBuilder_SetRendererInfo、OH_AudioStreamBuilder_SetCapturerCallback、OH_AudioStreamBuilder_SetRendererCallback、OH_AudioStreamBuilder_GenerateCapturer、OH_AudioStreamBuilder_GenerateRenderer
-#include <ohaudio/native_audiocapturer.h>	//
+#include <ohaudio/native_audiocapturer.h>	//OH_AudioCapturer_Start、OH_AudioCapturer_Stop、OH_AudioCapturer_Release、OH_AudioCapturer_OnReadDataCallback
 #include <ace/xcomponent/native_interface_xcomponent.h>//OH_NativeXComponent_GetXComponentSize、OH_NativeXComponent_GetXComponentOffset、OH_NativeXComponent_GetXComponentId、OH_XCOMPONENT_ID_LEN_MAX、OH_MAX_TOUCH_POINTS_NUMBER
 #include <native_window/external_window.h>	//struct Region、enum NativeWindowOperation
 #include <native_buffer/native_buffer.h>	//OH_NativeBuffer_Format、OHNativeWindowBuffer
 #include <native_window/graphic_error_code.h>//enum OHNativeErrorCode
-/*#include <ohcamera/camera.h>
-#include <ohcamera/camera_manager.h>
+#include <ohcamera/camera.h>				//Camera_Manager、OH_Camera_GetCameraManager、OH_Camera_DeleteCameraManager
+#include <ohcamera/camera_manager.h>		//OH_CameraManager_GetSupportedCameras、OH_CameraManager_CreateCameraInput、OH_CameraManager_GetSupportedCameraOutputCapabilityWithSceneMode、OH_CameraManager_CreatePreviewOutput、OH_CameraManager_CreateCaptureSession
 #include <ohcamera/camera_input.h>
-#include <ohcamera/capture_session.h>
-#include <ohcamera/preview_output.h>*/
+#include <ohcamera/camera_device.h>			//OH_CameraDevice_GetCameraOrientation
+#include <ohcamera/capture_session.h>		//OH_CaptureSession_BeginConfig、OH_CaptureSession_CommitConfig、OH_CaptureSession_Start、
+#include <ohcamera/preview_output.h>
+#include <multimedia/image_framework/image/image_native.h>
+#include <multimedia/image_framework/image/image_receiver_native.h>
 #include <multimedia/player_framework/native_avcodec_videoencoder.h>
 #include <multimedia/player_framework/native_avcodec_videodecoder.h>
 #include <multimedia/player_framework/native_avcodec_base.h>

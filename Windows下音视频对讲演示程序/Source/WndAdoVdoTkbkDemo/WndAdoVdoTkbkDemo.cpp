@@ -47,15 +47,16 @@ HWND g_StngDlgWndHdl = NULL; //存放设置对话框窗口的句柄。
 HWND g_AjbStngDlgWndHdl = NULL; //存放自适应抖动缓冲器设置对话框窗口的句柄。
 HWND g_SaveStsToTxtFileStngDlgWndHdl = NULL; //存放保存状态到Txt文件设置对话框窗口的句柄。
 HWND g_SaveAdoVdoInptOtptToAviFileStngDlgWndHdl = NULL; //存放保存音视频输入输出到Avi文件设置对话框窗口的句柄。
+HWND g_WebRtcAgcStngDlgWndHdl = NULL; //存放WebRtc自动增益控制器的设置对话框窗口的句柄。
 HWND g_SpeexAecStngDlgWndHdl = NULL; //存放Speex声学回音消除器设置对话框窗口的句柄。
 HWND g_WebRtcAecmStngDlgWndHdl = NULL; //存放WebRtc定点版声学回音消除器设置对话框窗口的句柄。
 HWND g_WebRtcAecStngDlgWndHdl = NULL; //存放WebRtc浮点版声学回音消除器设置对话框窗口的句柄。
 HWND g_WebRtcAec3StngDlgWndHdl = NULL; //存放WebRtc第三版声学回音消除器设置对话框窗口的句柄。
 HWND g_SpeexWebRtcAecStngDlgWndHdl = NULL; //存放SpeexWebRtc三重声学回音消除器设置对话框窗口的句柄。
-HWND g_SpeexPrpocsNsStngDlgWndHdl = NULL; //存放Speex预处理器的噪音抑制设置对话框窗口的句柄。
+HWND g_SpeexPrpocsStngDlgWndHdl = NULL; //存放Speex预处理器设置对话框窗口的句柄。
 HWND g_WebRtcNsxStngDlgWndHdl = NULL; //存放WebRtc定点版噪音抑制器设置对话框窗口的句柄。
 HWND g_WebRtcNsStngDlgWndHdl = NULL; //存放WebRtc浮点版噪音抑制器设置对话框窗口的句柄。
-HWND g_SpeexPrpocsStngDlgWndHdl = NULL; //存放Speex预处理器的设置对话框窗口的句柄。
+HWND g_WebRtcVadStngDlgWndHdl = NULL; //存放WebRtc语音活动检测器的设置对话框窗口的句柄。
 HWND g_SpeexCodecStngDlgWndHdl = NULL; //存放Speex编解码器设置对话框窗口的句柄。
 HWND g_SaveAdoInptOtptToWaveFileStngDlgWndHdl = NULL; //存放保存音频输入输出到Wave文件设置对话框窗口的句柄。
 HWND g_OpenH264CodecStngDlgWndHdl = NULL; //存放OpenH264编解码器设置对话框窗口的句柄。
@@ -635,7 +636,7 @@ INT_PTR CALLBACK WndMsgPocsPocdr( HWND hDlg, UINT message, WPARAM wParam, LPARAM
 						p_Num = ListView_GetSelectionMark( g_CnctLstWndHdl );
 						if( p_Num != -1 )
 						{
-							g_MySrvrThrdPt->SendCnctDstoyMsg( 1, p_Num, NULL );
+							g_MySrvrThrdPt->CnctDstoy( 1, p_Num, NULL );
 						}
 					}
 					return ( INT_PTR )TRUE;
@@ -723,12 +724,12 @@ INT_PTR CALLBACK WndMsgPocsPocdr( HWND hDlg, UINT message, WPARAM wParam, LPARAM
 				{
 					if( g_MyClntMediaPocsThrdPt != NULL )
 					{
-						g_MyClntMediaPocsThrdPt->SendTkbkClntLclTkbkModeMsg( 0,
-																			 ( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseAdoInptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeAdoInpt : 0 ) +
-																			 ( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseAdoOtptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeAdoOtpt : 0 ) +
-																			 ( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseVdoInptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeVdoInpt : 0 ) +
-																			 ( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseVdoOtptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeVdoOtpt : 0 ),
-																			 NULL );
+						g_MyClntMediaPocsThrdPt->TkbkClntSetLclTkbkMode( 0,
+																		 ( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseAdoInptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeAdoInpt : 0 ) +
+																		 ( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseAdoOtptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeAdoOtpt : 0 ) +
+																		 ( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseVdoInptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeVdoInpt : 0 ) +
+																		 ( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseVdoOtptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeVdoOtpt : 0 ),
+																		 NULL );
 					}
 					return ( INT_PTR )TRUE;
 				}
@@ -896,7 +897,12 @@ INT_PTR CALLBACK WndMsgPocsPocdr( HWND hDlg, UINT message, WPARAM wParam, LPARAM
 				}
 				case SaveAdoVdoInptOtptToAviFileStngBtnId: //保存音视频输入输出到Avi文件设置按钮。
 				{
-					ShowWindow( g_SaveAdoVdoInptOtptToAviFileStngDlgWndHdl, SW_SHOW ), EnableWindow( hDlg, FALSE ); //显示自适应抖动缓冲器设置对话框。
+					ShowWindow( g_SaveAdoVdoInptOtptToAviFileStngDlgWndHdl, SW_SHOW ), EnableWindow( hDlg, FALSE ); //显示保存音视频输入输出到Avi文件设置对话框。
+					return ( INT_PTR )TRUE;
+				}
+				case WebRtcAgcStngBtnId: //WebRtc自动增益控制器设置按钮。
+				{
+					ShowWindow( g_WebRtcAgcStngDlgWndHdl, SW_SHOW ), EnableWindow( hDlg, FALSE ); //显示WebRtc自动增益控制器设置对话框。
 					return ( INT_PTR )TRUE;
 				}
 				case SpeexAecStngBtnId: //Speex声学回音消除器设置按钮。
@@ -924,9 +930,9 @@ INT_PTR CALLBACK WndMsgPocsPocdr( HWND hDlg, UINT message, WPARAM wParam, LPARAM
 					ShowWindow( g_SpeexWebRtcAecStngDlgWndHdl, SW_SHOW ), EnableWindow( hDlg, FALSE ); //显示SpeexWebRtc三重声学回音消除器设置对话框。
 					return ( INT_PTR )TRUE;
 				}
-				case SpeexPrpocsNsStngBtnId: //Speex预处理器的噪音抑制设置按钮。
+				case SpeexPrpocsStngBtnId: //Speex预处理器设置按钮。
 				{
-					ShowWindow( g_SpeexPrpocsNsStngDlgWndHdl, SW_SHOW ), EnableWindow( hDlg, FALSE ); //显示Speex预处理器的噪音抑制设置对话框。
+					ShowWindow( g_SpeexPrpocsStngDlgWndHdl, SW_SHOW ), EnableWindow( hDlg, FALSE ); //显示Speex预处理器设置对话框。
 					return ( INT_PTR )TRUE;
 				}
 				case WebRtcNsxStngBtnId: //WebRtc定点版噪音抑制器设置按钮。
@@ -939,9 +945,9 @@ INT_PTR CALLBACK WndMsgPocsPocdr( HWND hDlg, UINT message, WPARAM wParam, LPARAM
 					ShowWindow( g_WebRtcNsStngDlgWndHdl, SW_SHOW ), EnableWindow( hDlg, FALSE ); //显示WebRtc浮点版噪音抑制器设置对话框。
 					return ( INT_PTR )TRUE;
 				}
-				case SpeexPrpocsStngBtnId: //Speex预处理器的设置按钮。
+				case WebRtcVadStngBtnId: //WebRtc语音活动检测器的设置按钮。
 				{
-					ShowWindow( g_SpeexPrpocsStngDlgWndHdl, SW_SHOW ), EnableWindow( hDlg, FALSE ); //显示Speex预处理器的设置对话框。
+					ShowWindow( g_WebRtcVadStngDlgWndHdl, SW_SHOW ), EnableWindow( hDlg, FALSE ); //显示WebRtc语音活动检测器的设置对话框。
 					return ( INT_PTR )TRUE;
 				}
 				case SpeexCodecStngBtnId: //Speex编解码器设置按钮。
@@ -1010,6 +1016,11 @@ INT_PTR CALLBACK WndMsgPocsPocdr( HWND hDlg, UINT message, WPARAM wParam, LPARAM
 					EnableWindow( GetParent( g_SaveAdoVdoInptOtptToAviFileStngDlgWndHdl ), TRUE ), ShowWindow( g_SaveAdoVdoInptOtptToAviFileStngDlgWndHdl, SW_HIDE ); //隐藏保存音视频输入输出到Avi文件设置对话框。
 					return ( INT_PTR )TRUE;
 				}
+				case WebRtcAgcStngOkBtnId: //WebRtc自动增益控制器设置对话框的确定按钮。
+				{
+					EnableWindow( GetParent( g_WebRtcAgcStngDlgWndHdl ), TRUE ), ShowWindow( g_WebRtcAgcStngDlgWndHdl, SW_HIDE ); //隐藏WebRtc自动增益控制器设置对话框。
+					return ( INT_PTR )TRUE;
+				}
 				case SpeexAecStngOkBtnId: //Speex声学回音消除器设置对话框的确定按钮。
 				{
 					EnableWindow( GetParent( g_SpeexAecStngDlgWndHdl ), TRUE ), ShowWindow( g_SpeexAecStngDlgWndHdl, SW_HIDE ); //隐藏Speex声学回音消除器设置对话框。
@@ -1035,9 +1046,9 @@ INT_PTR CALLBACK WndMsgPocsPocdr( HWND hDlg, UINT message, WPARAM wParam, LPARAM
 					EnableWindow( GetParent( g_SpeexWebRtcAecStngDlgWndHdl ), TRUE ), ShowWindow( g_SpeexWebRtcAecStngDlgWndHdl, SW_HIDE ); //隐藏SpeexWebRtc三重声学回音消除器设置对话框。
 					return ( INT_PTR )TRUE;
 				}
-				case SpeexPrpocsNsStngOkBtnId: //Speex预处理器的噪音抑制设置对话框的确定按钮。
+				case SpeexPrpocsStngOkBtnId: //Speex预处理器设置对话框的确定按钮。
 				{
-					EnableWindow( GetParent( g_SpeexPrpocsNsStngDlgWndHdl ), TRUE ), ShowWindow( g_SpeexPrpocsNsStngDlgWndHdl, SW_HIDE ); //隐藏Speex预处理器的噪音抑制设置对话框。
+					EnableWindow( GetParent( g_SpeexPrpocsStngDlgWndHdl ), TRUE ), ShowWindow( g_SpeexPrpocsStngDlgWndHdl, SW_HIDE ); //隐藏Speex预处理器设置对话框。
 					return ( INT_PTR )TRUE;
 				}
 				case WebRtcNsxStngOkBtnId: //WebRtc定点版噪音抑制器设置对话框的确定按钮。
@@ -1050,9 +1061,9 @@ INT_PTR CALLBACK WndMsgPocsPocdr( HWND hDlg, UINT message, WPARAM wParam, LPARAM
 					EnableWindow( GetParent( g_WebRtcNsStngDlgWndHdl ), TRUE ), ShowWindow( g_WebRtcNsStngDlgWndHdl, SW_HIDE ); //隐藏WebRtc浮点版噪音抑制器设置对话框。
 					return ( INT_PTR )TRUE;
 				}
-				case SpeexPrpocsStngOkBtnId: //Speex预处理器的设置对话框的确定按钮。
+				case WebRtcVadStngOkBtnId: //WebRtc语音活动检测器的设置对话框的确定按钮。
 				{
-					EnableWindow( GetParent( g_SpeexPrpocsStngDlgWndHdl ), TRUE ), ShowWindow( g_SpeexPrpocsStngDlgWndHdl, SW_HIDE ); //隐藏Speex预处理器的设置对话框。
+					EnableWindow( GetParent( g_WebRtcVadStngDlgWndHdl ), TRUE ), ShowWindow( g_WebRtcVadStngDlgWndHdl, SW_HIDE ); //隐藏WebRtc语音活动检测器的设置对话框。
 					return ( INT_PTR )TRUE;
 				}
 				case SpeexCodecStngOkBtnId: //Speex编解码器设置对话框的确定按钮。
@@ -1748,15 +1759,16 @@ int APIENTRY wWinMain( _In_ HINSTANCE hInstance,
 		g_AjbStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( AjbStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
 		g_SaveStsToTxtFileStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( SaveStsToTxtFileStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
 		g_SaveAdoVdoInptOtptToAviFileStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( SaveAdoVdoInptOtptToAviFileStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
+		g_WebRtcAgcStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( WebRtcAgcStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
 		g_SpeexAecStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( SpeexAecStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
 		g_WebRtcAecmStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( WebRtcAecmStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
 		g_WebRtcAecStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( WebRtcAecStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
 		g_WebRtcAec3StngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( WebRtcAec3StngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
 		g_SpeexWebRtcAecStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( SpeexWebRtcAecStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
-		g_SpeexPrpocsNsStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( SpeexPrpocsNsStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
+		g_SpeexPrpocsStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( SpeexPrpocsStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
 		g_WebRtcNsxStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( WebRtcNsxStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
 		g_WebRtcNsStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( WebRtcNsStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
-		g_SpeexPrpocsStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( SpeexPrpocsStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
+		g_WebRtcVadStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( WebRtcVadStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
 		g_SpeexCodecStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( SpeexCodecStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
 		g_SaveAdoInptOtptToWaveFileStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( SaveAdoInptOtptToWaveFileStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
 		g_OpenH264CodecStngDlgWndHdl = CreateDialog( g_IstnsHdl, MAKEINTRESOURCE( OpenH264CodecStngDlgId ), g_StngDlgWndHdl, WndMsgPocsPocdr );
@@ -1969,15 +1981,16 @@ int APIENTRY wWinMain( _In_ HINSTANCE hInstance,
 					SetWindowText( g_AjbStngDlgWndHdl, p_Argv[ p_Argn ] );
 					SetWindowText( g_SaveStsToTxtFileStngDlgWndHdl, p_Argv[ p_Argn ] );
 					SetWindowText( g_SaveAdoVdoInptOtptToAviFileStngDlgWndHdl, p_Argv[ p_Argn ] );
+					SetWindowText( g_WebRtcAgcStngDlgWndHdl, p_Argv[ p_Argn ] );
 					SetWindowText( g_SpeexAecStngDlgWndHdl, p_Argv[ p_Argn ] );
 					SetWindowText( g_WebRtcAecmStngDlgWndHdl, p_Argv[ p_Argn ] );
 					SetWindowText( g_WebRtcAecStngDlgWndHdl, p_Argv[ p_Argn ] );
 					SetWindowText( g_WebRtcAec3StngDlgWndHdl, p_Argv[ p_Argn ] );
 					SetWindowText( g_SpeexWebRtcAecStngDlgWndHdl, p_Argv[ p_Argn ] );
-					SetWindowText( g_SpeexPrpocsNsStngDlgWndHdl, p_Argv[ p_Argn ] );
+					SetWindowText( g_SpeexPrpocsStngDlgWndHdl, p_Argv[ p_Argn ] );
 					SetWindowText( g_WebRtcNsxStngDlgWndHdl, p_Argv[ p_Argn ] );
 					SetWindowText( g_WebRtcNsStngDlgWndHdl, p_Argv[ p_Argn ] );
-					SetWindowText( g_SpeexPrpocsStngDlgWndHdl, p_Argv[ p_Argn ] );
+					SetWindowText( g_WebRtcVadStngDlgWndHdl, p_Argv[ p_Argn ] );
 					SetWindowText( g_SpeexCodecStngDlgWndHdl, p_Argv[ p_Argn ] );
 					SetWindowText( g_SaveAdoInptOtptToWaveFileStngDlgWndHdl, p_Argv[ p_Argn ] );
 					SetWindowText( g_OpenH264CodecStngDlgWndHdl, p_Argv[ p_Argn ] );
@@ -2045,13 +2058,29 @@ int APIENTRY wWinMain( _In_ HINSTANCE hInstance,
 			{
 				CheckDlgButton( g_StngDlgWndHdl, IsSaveStsToTxtFileCkBoxId, BST_UNCHECKED );
 			}
-			else if( wcscmp( p_Argv[ p_Argn ], L"-PrintLogShowToast" ) == 0 )
+			else if( wcscmp( p_Argv[ p_Argn ], L"-PrintLog" ) == 0 )
 			{
-				CheckDlgButton( g_StngDlgWndHdl, IsPrintLogShowToastCkBoxId, BST_CHECKED );
+				CheckDlgButton( g_StngDlgWndHdl, IsPrintLogCkBoxId, BST_CHECKED );
 			}
-			else if( wcscmp( p_Argv[ p_Argn ], L"-NoPrintLogShowToast" ) == 0 )
+			else if( wcscmp( p_Argv[ p_Argn ], L"-NoPrintLog" ) == 0 )
 			{
-				CheckDlgButton( g_StngDlgWndHdl, IsPrintLogShowToastCkBoxId, BST_UNCHECKED );
+				CheckDlgButton( g_StngDlgWndHdl, IsPrintLogCkBoxId, BST_UNCHECKED );
+			}
+			else if( wcscmp( p_Argv[ p_Argn ], L"-ShowLog" ) == 0 )
+			{
+				CheckDlgButton( g_StngDlgWndHdl, IsShowLogCkBoxId, BST_CHECKED );
+			}
+			else if( wcscmp( p_Argv[ p_Argn ], L"-NoShowLog" ) == 0 )
+			{
+				CheckDlgButton( g_StngDlgWndHdl, IsShowLogCkBoxId, BST_UNCHECKED );
+			}
+			else if( wcscmp( p_Argv[ p_Argn ], L"-ShowToast" ) == 0 )
+			{
+				CheckDlgButton( g_StngDlgWndHdl, IsShowToastCkBoxId, BST_CHECKED );
+			}
+			else if( wcscmp( p_Argv[ p_Argn ], L"-NoShowToast" ) == 0 )
+			{
+				CheckDlgButton( g_StngDlgWndHdl, IsShowToastCkBoxId, BST_UNCHECKED );
 			}
 			else if( wcscmp( p_Argv[ p_Argn ], L"-SaveAdoVdoInptOtptToAviFile" ) == 0 )
 			{
@@ -2196,11 +2225,11 @@ int APIENTRY wWinMain( _In_ HINSTANCE hInstance,
 		{
 			if( p_Msg.message == WM_LBUTTONDOWN )
 			{
-				g_MyClntMediaPocsThrdPt->SendTkbkClntPttBtnDownMsg( 1, NULL );
+				g_MyClntMediaPocsThrdPt->TkbkClntPttBtnDown( 1, NULL );
 			}
 			else if( p_Msg.message == WM_LBUTTONUP )
 			{
-				g_MyClntMediaPocsThrdPt->SendTkbkClntPttBtnUpMsg( 1, NULL );
+				g_MyClntMediaPocsThrdPt->TkbkClntPttBtnUp( 1, NULL );
 			}
 		}
 		else if( p_Msg.hwnd == g_PtbBtnWndHdl )

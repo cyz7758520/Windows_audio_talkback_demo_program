@@ -108,8 +108,8 @@ void VdoOtptStrmDecdDstoy( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt )
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * 函数名称：VdoOtptStrmThrdInit
- * 功能说明：初始化视频输出流的线程。
+ * 函数名称：VdoOtptStrmThrdDvcAndInit
+ * 功能说明：初始化视频输出流的设备和线程。
  * 参数说明：参数1名称：[输入|输出|输入&输出]，存放此参数的使用说明。
              参数2名称：[输入|输出|输入&输出]，存放此参数的使用说明。
              ……
@@ -121,15 +121,22 @@ void VdoOtptStrmDecdDstoy( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt )
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int VdoOtptStrmThrdInit( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt )
+int VdoOtptStrmDvcAndThrdInit( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
 	
+	//初始化设备。
+	{
+		StrmPt->m_Dvc.m_LastYu12SrcFrmWidth = 0; //设置上一次Yu12格式原始帧的宽度。
+		StrmPt->m_Dvc.m_LastYu12SrcFrmHeight = 0; //设置上一次Yu12格式原始帧的高度。
+		if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输出流索引%uz32d：初始化设备成功。" ), StrmPt->m_Idx );
+	}
+
 	//初始化线程的临时变量。
 	{
 		StrmPt->m_Thrd.m_IsInitThrdTmpVar = 1; //设置已初始化线程的临时变量。
-		StrmPt->m_Thrd.m_BgraRlstFrmPt = ( uint8_t * )malloc( VdoOtptPt->m_FrmMaxWidth * VdoOtptPt->m_FrmMaxHeight * 4 * 3 ); //初始化Bgra8888格式结果帧的指针。按照最高分辨率、Bgra8888格式来计算。
-		if( StrmPt->m_Thrd.m_BgraRlstFrmPt == NULL )
+		StrmPt->m_Thrd.m_Bgra8888RlstFrmPt = ( uint8_t * )malloc( VdoOtptPt->m_FrmMaxWidth * VdoOtptPt->m_FrmMaxHeight * 4 * 3 ); //初始化Bgra8888格式结果帧的指针。按照最高分辨率、Bgra8888格式来计算。
+		if( StrmPt->m_Thrd.m_Bgra8888RlstFrmPt == NULL )
 		{
 			if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输出流索引%uz32d：创建Bgra8888格式结果帧的内存块失败。" ), StrmPt->m_Idx );
 			goto Out;
@@ -153,7 +160,7 @@ int VdoOtptStrmThrdInit( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt )
 		}
 		else
 		{
-			if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != NULL ) LOGFE( Cu8vstr( "媒体处理线程：视频输出流索引%uz32d：初始化线程线程失败。原因：%vs" ), StrmPt->m_Idx, GetWinLastErrInfo( , VdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) );
+			if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输出流索引%uz32d：初始化线程线程失败。原因：%vs" ), StrmPt->m_Idx, VdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 			goto Out;
 		}
 	}
@@ -169,8 +176,8 @@ int VdoOtptStrmThrdInit( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt )
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * 函数名称：VdoOtptStrmThrdDstoy
- * 功能说明：销毁视频输出流的线程。
+ * 函数名称：VdoOtptStrmDvcAndThrdDstoy
+ * 功能说明：销毁视频输出流的设备和线程。
  * 参数说明：参数1名称：[输入|输出|输入&输出]，存放此参数的使用说明。
              参数2名称：[输入|输出|输入&输出]，存放此参数的使用说明。
              ……
@@ -182,7 +189,7 @@ int VdoOtptStrmThrdInit( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt )
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-void VdoOtptStrmThrdDstoy( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt )
+void VdoOtptStrmDvcAndThrdDstoy( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt )
 {
 	//销毁线程。
 	if( StrmPt->m_Thrd.m_ThrdInfoPt != NULL )
@@ -198,10 +205,10 @@ void VdoOtptStrmThrdDstoy( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt )
 	if( StrmPt->m_Thrd.m_IsInitThrdTmpVar != 0 )
 	{
 		StrmPt->m_Thrd.m_IsInitThrdTmpVar = 0; //设置未初始化线程的临时变量。
-		if( StrmPt->m_Thrd.m_BgraRlstFrmPt != NULL ) //销毁Bgra8888格式结果帧的指针。
+		if( StrmPt->m_Thrd.m_Bgra8888RlstFrmPt != NULL ) //销毁Bgra8888格式结果帧的指针。
 		{
-			free( StrmPt->m_Thrd.m_BgraRlstFrmPt );
-			StrmPt->m_Thrd.m_BgraRlstFrmPt = NULL;
+			free( StrmPt->m_Thrd.m_Bgra8888RlstFrmPt );
+			StrmPt->m_Thrd.m_Bgra8888RlstFrmPt = NULL;
 		}
 		StrmPt->m_Thrd.m_FrmPt = NULL; //销毁帧的指针。
 		StrmPt->m_Thrd.m_ElmTotal = 0; //销毁元素总数。
@@ -209,8 +216,17 @@ void VdoOtptStrmThrdDstoy( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt )
 		StrmPt->m_Thrd.m_NowTickMsec = 0; //销毁本次的嘀嗒钟。
 		if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输出流索引%uz32d：销毁线程的临时变量成功。" ), StrmPt->m_Idx );
 	}
-	
-	InvalidateRect( StrmPt->m_Dvc.m_DspyWndHdl, NULL, TRUE ); //重绘显示窗口。
+
+	//销毁设备。
+	{
+		if( StrmPt->m_Dvc.m_DspyWndHdl != NULL )
+		{
+			InvalidateRect( StrmPt->m_Dvc.m_DspyWndHdl, NULL, TRUE ); //设置显示窗口黑屏。重绘显示窗口。
+		}
+		StrmPt->m_Dvc.m_LastYu12SrcFrmWidth = 0;
+		StrmPt->m_Dvc.m_LastYu12SrcFrmHeight = 0;
+		if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输出流索引%uz32d：销毁设备成功。" ), StrmPt->m_Idx );
+	}
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -232,7 +248,7 @@ int VdoOtptStrmInit( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt )
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
 	
 	if( VdoOtptStrmDecdInit( VdoOtptPt, StrmPt ) != 0 ) goto Out;
-	if( VdoOtptStrmThrdInit( VdoOtptPt, StrmPt ) != 0 ) goto Out;
+	if( VdoOtptStrmDvcAndThrdInit( VdoOtptPt, StrmPt ) != 0 ) goto Out;
 
 	p_Rslt = 0; //设置本函数执行成功。
 	
@@ -260,10 +276,88 @@ int VdoOtptStrmInit( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt )
 
 void VdoOtptStrmDstoy( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt )
 {
-	VdoOtptStrmThrdDstoy( VdoOtptPt, StrmPt );
+	VdoOtptStrmDvcAndThrdDstoy( VdoOtptPt, StrmPt );
 	VdoOtptStrmDecdDstoy( VdoOtptPt, StrmPt );
 
 	if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "视频输出线程：视频输出流索引%uz32d：视频输出流销毁成功。" ), StrmPt->m_Idx );
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * 函数名称：VdoOtptGetIdleFrm
+ * 功能说明：视频输出获取一个空闲帧。
+ * 参数说明：MediaPocsThrdPt：[输入]，存放媒体处理线程的指针，不能为NULL。
+			 IsChkPcmSrcFrmCntnrElmTotal：[输入]，存放是否检查Pcm格式原始帧容器的元素总数，为非0表示要检查，为0表示不检查。
+ * 返回说明：NULL：失败。
+             其他：空闲帧的指针。
+ * 线程安全：是 或 否
+ * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+inline VdoOtpt::Frm * VdoOtptGetIdleFrm( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt, int IsChkPcmSrcFrmCntnrElmTotal )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	VdoOtpt::Frm * p_IdleFrmPt = NULL; //存放空闲帧的指针。
+	size_t p_ElmTotal; //存放元素总数。
+
+	//获取一个空闲帧。
+	VdoOtptPt->m_IdleFrmCntnr.GetTotal( &StrmPt->m_Thrd.m_ElmTotal, 1, NULL ); //获取空闲帧容器的元素总数。
+	if( StrmPt->m_Thrd.m_ElmTotal > 0 ) //如果空闲帧容器中有帧。
+	{
+		VdoOtptPt->m_IdleFrmCntnr.GetHead( &p_IdleFrmPt, NULL, 1, 1, NULL ); //从空闲帧容器中取出并删除第一个帧。
+		if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 )  LOGFI( Cu8vstr( "视频输出线程：视频输出流索引%uz32d：从空闲帧容器中取出并删除第一个帧，空闲帧容器元素总数：%uzd。" ), StrmPt->m_Idx, StrmPt->m_Thrd.m_ElmTotal );
+	}
+
+	if( p_IdleFrmPt == NULL ) //如果没从空闲帧容器获取一个空闲帧。虽然判断空闲帧容器中有帧，但多线程获取时可能会GetHead到NULL。
+	{
+		if( IsChkPcmSrcFrmCntnrElmTotal != 0 )
+		{
+			VdoOtptPt->m_FrmCntnr.GetTotal( &StrmPt->m_Thrd.m_ElmTotal, 1, NULL ); //获取帧容器的元素总数。
+			if( StrmPt->m_Thrd.m_ElmTotal > 20 )
+			{
+				if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "视频输出线程：视频输出流索引%uz32d：帧容器中帧总数为%uzd已经超过上限20，不再创建空闲帧。" ), StrmPt->m_Idx, StrmPt->m_Thrd.m_ElmTotal );
+				goto Out;
+			}
+		}
+
+		p_IdleFrmPt = ( VdoOtpt::Frm * )calloc( 1, sizeof( VdoOtpt::Frm ) ); //创建一个空闲帧。
+		if( p_IdleFrmPt == NULL )
+		{
+			if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "视频输出线程：视频输出流索引%uz32d：空闲帧容器中没有帧，创建一个空闲帧失败。原因：内存不足。" ), StrmPt->m_Idx );
+			goto Out;
+		}
+		p_IdleFrmPt->m_Yu12SrcFrmPt = ( uint8_t * )malloc( VdoOtptPt->m_FrmMaxWidth * VdoOtptPt->m_FrmMaxHeight * 3 / 2 );
+		if( p_IdleFrmPt->m_Yu12SrcFrmPt == NULL )
+		{
+			if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "视频输出线程：视频输出流索引%uz32d：空闲帧容器中没有帧，创建一个空闲帧失败。原因：内存不足。" ), StrmPt->m_Idx );
+			goto Out;
+		}
+		if( StrmPt->m_UseWhatDecd != 0 )
+		{
+			p_IdleFrmPt->m_EncdSrcFrmPt = ( uint8_t * )malloc( VdoOtptPt->m_FrmMaxWidth * VdoOtptPt->m_FrmMaxHeight * 3 / 2 );
+			if( p_IdleFrmPt->m_EncdSrcFrmPt == NULL )
+			{
+				if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "视频输出线程：视频输出流索引%uz32d：空闲帧容器中没有帧，创建一个空闲帧失败。原因：内存不足。" ), StrmPt->m_Idx );
+				goto Out;
+			}
+		}
+
+		if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "视频输出线程：视频输出流索引%uz32d：空闲帧容器中没有帧，创建一个空闲帧成功。" ), StrmPt->m_Idx );
+	}
+
+	p_Rslt = 0; //设置本函数执行成功。
+	
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+		if( p_IdleFrmPt != NULL )
+		{
+			if( p_IdleFrmPt->m_Yu12SrcFrmPt != NULL ) free( p_IdleFrmPt->m_Yu12SrcFrmPt );
+			if( p_IdleFrmPt->m_EncdSrcFrmPt != NULL ) free( p_IdleFrmPt->m_EncdSrcFrmPt );
+			free( p_IdleFrmPt );
+			p_IdleFrmPt = NULL;
+		}
+	}
+	return p_IdleFrmPt;
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -291,71 +385,10 @@ DWORD WINAPI VdoOtptThrdRun( VdoOtptThrdParm * VdoOtptThrdParmPt )
 			if( p_StrmPt->m_Thrd.m_FrmPt == NULL ) //如果没获取一个空闲帧。
 			{
 				//获取一个空闲帧。
-				p_VdoOtptPt->m_IdleFrmCntnr.GetTotal( &p_StrmPt->m_Thrd.m_ElmTotal, 1, NULL ); //获取空闲帧容器的元素总数。
-				if( p_StrmPt->m_Thrd.m_ElmTotal > 0 ) //如果空闲帧容器中有帧。
+				p_StrmPt->m_Thrd.m_FrmPt = VdoOtptGetIdleFrm( p_VdoOtptPt, p_StrmPt, 1 );
+				if( p_StrmPt->m_Thrd.m_FrmPt == NULL ) //如果没获取一个空闲帧。
 				{
-					p_VdoOtptPt->m_IdleFrmCntnr.GetHead( &p_StrmPt->m_Thrd.m_FrmPt, NULL, 1, 1, NULL ); //从空闲帧容器中取出并删除第一个帧。
-					if( p_VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 )  LOGFI( Cu8vstr( "视频输出线程：视频输出流索引%uz32d：从空闲帧容器中取出并删除第一个帧，空闲帧容器元素总数：%uzd。" ), p_StrmPt->m_Idx, p_StrmPt->m_Thrd.m_ElmTotal );
-				}
-
-				if( p_StrmPt->m_Thrd.m_FrmPt == NULL ) //如果没从空闲帧容器获取一个空闲帧。多线程获取时可能会GetHead到NULL。
-				{
-					p_VdoOtptPt->m_FrmCntnr.GetTotal( &p_StrmPt->m_Thrd.m_ElmTotal, 1, NULL ); //获取帧容器的元素总数。
-					if( p_StrmPt->m_Thrd.m_ElmTotal <= 20 )
-					{
-						//创建一个空闲帧。
-						{
-							int p_CreateVdoOtptIdleFrmRslt = -1; //存放本处理段执行结果，为0表示成功，为非0表示失败。
-
-							p_StrmPt->m_Thrd.m_FrmPt = ( VdoOtpt::Frm * )calloc( 1, sizeof( VdoOtpt::Frm ) );
-							if( p_StrmPt->m_Thrd.m_FrmPt == NULL )
-							{
-								goto OutCreateVdoOtptIdleFrm;
-							}
-							p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmPt = ( uint8_t * )malloc( p_VdoOtptPt->m_FrmMaxWidth * p_VdoOtptPt->m_FrmMaxHeight * 3 / 2 );
-							if( p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmPt == NULL )
-							{
-								goto OutCreateVdoOtptIdleFrm;
-							}
-							if( p_StrmPt->m_UseWhatDecd != 0 )
-							{
-								p_StrmPt->m_Thrd.m_FrmPt->m_EncdSrcFrmPt = ( uint8_t * )malloc( p_VdoOtptPt->m_FrmMaxWidth * p_VdoOtptPt->m_FrmMaxHeight * 3 / 2 );
-								if( p_StrmPt->m_Thrd.m_FrmPt->m_EncdSrcFrmPt == NULL )
-								{
-									goto OutCreateVdoOtptIdleFrm;
-								}
-							}
-							
-							p_CreateVdoOtptIdleFrmRslt = 0; //设置本处理段执行成功。
-
-							OutCreateVdoOtptIdleFrm:
-							if( p_CreateVdoOtptIdleFrmRslt != 0 ) //如果本处理段执行失败。
-							{
-								if( p_StrmPt->m_Thrd.m_FrmPt != NULL )
-								{
-									if( p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmPt != NULL ) free( p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmPt );
-									if( p_StrmPt->m_Thrd.m_FrmPt->m_EncdSrcFrmPt != NULL ) free( p_StrmPt->m_Thrd.m_FrmPt->m_EncdSrcFrmPt );
-									free( p_StrmPt->m_Thrd.m_FrmPt );
-									p_StrmPt->m_Thrd.m_FrmPt = NULL;
-								}
-							}
-						}
-
-						if( p_StrmPt->m_Thrd.m_FrmPt != NULL )
-						{
-							if( p_VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "视频输出线程：视频输出流索引%uz32d：空闲帧容器中没有帧，创建一个空闲帧成功。" ), p_StrmPt->m_Idx );
-						}
-						else
-						{
-							if( p_VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "视频输出线程：视频输出流索引%uz32d：空闲帧容器中没有帧，创建一个空闲帧失败。原因：内存不足。" ), p_StrmPt->m_Idx );
-							goto OutPocs;
-						}
-					}
-					else
-					{
-						if( p_VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "视频输出线程：视频输出流索引%uz32d：帧容器中帧总数为%uzd已经超过上限20，不再创建空闲帧。" ), p_StrmPt->m_Idx, p_StrmPt->m_Thrd.m_ElmTotal );
-						goto OutPocs;
-					}
+					goto OutPocs;
 				}
 			}
 			
@@ -428,6 +461,21 @@ DWORD WINAPI VdoOtptThrdRun( VdoOtptThrdParm * VdoOtptThrdParmPt )
 				}
 			}
 			
+			//判断视频输出帧的大小是否改变。
+			if( ( p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmWidth != p_StrmPt->m_Dvc.m_LastYu12SrcFrmWidth ) || ( p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmHeight != p_StrmPt->m_Dvc.m_LastYu12SrcFrmHeight ) )
+			{
+				p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmSzChgInfoPt = ( VdoOtpt::Yu12SrcFrmSzChgInfo * )calloc( 1, sizeof( VdoOtpt::Yu12SrcFrmSzChgInfo ) );
+				if( p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmSzChgInfoPt != NULL )
+				{
+					p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmSzChgInfoPt->m_OldYu12SrcFrmWidth = p_StrmPt->m_Dvc.m_LastYu12SrcFrmWidth;
+					p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmSzChgInfoPt->m_OldYu12SrcFrmHeight = p_StrmPt->m_Dvc.m_LastYu12SrcFrmHeight;
+					p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmSzChgInfoPt->m_NewYu12SrcFrmWidth = p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmWidth;
+					p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmSzChgInfoPt->m_NewYu12SrcFrmHeight = p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmHeight;
+					p_StrmPt->m_Dvc.m_LastYu12SrcFrmWidth = p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmWidth;
+					p_StrmPt->m_Dvc.m_LastYu12SrcFrmHeight = p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmHeight;
+				}
+			}
+
 			//判断设备是否黑屏。在视频处理完后再设置黑屏，这样可以保证视频处理器的连续性。
 			if( p_StrmPt->m_Dvc.m_IsBlack != 0 )
 			{
@@ -438,7 +486,7 @@ DWORD WINAPI VdoOtptThrdRun( VdoOtptThrdParm * VdoOtptThrdParmPt )
 			
 			//将本次Yu12格式帧转为Bgra8888格式帧。
 			if( LibYUVPictrFmtCnvrt( p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmPt, PictrFmtBt601F8Yu12I420, p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmWidth, p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmHeight,
-									 p_StrmPt->m_Thrd.m_BgraRlstFrmPt, p_VdoOtptPt->m_FrmMaxWidth * p_VdoOtptPt->m_FrmMaxHeight * 4, NULL, PictrFmtSrgbF8Bgra8888,
+									 p_StrmPt->m_Thrd.m_Bgra8888RlstFrmPt, p_VdoOtptPt->m_FrmMaxWidth * p_VdoOtptPt->m_FrmMaxHeight * 4, NULL, PictrFmtSrgbF8Bgra8888,
 									 NULL ) != 0 )
 			{
 				if( p_VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "视频输出线程：视频输出流索引%uz32d：将本次Yu12格式原始帧转为Bgra8888格式结果帧失败，本次帧丢弃。" ), p_StrmPt->m_Idx );
@@ -449,7 +497,7 @@ DWORD WINAPI VdoOtptThrdRun( VdoOtptThrdParm * VdoOtptThrdParmPt )
 			if( p_StrmPt->m_Dvc.m_DspyWndHdl != NULL )
 			{
 				//绘制帧到显示窗口。
-				if( LibYUVPictrDrawToWnd( p_StrmPt->m_Thrd.m_BgraRlstFrmPt, PictrFmtSrgbF8Bgra8888, p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmWidth, p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmHeight,
+				if( LibYUVPictrDrawToWnd( p_StrmPt->m_Thrd.m_Bgra8888RlstFrmPt, PictrFmtSrgbF8Bgra8888, p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmWidth, p_StrmPt->m_Thrd.m_FrmPt->m_Yu12SrcFrmHeight,
 										  0,
 										  p_StrmPt->m_Dvc.m_DspyWndHdl,
 										  NULL ) != 0 )
@@ -507,7 +555,7 @@ DWORD WINAPI VdoOtptThrdRun( VdoOtptThrdParm * VdoOtptThrdParmPt )
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int VdoOtptAddStrm( VdoOtpt * VdoOtptPt, uint32_t StrmIdx )
+int VdoOtptAddStrm( VdoOtpt * VdoOtptPt, int32_t StrmIdx )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
 	VdoOtpt::Strm * p_StrmPt = NULL; //存放流的指针。
@@ -551,7 +599,7 @@ int VdoOtptAddStrm( VdoOtpt * VdoOtptPt, uint32_t StrmIdx )
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-void VdoOtptDelStrm( VdoOtpt * VdoOtptPt, uint32_t StrmIdx )
+void VdoOtptDelStrm( VdoOtpt * VdoOtptPt, int32_t StrmIdx )
 {
 	VdoOtpt::Strm * p_StrmPt; //存放流的指针。
 	
@@ -581,7 +629,7 @@ void VdoOtptDelStrm( VdoOtpt * VdoOtptPt, uint32_t StrmIdx )
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-void VdoOtptSetStrm( VdoOtpt * VdoOtptPt, uint32_t StrmIdx, HWND DspyWndHdl )
+void VdoOtptSetStrm( VdoOtpt * VdoOtptPt, int32_t StrmIdx, HWND DspyWndHdl )
 {
 	VdoOtpt::Strm * p_StrmPt; //存放流的指针。
 	
@@ -612,7 +660,7 @@ void VdoOtptSetStrm( VdoOtpt * VdoOtptPt, uint32_t StrmIdx, HWND DspyWndHdl )
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-void VdoOtptSetStrmUseYu12( VdoOtpt * VdoOtptPt, uint32_t StrmIdx )
+void VdoOtptSetStrmUseYu12( VdoOtpt * VdoOtptPt, int32_t StrmIdx )
 {
 	VdoOtpt::Strm * p_StrmPt; //存放流的指针。
 	
@@ -644,7 +692,7 @@ void VdoOtptSetStrmUseYu12( VdoOtpt * VdoOtptPt, uint32_t StrmIdx )
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-void VdoOtptSetStrmUseOpenH264Decd( VdoOtpt * VdoOtptPt, uint32_t StrmIdx, int32_t DecdThrdNum )
+void VdoOtptSetStrmUseOpenH264Decd( VdoOtpt * VdoOtptPt, int32_t StrmIdx, int32_t DecdThrdNum )
 {
 	VdoOtpt::Strm * p_StrmPt; //存放流的指针。
 	
@@ -677,7 +725,7 @@ void VdoOtptSetStrmUseOpenH264Decd( VdoOtpt * VdoOtptPt, uint32_t StrmIdx, int32
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-void VdoOtptSetStrmIsBlack( VdoOtpt * VdoOtptPt, uint32_t StrmIdx, int32_t IsBlack )
+void VdoOtptSetStrmIsBlack( VdoOtpt * VdoOtptPt, int32_t StrmIdx, int32_t IsBlack )
 {
 	VdoOtpt::Strm * p_StrmPt; //存放流的指针。
 	
@@ -705,7 +753,7 @@ void VdoOtptSetStrmIsBlack( VdoOtpt * VdoOtptPt, uint32_t StrmIdx, int32_t IsBla
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-void VdoOtptSetStrmIsUse( VdoOtpt * VdoOtptPt, uint32_t StrmIdx, int32_t IsUseStrm )
+void VdoOtptSetStrmIsUse( VdoOtpt * VdoOtptPt, int32_t StrmIdx, int32_t IsUseStrm )
 {
 	VdoOtpt::Strm * p_StrmPt; //存放流的指针。
 	
@@ -777,7 +825,7 @@ int VdoOtptInit( VdoOtpt * VdoOtptPt )
 	//初始化帧容器。
 	if( VdoOtptPt->m_FrmCntnr.Init( sizeof( VdoOtpt::Frm * ), 1, BufAutoExtdMethFreeNumber, 1, SIZE_MAX, VdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 	{
-		if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输出：初始化帧容器成功。" ) );
+		if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：视频输出：初始化帧容器成功。" ) );
 	}
 	else
 	{
@@ -788,7 +836,7 @@ int VdoOtptInit( VdoOtpt * VdoOtptPt )
 	//初始化空闲帧容器。
 	if( VdoOtptPt->m_IdleFrmCntnr.Init( sizeof( VdoOtpt::Frm * ), 1, BufAutoExtdMethFreeNumber, 1, SIZE_MAX, VdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 	{
-		if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输出：初始化空闲帧容器成功。" ) );
+		if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：视频输出：初始化空闲帧容器成功。" ) );
 	}
 	else
 	{
@@ -871,7 +919,7 @@ void VdoOtptDstoy( VdoOtpt * VdoOtptPt )
 		}
 		if( VdoOtptPt->m_IdleFrmCntnr.Dstoy( VdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 		{
-			if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输出：销毁空闲帧容器成功。" ) );
+			if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：视频输出：销毁空闲帧容器成功。" ) );
 		}
 		else
 		{
@@ -899,7 +947,7 @@ void VdoOtptDstoy( VdoOtpt * VdoOtptPt )
 		}
 		if( VdoOtptPt->m_FrmCntnr.Dstoy( VdoOtptPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 		{
-			if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输出：销毁帧容器成功。" ) );
+			if( VdoOtptPt->m_MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：视频输出：销毁帧容器成功。" ) );
 		}
 		else
 		{

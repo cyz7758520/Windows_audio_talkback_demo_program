@@ -1,8 +1,7 @@
 ﻿#include "SrvrThrd.h"
 
-extern "C" void SrvrThrdPrvntSysSleepInitOrDstoy( SrvrThrd * SrvrThrdPt, int32_t IsInitPrvntSysSleep );
-extern "C" int SrvrThrdSrvrInit( SrvrThrd * SrvrThrdPt, int32_t IsTcpOrAudpPrtcl, Vstr * LclNodeNameVstrPt, Vstr * LclNodeSrvcVstrPt, int32_t MaxCnctNum, int32_t IsAutoRqirExit );
-extern "C" void SrvrThrdSrvrDstoy( SrvrThrd * SrvrThrdPt );
+extern "C" int _SrvrThrdSrvrInit( SrvrThrd * SrvrThrdPt, int32_t IsTcpOrAudpPrtcl, Vstr * LclNodeNameVstrPt, Vstr * LclNodeSrvcVstrPt, int32_t MaxCnctNum, int32_t IsAutoRqirExit );
+extern "C" void _SrvrThrdSrvrDstoy( SrvrThrd * SrvrThrdPt );
 extern "C" SrvrThrd::CnctInfo * SrvrThrdCnctInfoInit( SrvrThrd * SrvrThrdPt, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt, TcpClntSokt * TcpClntSoktPt, size_t AudpClntCnctIdx, int32_t CurCnctSts );
 extern "C" void SrvrThrdCnctInfoDstoy( SrvrThrd * SrvrThrdPt, SrvrThrd::CnctInfo * CnctInfoPt );
 extern "C" void SrvrThrdIsAutoRqirExit( SrvrThrd * SrvrThrdPt, Vstr * ErrInfoVstrPt );
@@ -14,7 +13,7 @@ extern "C" DWORD WINAPI SrvrThrdRun( SrvrThrd * SrvrThrdPt );
 int SrvrThrdInit( SrvrThrd * * SrvrThrdPtPt, const void * LicnCodePt, void * UserDataPt,
 				  SrvrThrd::SrvrThrdUserInitFuncPt UserInitFuncPt, SrvrThrd::SrvrThrdUserDstoyFuncPt UserDstoyFuncPt,
 				  SrvrThrd::SrvrThrdUserPocsFuncPt UserPocsFuncPt, SrvrThrd::SrvrThrdUserMsgFuncPt UserMsgFuncPt,
-				  SrvrThrd::SrvrThrdUserShowLogFuncPt UserShowLogFuncPt, SrvrThrd::SrvrThrdUserShowToastFuncPt UserShowToastFuncPt,
+				  SrvrThrd::SrvrThrdUserShowLogFuncPt UserShowLogFuncPt, SrvrThrd::SrvrThrdUserShowToastFuncPt UserShowToastFuncPt, SrvrThrd::SrvrThrdUserVibrateFuncPt UserVibrateFuncPt,
 				  SrvrThrd::SrvrThrdUserSrvrInitFuncPt UserSrvrInitFuncPt, SrvrThrd::SrvrThrdUserSrvrDstoyFuncPt UserSrvrDstoyFuncPt,
 				  SrvrThrd::SrvrThrdUserCnctInitFuncPt UserCnctInitFuncPt, SrvrThrd::SrvrThrdUserCnctDstoyFuncPt UserCnctDstoyFuncPt, SrvrThrd::SrvrThrdUserCnctStsFuncPt UserCnctStsFuncPt, SrvrThrd::SrvrThrdUserCnctRmtTkbkModeFuncPt UserCnctRmtTkbkModeFuncPt, SrvrThrd::SrvrThrdUserCnctTstNtwkDlyFuncPt UserCnctTstNtwkDlyFuncPt,
 				  Vstr * ErrInfoVstrPt )
@@ -102,6 +101,8 @@ int SrvrThrdInit( SrvrThrd * * SrvrThrdPtPt, const void * LicnCodePt, void * Use
 		goto Out;
 	}
 	
+	p_SrvrThrdPt->m_LastCallUserInitOrDstoy = 1; //设置上一次调用了用户定义的销毁函数。
+
 	if( MsgQueueInit( &p_SrvrThrdPt->m_ThrdMsgQueuePt, NULL, p_SrvrThrdPt, ( MsgQueue::MsgQueueUserMsgPocsFuncPt )SrvrThrdThrdMsgPocs, ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "初始化线程消息队列失败。原因：" ) );
@@ -127,29 +128,21 @@ int SrvrThrdInit( SrvrThrd * * SrvrThrdPtPt, const void * LicnCodePt, void * Use
 	if( VstrInit( &p_SrvrThrdPt->m_Thrd.m_LclNodeAddrPt, , INET6_ADDRSTRLEN,  ) != 0 )
 	{
 		VstrCpy( p_SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "创建本端节点地址动态字符串失败。原因：内存不足。" ), , );
-		if( p_SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( p_SrvrThrdPt->m_ErrInfoVstrPt );
-		p_SrvrThrdPt->m_UserShowLogFuncPt( p_SrvrThrdPt, p_SrvrThrdPt->m_ErrInfoVstrPt );
 		goto Out;
 	}
 	if( VstrInit( &p_SrvrThrdPt->m_Thrd.m_LclNodePortPt, , 6,  ) != 0 )
 	{
 		VstrCpy( p_SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "创建本端节点端口动态字符串失败。原因：内存不足。" ), , );
-		if( p_SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( p_SrvrThrdPt->m_ErrInfoVstrPt );
-		p_SrvrThrdPt->m_UserShowLogFuncPt( p_SrvrThrdPt, p_SrvrThrdPt->m_ErrInfoVstrPt );
 		goto Out;
 	}
 	if( VstrInit( &p_SrvrThrdPt->m_Thrd.m_RmtNodeAddrPt, , INET6_ADDRSTRLEN,  ) != 0 )
 	{
 		VstrCpy( p_SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "创建远端节点地址动态字符串失败。原因：内存不足。" ), , );
-		if( p_SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( p_SrvrThrdPt->m_ErrInfoVstrPt );
-		p_SrvrThrdPt->m_UserShowLogFuncPt( p_SrvrThrdPt, p_SrvrThrdPt->m_ErrInfoVstrPt );
 		goto Out;
 	}
 	if( VstrInit( &p_SrvrThrdPt->m_Thrd.m_RmtNodePortPt, , 6,  ) != 0 )
 	{
 		VstrCpy( p_SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "创建远端节点端口动态字符串失败。原因：内存不足。" ), , );
-		if( p_SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( p_SrvrThrdPt->m_ErrInfoVstrPt );
-		p_SrvrThrdPt->m_UserShowLogFuncPt( p_SrvrThrdPt, p_SrvrThrdPt->m_ErrInfoVstrPt );
 		goto Out;
 	}
 	if( p_SrvrThrdPt->m_Thrd.m_TmpBytePt == NULL )
@@ -158,8 +151,6 @@ int SrvrThrdInit( SrvrThrd * * SrvrThrdPtPt, const void * LicnCodePt, void * Use
 		if( p_SrvrThrdPt->m_Thrd.m_TmpBytePt == NULL )
 		{
 			VstrCpy( p_SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "创建临时数据的内存块失败。" ), , );
-			if( p_SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( p_SrvrThrdPt->m_ErrInfoVstrPt );
-			p_SrvrThrdPt->m_UserShowLogFuncPt( p_SrvrThrdPt, p_SrvrThrdPt->m_ErrInfoVstrPt );
 			goto Out;
 		}
 		p_SrvrThrdPt->m_Thrd.m_TmpByteSz = 1024 * 1024 * 4; //设置临时数据大小。
@@ -182,6 +173,7 @@ int SrvrThrdInit( SrvrThrd * * SrvrThrdPtPt, const void * LicnCodePt, void * Use
 
 	p_SrvrThrdPt->m_UserShowLogFuncPt = UserShowLogFuncPt; //设置用户定义的显示日志函数的指针。
 	p_SrvrThrdPt->m_UserShowToastFuncPt = UserShowToastFuncPt; //设置用户定义的显示Toast函数的指针。
+	p_SrvrThrdPt->m_UserVibrateFuncPt = UserVibrateFuncPt; //设置用户定义的振动函数的指针。
 
 	p_SrvrThrdPt->m_UserSrvrInitFuncPt = UserSrvrInitFuncPt; //设置用户定义的服务端初始化函数的指针。
 	p_SrvrThrdPt->m_UserSrvrDstoyFuncPt = UserSrvrDstoyFuncPt; //设置用户定义的服务端销毁函数的指针。
@@ -216,7 +208,10 @@ int SrvrThrdDstoy( SrvrThrd * SrvrThrdPt, Vstr * ErrInfoVstrPt )
 		goto Out;
 	}
 
-	SrvrThrdSendRqirExitMsg( SrvrThrdPt, 1, NULL ); //请求服务端线程退出，并阻塞等待。
+	if( SrvrThrdPt->m_Thrd.m_ThrdInfoPt != NULL ) //如果服务端线程已经启动。如果未启动的情况下去阻塞等待请求服务端线程退出，会导致无限等待。
+	{
+		SrvrThrdRqirExit( SrvrThrdPt, 1, NULL ); //请求服务端线程退出，并阻塞等待。
+	}
 	
 	//销毁错误信息动态字符串。
 	if( SrvrThrdPt->m_ErrInfoVstrPt != NULL )
@@ -275,10 +270,11 @@ int SrvrThrdDstoy( SrvrThrd * SrvrThrdPt, Vstr * ErrInfoVstrPt )
 	return p_Rslt;
 }
 
-//设置是否打印Log日志、显示Toast。
-int SrvrThrdSetIsPrintLogShowToast( SrvrThrd * SrvrThrdPt, int32_t IsPrintLog, int32_t IsShowToast, HWND ShowToastWndHdl, Vstr * ErrInfoVstrPt )
+//服务端线程的设置是否打印日志、显示日志、显示Toast。
+int SrvrThrdSetIsPrintLogShowLogShowToast( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsPrintLog, int32_t IsShowLog, int32_t IsShowToast, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	SrvrThrd::ThrdMsgSetIsPrintLogShowLogShowToast p_ThrdMsgSetIsPrintLogShowLogShowToast;
 
 	//判断各个变量是否正确。
 	if( SrvrThrdPt == NULL )
@@ -287,35 +283,10 @@ int SrvrThrdSetIsPrintLogShowToast( SrvrThrd * SrvrThrdPt, int32_t IsPrintLog, i
 		goto Out;
 	}
 
-	SrvrThrdPt->m_IsPrintLog = IsPrintLog;
-	SrvrThrdPt->m_IsShowToast = IsShowToast;
-	SrvrThrdPt->m_ShowToastWndHdl = ShowToastWndHdl;
-
-	p_Rslt = 0; //设置本函数执行成功。
-
-	Out:
-	if( p_Rslt != 0 ) //如果本函数执行失败。
-	{
-
-	}
-	return p_Rslt;
-}
-
-//发送设置是否使用阻止系统睡眠消息。
-int SrvrThrdSendSetIsUsePrvntSysSleepMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsUsePrvntSysSleep, Vstr * ErrInfoVstrPt )
-{
-	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	SrvrThrd::ThrdMsgSetIsUsePrvntSysSleep p_ThrdMsgSetIsUsePrvntSysSleep;
-
-	//判断各个变量是否正确。
-	if( SrvrThrdPt == NULL )
-	{
-		VstrCpy( ErrInfoVstrPt, Cu8vstr( "服务端线程的指针不正确。" ), , );
-		goto Out;
-	}
-
-	p_ThrdMsgSetIsUsePrvntSysSleep.m_IsUsePrvntSysSleep = IsUsePrvntSysSleep;
-	if( MsgQueueSendMsg( SrvrThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, SrvrThrd::ThrdMsgTypSetIsUsePrvntSysSleep, &p_ThrdMsgSetIsUsePrvntSysSleep, sizeof( p_ThrdMsgSetIsUsePrvntSysSleep ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgSetIsPrintLogShowLogShowToast.m_IsPrintLog = IsPrintLog;
+	p_ThrdMsgSetIsPrintLogShowLogShowToast.m_IsShowLog = IsShowLog;
+	p_ThrdMsgSetIsPrintLogShowLogShowToast.m_IsShowToast = IsShowToast;
+	if( MsgQueueSendMsg( SrvrThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, SrvrThrd::ThrdMsgTypSetIsPrintLogShowLogShowToast, &p_ThrdMsgSetIsPrintLogShowLogShowToast, sizeof( p_ThrdMsgSetIsPrintLogShowLogShowToast ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
 		goto Out;
@@ -331,8 +302,38 @@ int SrvrThrdSendSetIsUsePrvntSysSleepMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait
 	return p_Rslt;
 }
 
-//发送设置是否测试网络延迟消息。
-int SrvrThrdSendSetIsTstNtwkDlyMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsTstNtwkDly, uint64_t SendIntvlMsec, Vstr * ErrInfoVstrPt )
+//设置是否使用唤醒锁。
+int SrvrThrdSetIsUseWakeLock( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsUseWakeLock, Vstr * ErrInfoVstrPt )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	SrvrThrd::ThrdMsgSetIsUseWakeLock p_ThrdMsgSetIsUseWakeLock;
+
+	//判断各个变量是否正确。
+	if( SrvrThrdPt == NULL )
+	{
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "服务端线程的指针不正确。" ), , );
+		goto Out;
+	}
+
+	p_ThrdMsgSetIsUseWakeLock.m_IsUseWakeLock = IsUseWakeLock;
+	if( MsgQueueSendMsg( SrvrThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, SrvrThrd::ThrdMsgTypSetIsUseWakeLock, &p_ThrdMsgSetIsUseWakeLock, sizeof( p_ThrdMsgSetIsUseWakeLock ), ErrInfoVstrPt ) != 0 )
+	{
+		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
+		goto Out;
+	}
+
+	p_Rslt = 0; //设置本函数执行成功。
+
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+
+	}
+	return p_Rslt;
+}
+
+//设置是否测试网络延迟。
+int SrvrThrdSetIsTstNtwkDly( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsTstNtwkDly, uint64_t SendIntvlMsec, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
 	SrvrThrd::ThrdMsgSetIsTstNtwkDly p_ThrdMsgSetIsTstNtwkDly;
@@ -362,23 +363,26 @@ int SrvrThrdSendSetIsTstNtwkDlyMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, int3
 	return p_Rslt;
 }
 
-//阻止系统睡眠初始化或销毁。
-void SrvrThrdPrvntSysSleepInitOrDstoy( SrvrThrd * SrvrThrdPt, int32_t IsInitPrvntSysSleep )
+//唤醒锁初始化或销毁。
+void SrvrThrdWakeLockInitOrDstoy( SrvrThrd * SrvrThrdPt, int32_t IsInitWakeLock )
 {
-	if( IsInitPrvntSysSleep != 0 ) //如果要初始化阻止系统睡眠。
+	if( IsInitWakeLock != 0 ) //如果要初始化唤醒锁。
 	{
 		SetThreadExecutionState( ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED | ES_AWAYMODE_REQUIRED );
-		if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "服务端线程：初始化阻止系统睡眠成功。" ) );
+		if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "服务端线程：初始化阻止系统睡眠唤醒锁成功。" ) );
 	}
-	else //如果要销毁阻止系统睡眠。
+	else //如果要销毁唤醒锁。
 	{
-		SetThreadExecutionState( ES_CONTINUOUS );
-		if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "服务端线程：销毁阻止系统睡眠成功。" ) );
+		if( ( SetThreadExecutionState( 0 ) & ( ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED | ES_AWAYMODE_REQUIRED ) ) != 0 )
+		{
+			SetThreadExecutionState( ES_CONTINUOUS );
+			if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "服务端线程：销毁阻止系统睡眠唤醒锁成功。" ) );
+		}
 	}
 }
 
-//发送服务端初始化消息。
-int SrvrThrdSendSrvrInitMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * LclNodeNameVstrPt, Vstr * LclNodeSrvcVstrPt, int32_t MaxCnctNum, int32_t IsAutoRqirExit, Vstr * ErrInfoVstrPt )
+//服务端初始化。
+int SrvrThrdSrvrInit( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * LclNodeNameVstrPt, Vstr * LclNodeSrvcVstrPt, int32_t MaxCnctNum, int32_t IsAutoRqirExit, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
 	SrvrThrd::ThrdMsgSrvrInit p_ThrdMsgSrvrInit;
@@ -419,8 +423,8 @@ int SrvrThrdSendSrvrInitMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsT
 	return p_Rslt;
 }
 
-//发送服务端销毁消息。
-int SrvrThrdSendSrvrDstoyMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt )
+//服务端销毁。
+int SrvrThrdSrvrDstoy( SrvrThrd * SrvrThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
 	SrvrThrd::ThrdMsgSrvrDstoy p_ThrdMsgSrvrDstoy;
@@ -448,8 +452,8 @@ int SrvrThrdSendSrvrDstoyMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, Vstr * Err
 	return p_Rslt;
 }
 
-//发送连接销毁消息。
-int SrvrThrdSendCnctDstoyMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t CnctNum, Vstr * ErrInfoVstrPt )
+//连接销毁。
+int SrvrThrdCnctDstoy( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t CnctNum, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
 	SrvrThrd::ThrdMsgCnctDstoy p_ThrdMsgCnctDstoy;
@@ -497,10 +501,10 @@ int SrvrThrdStart( SrvrThrd * SrvrThrdPt, Vstr * ErrInfoVstrPt )
 
 	if( ThrdInit( &SrvrThrdPt->m_Thrd.m_ThrdInfoPt, ( LPTHREAD_START_ROUTINE )SrvrThrdRun, SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt ) != 0 )
 	{
-		if( SrvrThrdPt->m_IsPrintLog != NULL ) LOGFE( Cu8vstr( "服务端线程：初始化服务端线程失败。原因：%vs" ), SrvrThrdPt->m_ErrInfoVstrPt );
+		if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：初始化服务端线程失败。原因：%vs" ), SrvrThrdPt->m_ErrInfoVstrPt );
 		goto Out;
 	}
-	if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "服务端线程：初始化服务端线程成功。" ) );
+	if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "服务端线程：初始化服务端线程成功。" ) );
 
 	p_Rslt = 0; //设置本函数执行成功。
 
@@ -512,8 +516,8 @@ int SrvrThrdStart( SrvrThrd * SrvrThrdPt, Vstr * ErrInfoVstrPt )
 	return p_Rslt;
 }
 
-//发送请求退出消息。
-int SrvrThrdSendRqirExitMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt )
+//请求退出。
+int SrvrThrdRqirExit( SrvrThrd * SrvrThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
 	SrvrThrd::ThrdMsgRqirExit p_ThrdMsgRqirExit;
@@ -570,16 +574,14 @@ int SrvrThrdSendUserMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, unsigned int Ms
 }
 
 //服务端初始化。
-int SrvrThrdSrvrInit( SrvrThrd * SrvrThrdPt, int32_t IsTcpOrAudpPrtcl, Vstr * LclNodeNameVstrPt, Vstr * LclNodeSrvcVstrPt, int32_t MaxCnctNum, int32_t IsAutoRqirExit )
+int _SrvrThrdSrvrInit( SrvrThrd * SrvrThrdPt, int32_t IsTcpOrAudpPrtcl, Vstr * LclNodeNameVstrPt, Vstr * LclNodeSrvcVstrPt, int32_t MaxCnctNum, int32_t IsAutoRqirExit )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	int p_LclNodeAddrFamly; //存放本端节点的地址族，为4表示IPv4，为6表示IPv6，为0表示自动选择。
+	int p_LclNodeAddrFmly; //存放本端节点的地址族，为4表示IPv4，为6表示IPv6，为0表示自动选择。
 
 	if( SrvrThrdPt->m_SrvrIsInit != 0 ) //如果服务端已初始化。
 	{
-		VstrCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：服务端已初始化，无法再次初始化。" ), ,  );
-		if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-		SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+		if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "服务端线程：服务端已初始化，无法再次初始化。" ) );
 		goto Out;
 	}
 
@@ -588,76 +590,67 @@ int SrvrThrdSrvrInit( SrvrThrd * SrvrThrdPt, int32_t IsTcpOrAudpPrtcl, Vstr * Lc
 	SrvrThrdPt->m_SrvrIsInit = 1; //设置服务端已初始化。
 
 	{ //设置本端节点的地址族。
-		ADDRINFOW * p_AddrInfoListPt;
-		if( GetAddrInfo( ( PCWSTR )LclNodeNameVstrPt->m_StrPt, NULL, NULL, &p_AddrInfoListPt ) == 0 )
-		{
-			p_LclNodeAddrFamly = ( p_AddrInfoListPt->ai_family == AF_INET ) ? 4 : ( p_AddrInfoListPt->ai_family == AF_INET6 ) ? 6 : 0;
-			FreeAddrInfo( p_AddrInfoListPt );
-		}
-		else p_LclNodeAddrFamly = 0;
+		size_t p_PosChr;
+		VstrFindChr( LclNodeNameVstrPt, 0, Cu8vstr( ":" ), &p_PosChr );
+		if( p_PosChr == SIZE_MAX ) p_LclNodeAddrFmly = 4;
+		else p_LclNodeAddrFmly = 6;
 	}
 
 	if( IsTcpOrAudpPrtcl == 0 ) //如果要使用Tcp协议。
 	{
-		if( TcpSrvrInit( &SrvrThrdPt->m_TcpSrvrSoktPt, p_LclNodeAddrFamly, LclNodeNameVstrPt, LclNodeSrvcVstrPt, 1, 1, 5000, SrvrThrdPt->m_ErrInfoVstrPt ) == 0 ) //如果初始化本端TCP协议服务端套接字成功。
+		if( TcpSrvrInit( &SrvrThrdPt->m_TcpSrvrSoktPt, p_LclNodeAddrFmly, LclNodeNameVstrPt, LclNodeSrvcVstrPt, 1, 1, 5000, SrvrThrdPt->m_ErrInfoVstrPt ) == 0 ) //如果初始化本端Tcp协议服务端套接字成功。
 		{
-			if( TcpSrvrGetLclAddr( SrvrThrdPt->m_TcpSrvrSoktPt, NULL, SrvrThrdPt->m_Thrd.m_LclNodeAddrPt, SrvrThrdPt->m_Thrd.m_LclNodePortPt, 0, SrvrThrdPt->m_ErrInfoVstrPt ) != 0 ) //如果获取本端TCP协议服务端套接字绑定的本地节点地址和端口失败。
+			if( TcpSrvrGetLclAddr( SrvrThrdPt->m_TcpSrvrSoktPt, NULL, SrvrThrdPt->m_Thrd.m_LclNodeAddrPt, SrvrThrdPt->m_Thrd.m_LclNodePortPt, 0, SrvrThrdPt->m_ErrInfoVstrPt ) != 0 ) //如果获取本端Tcp协议服务端套接字绑定的本地节点地址和端口失败。
 			{
-				VstrIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：获取本端TCP协议服务端套接字绑定的本地节点地址和端口失败。原因：" ) );
-				if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-				SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+				if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：获取本端Tcp协议服务端套接字绑定的本地节点地址和端口失败。原因：%vs" ), SrvrThrdPt->m_ErrInfoVstrPt );
 				goto Out;
 			}
 
-			VstrFmtCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：初始化本端TCP协议服务端套接字[%vs:%vs]成功。" ), SrvrThrdPt->m_Thrd.m_LclNodeAddrPt, SrvrThrdPt->m_Thrd.m_LclNodePortPt );
+			VstrFmtCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：初始化本端Tcp协议服务端套接字[%vs:%vs]成功。" ), SrvrThrdPt->m_Thrd.m_LclNodeAddrPt, SrvrThrdPt->m_Thrd.m_LclNodePortPt );
 			if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-			SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+			if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 		}
-		else
+		else //如果初始化本端Tcp协议服务端套接字失败。
 		{
-			VstrFmtIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：初始化本端TCP协议服务端套接字[%vs:%vs]失败。原因：" ), LclNodeNameVstrPt, LclNodeSrvcVstrPt );
+			VstrFmtIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：初始化本端Tcp协议服务端套接字[%vs:%vs]失败。原因：" ), LclNodeNameVstrPt, LclNodeSrvcVstrPt );
 			if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-			SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+			if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+			if( SrvrThrdPt->m_IsShowToast != 0 ) SrvrThrdPt->m_UserShowToastFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 			goto Out;
 		}
 	}
 	else //如果要使用高级Udp协议。
 	{
-		if( AudpInit( SrvrThrdPt->m_LicnCodePt, &SrvrThrdPt->m_AudpSrvrSoktPt, p_LclNodeAddrFamly, LclNodeNameVstrPt, LclNodeSrvcVstrPt, ( short )1, ( short )5000, SrvrThrdPt->m_ErrInfoVstrPt ) == 0 ) //如果初始化本端高级Udp协议服务端套接字成功。
+		if( AudpInit( SrvrThrdPt->m_LicnCodePt, &SrvrThrdPt->m_AudpSrvrSoktPt, p_LclNodeAddrFmly, LclNodeNameVstrPt, LclNodeSrvcVstrPt, ( short )1, ( short )5000, SrvrThrdPt->m_ErrInfoVstrPt ) == 0 ) //如果初始化本端高级Udp协议服务端套接字成功。
 		{
-			if( AudpSetSendBufSz( SrvrThrdPt->m_AudpSrvrSoktPt, 1024 * 1024, SrvrThrdPt->m_ErrInfoVstrPt ) != 0 ) //如果设置本端高级UDP协议套接字的发送缓冲区的大小失败。
+			if( AudpSetSendBufSz( SrvrThrdPt->m_AudpSrvrSoktPt, 1024 * 1024, SrvrThrdPt->m_ErrInfoVstrPt ) != 0 ) //如果设置本端高级Udp协议套接字的发送缓冲区的大小失败。
 			{
-				VstrFmtIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：设置本端高级UDP协议套接字的发送缓冲区的大小失败。原因：" ) );
-				if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-				SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+				if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：设置本端高级Udp协议套接字的发送缓冲区的大小失败。原因：%vs" ), SrvrThrdPt->m_ErrInfoVstrPt );
 				goto Out;
 			}
 
-			if( AudpSetRecvBufSz( SrvrThrdPt->m_AudpSrvrSoktPt, 1024 * 1024 * 3, SrvrThrdPt->m_ErrInfoVstrPt ) != 0 ) //如果设置本端高级UDP协议套接字的接收缓冲区的大小失败。
+			if( AudpSetRecvBufSz( SrvrThrdPt->m_AudpSrvrSoktPt, 1024 * 1024 * 3, SrvrThrdPt->m_ErrInfoVstrPt ) != 0 ) //如果设置本端高级Udp协议套接字的接收缓冲区的大小失败。
 			{
-				VstrFmtIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：设置本端高级UDP协议套接字的接收缓冲区的大小失败。原因：" ) );
-				if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-				SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+				if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：设置本端高级Udp协议套接字的接收缓冲区的大小失败。原因：%vs" ), SrvrThrdPt->m_ErrInfoVstrPt );
 				goto Out;
 			}
 
 			if( AudpGetLclAddr( SrvrThrdPt->m_AudpSrvrSoktPt, NULL, SrvrThrdPt->m_Thrd.m_LclNodeAddrPt, SrvrThrdPt->m_Thrd.m_LclNodePortPt, SrvrThrdPt->m_ErrInfoVstrPt ) != 0 ) //如果获取本端高级Udp协议套接字绑定的本地节点地址和端口失败。
 			{
-				VstrIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：获取本端高级Udp协议服务端套接字绑定的本地节点地址和端口失败。原因：" ) );
-				if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-				SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+				if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：获取本端高级Udp协议服务端套接字绑定的本地节点地址和端口失败。原因：%vs" ), SrvrThrdPt->m_ErrInfoVstrPt );
 				goto Out;
 			}
 
 			VstrFmtCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：初始化本端高级Udp协议服务端套接字[%vs:%vs]成功。" ), LclNodeNameVstrPt, LclNodeSrvcVstrPt );
 			if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-			SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+			if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 		}
 		else //如果初始化本端高级Udp协议服务端套接字失败。
 		{
 			VstrFmtIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：初始化本端高级Udp协议服务端套接字[%vs:%vs]失败。原因：" ), LclNodeNameVstrPt, LclNodeSrvcVstrPt );
 			if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-			SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+			if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+			if( SrvrThrdPt->m_IsShowToast != 0 ) SrvrThrdPt->m_UserShowToastFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 			goto Out;
 		}
 	}
@@ -665,27 +658,27 @@ int SrvrThrdSrvrInit( SrvrThrd * SrvrThrdPt, int32_t IsTcpOrAudpPrtcl, Vstr * Lc
 	SrvrThrdPt->m_MaxCnctNum = MaxCnctNum; //设置最大连接数。
 	SrvrThrdPt->m_IsAutoRqirExit = IsAutoRqirExit; //设置是否自动请求退出。
 
+	SrvrThrdPt->m_UserVibrateFuncPt( SrvrThrdPt ); //调用用户定义的振动函数。
+	
 	p_Rslt = 0; //设置本函数执行成功。
 
 	Out:
 	if( p_Rslt != 0 ) //如果本函数执行失败。
 	{
-		SrvrThrdSrvrDstoy( SrvrThrdPt );
+		_SrvrThrdSrvrDstoy( SrvrThrdPt );
 	}
 	return p_Rslt;
 }
 
 //服务端销毁。
-void SrvrThrdSrvrDstoy( SrvrThrd * SrvrThrdPt )
+void _SrvrThrdSrvrDstoy( SrvrThrd * SrvrThrdPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
 	SrvrThrd::CnctInfo * p_CnctInfoTmpPt;
 
 	if( SrvrThrdPt->m_SrvrIsInit == 0 ) //如果服务端未初始化。
 	{
-		VstrCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：服务端未初始化，无法继续销毁。" ), ,  );
-		if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-		SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+		if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "服务端线程：服务端未初始化，无法继续销毁。" ) );
 		goto Out;
 	}
 
@@ -706,7 +699,7 @@ void SrvrThrdSrvrDstoy( SrvrThrd * SrvrThrdPt )
 
 		VstrCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：关闭并销毁本端Tcp协议服务端套接字成功。" ), , );
 		if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-		SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+		if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 	}
 
 	//销毁本端高级Udp协议服务端套接字。
@@ -717,7 +710,7 @@ void SrvrThrdSrvrDstoy( SrvrThrd * SrvrThrdPt )
 
 		VstrCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：关闭并销毁本端高级Udp协议服务端套接字成功。" ), , );
 		if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-		SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+		if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 	}
 
 	SrvrThrdPt->m_SrvrIsInit = 0; //设置服务端未初始化。
@@ -749,7 +742,7 @@ SrvrThrd::CnctInfo * SrvrThrdCnctInfoInit( SrvrThrd * SrvrThrdPt, int32_t IsTcpO
 	{
 		VstrCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：已达到最大连接数，无法进行连接信息初始化。" ), , );
 		if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-		SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+		if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 		if( SrvrThrdPt->m_IsShowToast != 0 ) SrvrThrdPt->m_UserShowToastFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 		goto Out;
 	}
@@ -791,7 +784,6 @@ SrvrThrd::CnctInfo * SrvrThrdCnctInfoInit( SrvrThrd * SrvrThrdPt, int32_t IsTcpO
 	}
 	p_CnctInfoTmpPt->m_TcpClntSoktPt = TcpClntSoktPt; //设置本端Tcp协议客户端套接字的指针。
 	p_CnctInfoTmpPt->m_AudpClntCnctIdx = AudpClntCnctIdx; //设置本端高级Udp协议客户端连接索引。
-	p_CnctInfoTmpPt->m_IsRqstDstoy = 0; //设置是否请求销毁。
 
 	p_CnctInfoTmpPt->m_CurCnctSts = CurCnctSts; //设置当前连接状态。
 	p_CnctInfoTmpPt->m_RmtTkbkMode = SrvrThrd::TkbkModeNone; //设置远端对讲模式。
@@ -812,15 +804,11 @@ SrvrThrd::CnctInfo * SrvrThrdCnctInfoInit( SrvrThrd * SrvrThrdPt, int32_t IsTcpO
 				if( ( ( p_CnctInfoTmp2Pt->m_IsTcpOrAudpPrtcl == 0 ) && ( TcpClntSendApkt( p_CnctInfoTmp2Pt->m_TcpClntSoktPt, SrvrThrdPt->m_Thrd.m_TmpBytePt, 2, 0, 1, 0, SrvrThrdPt->m_ErrInfoVstrPt ) == 0 ) ) ||
 					( ( p_CnctInfoTmp2Pt->m_IsTcpOrAudpPrtcl == 1 ) && ( AudpSendApkt( SrvrThrdPt->m_AudpSrvrSoktPt, p_CnctInfoTmp2Pt->m_AudpClntCnctIdx, SrvrThrdPt->m_Thrd.m_TmpBytePt, 2, 1, 1, SrvrThrdPt->m_ErrInfoVstrPt ) == 0 ) ) )
 				{
-					VstrFmtCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：连接%uzd：发送对讲索引包成功。对讲索引：%uzd。总长度：2。" ), p_CnctInfoTmp2Pt->m_Idx, p_CnctInfoTmpPt->m_Idx );
-					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-					SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "服务端线程：连接%uzd：发送对讲索引包成功。对讲索引：%uzd。总长度：2。" ), p_CnctInfoTmp2Pt->m_Idx, p_CnctInfoTmpPt->m_Idx );
 				}
 				else
 				{
-					VstrFmtIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：连接%uzd：发送对讲索引包失败。对讲索引：%uzd。总长度：2。原因：" ), p_CnctInfoTmp2Pt->m_Idx, p_CnctInfoTmpPt->m_Idx );
-					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-					SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：连接%uzd：发送对讲索引包失败。对讲索引：%uzd。总长度：2。原因：%vs" ), p_CnctInfoTmp2Pt->m_Idx, p_CnctInfoTmpPt->m_Idx, SrvrThrdPt->m_ErrInfoVstrPt );
 				}
 			}
 		}
@@ -838,20 +826,16 @@ SrvrThrd::CnctInfo * SrvrThrdCnctInfoInit( SrvrThrd * SrvrThrdPt, int32_t IsTcpO
 				if( ( ( p_CnctInfoTmpPt->m_IsTcpOrAudpPrtcl == 0 ) && ( TcpClntSendApkt( p_CnctInfoTmpPt->m_TcpClntSoktPt, SrvrThrdPt->m_Thrd.m_TmpBytePt, 2, 0, 1, 0, SrvrThrdPt->m_ErrInfoVstrPt ) == 0 ) ) ||
 					( ( p_CnctInfoTmpPt->m_IsTcpOrAudpPrtcl == 1 ) && ( AudpSendApkt( SrvrThrdPt->m_AudpSrvrSoktPt, p_CnctInfoTmpPt->m_AudpClntCnctIdx, SrvrThrdPt->m_Thrd.m_TmpBytePt, 2, 1, 1, SrvrThrdPt->m_ErrInfoVstrPt ) == 0 ) ) )
 				{
-					VstrFmtCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：连接%uzd：发送对讲索引包成功。对讲索引：%uzd。总长度：2。" ), p_CnctInfoTmpPt->m_Idx, p_CnctInfoTmp2Pt->m_Idx );
-					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-					SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "服务端线程：连接%uzd：发送对讲索引包成功。对讲索引：%uzd。总长度：2。" ), p_CnctInfoTmpPt->m_Idx, p_CnctInfoTmp2Pt->m_Idx );
 				}
 				else
 				{
-					VstrFmtIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：连接%uzd：发送对讲索引包失败。对讲索引：%uzd。总长度：2。原因：" ), p_CnctInfoTmpPt->m_Idx, p_CnctInfoTmp2Pt->m_Idx );
-					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-					SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：连接%uzd：发送对讲索引包失败。对讲索引：%uzd。总长度：2。原因：%vs" ), p_CnctInfoTmpPt->m_Idx, p_CnctInfoTmp2Pt->m_Idx, SrvrThrdPt->m_ErrInfoVstrPt );
 				}
 			}
 		}
 	}
-		
+
 	//补发之前的对讲模式包。
 	{
 		SrvrThrdPt->m_Thrd.m_TmpBytePt[ 0 ] = SrvrThrd::PktTypTkbkMode; //设置对讲模式包。
@@ -865,15 +849,11 @@ SrvrThrd::CnctInfo * SrvrThrdCnctInfoInit( SrvrThrd * SrvrThrdPt, int32_t IsTcpO
 				if( ( ( p_CnctInfoTmpPt->m_IsTcpOrAudpPrtcl == 0 ) && ( TcpClntSendApkt( p_CnctInfoTmpPt->m_TcpClntSoktPt, SrvrThrdPt->m_Thrd.m_TmpBytePt, 3, 0, 1, 0, SrvrThrdPt->m_ErrInfoVstrPt ) == 0 ) ) ||
 					( ( p_CnctInfoTmpPt->m_IsTcpOrAudpPrtcl == 1 ) && ( AudpSendApkt( SrvrThrdPt->m_AudpSrvrSoktPt, p_CnctInfoTmpPt->m_AudpClntCnctIdx, SrvrThrdPt->m_Thrd.m_TmpBytePt, 3, 1, 1, SrvrThrdPt->m_ErrInfoVstrPt ) == 0 ) ) )
 				{
-					VstrFmtCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：连接%uzd：发送对讲模式包成功。对讲索引：%uzd。对讲模式：%z8s。总长度：3。" ), p_CnctInfoTmpPt->m_Idx, p_CnctInfoTmp2Pt->m_Idx, g_TkbkModeU8strArrPt[ p_CnctInfoTmpPt->m_RmtTkbkMode ] );
-					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-					SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "服务端线程：连接%uzd：发送对讲模式包成功。对讲索引：%uzd。对讲模式：%z8s。总长度：3。" ), p_CnctInfoTmpPt->m_Idx, p_CnctInfoTmp2Pt->m_Idx, g_TkbkModeU8strArrPt[ p_CnctInfoTmpPt->m_RmtTkbkMode ] );
 				}
 				else
 				{
-					VstrFmtIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：连接%uzd：发送对讲模式包失败。对讲索引：%uzd。对讲模式：%z8s。总长度：3。原因：" ), p_CnctInfoTmpPt->m_Idx, p_CnctInfoTmp2Pt->m_Idx, g_TkbkModeU8strArrPt[ p_CnctInfoTmpPt->m_RmtTkbkMode ] );
-					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-					SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：连接%uzd：发送对讲模式包失败。对讲索引：%uzd。对讲模式：%z8s。总长度：3。原因：%vs" ), p_CnctInfoTmpPt->m_Idx, p_CnctInfoTmp2Pt->m_Idx, g_TkbkModeU8strArrPt[ p_CnctInfoTmpPt->m_RmtTkbkMode ], SrvrThrdPt->m_ErrInfoVstrPt );
 				}
 			}
 		}
@@ -913,15 +893,11 @@ void SrvrThrdCnctInfoDstoy( SrvrThrd * SrvrThrdPt, SrvrThrd::CnctInfo * CnctInfo
 				if( ( ( p_CnctInfoTmpPt->m_IsTcpOrAudpPrtcl == 0 ) && ( TcpClntSendApkt( p_CnctInfoTmpPt->m_TcpClntSoktPt, SrvrThrdPt->m_Thrd.m_TmpBytePt, 2, 0, 1, 0, SrvrThrdPt->m_ErrInfoVstrPt ) == 0 ) ) ||
 					( ( p_CnctInfoTmpPt->m_IsTcpOrAudpPrtcl == 1 ) && ( AudpSendApkt( SrvrThrdPt->m_AudpSrvrSoktPt, p_CnctInfoTmpPt->m_AudpClntCnctIdx, SrvrThrdPt->m_Thrd.m_TmpBytePt, 2, 1, 1, SrvrThrdPt->m_ErrInfoVstrPt ) == 0 ) ) )
 				{
-					VstrFmtCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：连接%uzd：发送退出包成功。对讲索引：%uzd。总长度：2。" ), p_CnctInfoTmpPt->m_Idx, CnctInfoPt->m_Idx );
-					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-					SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "服务端线程：连接%uzd：发送退出包成功。对讲索引：%uzd。总长度：2。" ), p_CnctInfoTmpPt->m_Idx, CnctInfoPt->m_Idx );
 				}
 				else
 				{
-					VstrFmtIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：连接%uzd：发送退出包失败。对讲索引：%uzd。总长度：2。原因：" ), p_CnctInfoTmpPt->m_Idx, CnctInfoPt->m_Idx );
-					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-					SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：连接%uzd：发送退出包失败。对讲索引：%uzd。总长度：2。原因：%vs" ), p_CnctInfoTmpPt->m_Idx, CnctInfoPt->m_Idx, SrvrThrdPt->m_ErrInfoVstrPt );
 				}
 			}
 		}
@@ -971,7 +947,7 @@ void SrvrThrdCnctInfoDstoy( SrvrThrd * SrvrThrdPt, SrvrThrd::CnctInfo * CnctInfo
 		
 		VstrFmtCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：连接%uzd：已销毁。" ), CnctInfoPt->m_Idx );
 		if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-		SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+		if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 		
 		SrvrThrdIsAutoRqirExit( SrvrThrdPt, NULL ); //判断是否自动请求退出。
 	}
@@ -1006,22 +982,22 @@ void SrvrThrdIsAutoRqirExit( SrvrThrd * SrvrThrdPt, Vstr * ErrInfoVstrPt )
 	{
 		if( ( SrvrThrdPt->m_CnctInfoCurMaxNum == -1 ) && ( SrvrThrdPt->m_CnctInfoCurMaxNum == -1 ) )
 		{
-			SrvrThrdSendRqirExitMsg( SrvrThrdPt, 0, NULL );
+			SrvrThrdRqirExit( SrvrThrdPt, 0, NULL );
 
 			VstrCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：所有连接已销毁，自动请求退出。" ), , );
 			if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-			SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+			if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 		}
 	}
 	else if( SrvrThrdPt->m_IsAutoRqirExit == 2 )
 	{
 		if( ( SrvrThrdPt->m_CnctInfoCurMaxNum == -1 ) && ( SrvrThrdPt->m_CnctInfoCurMaxNum == -1 ) && ( SrvrThrdPt->m_SrvrIsInit == 0 ) )
 		{
-			SrvrThrdSendRqirExitMsg( SrvrThrdPt, 0, NULL );
+			SrvrThrdRqirExit( SrvrThrdPt, 0, NULL );
 
 			VstrCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：所有连接和服务端已销毁，自动请求退出。" ), , );
 			if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-			SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+			if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 		}
 	}
 	
@@ -1064,33 +1040,25 @@ void SrvrThrdCnctPocs( SrvrThrd * SrvrThrdPt )
 				{
 					if( TcpClntSetNoDelay( p_TcpClntSoktTmpPt, 1, 0, SrvrThrdPt->m_ErrInfoVstrPt ) != 0 ) //如果设置本端Tcp协议客户端套接字的Nagle延迟算法状态为禁用失败。
 					{
-						VstrIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：设置本端Tcp协议客户端套接字的Nagle延迟算法状态为禁用失败。原因：" ) );
-						if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-						SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+						if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：设置本端Tcp协议客户端套接字的Nagle延迟算法状态为禁用失败。原因：%vs" ), SrvrThrdPt->m_ErrInfoVstrPt );
 						goto TcpSrvrSoktAcptOut;
 					}
 
 					if( TcpClntSetSendBufSz( p_TcpClntSoktTmpPt, 1024 * 1024, 0, SrvrThrdPt->m_ErrInfoVstrPt ) != 0 )
 					{
-						VstrIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：设置本端Tcp协议客户端套接字的发送缓冲区的大小失败。原因：" ) );
-						if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-						SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+						if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：设置本端Tcp协议客户端套接字的发送缓冲区的大小失败。原因：%vs" ), SrvrThrdPt->m_ErrInfoVstrPt );
 						goto TcpSrvrSoktAcptOut;
 					}
 
 					if( TcpClntSetRecvBufSz( p_TcpClntSoktTmpPt, 1024 * 1024, 0, SrvrThrdPt->m_ErrInfoVstrPt ) != 0 )
 					{
-						VstrIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：设置本端Tcp协议客户端套接字的接收缓冲区的大小失败。原因：" ) );
-						if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-						SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+						if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：设置本端Tcp协议客户端套接字的接收缓冲区的大小失败。原因：%vs" ), SrvrThrdPt->m_ErrInfoVstrPt );
 						goto TcpSrvrSoktAcptOut;
 					}
 
 					if( TcpClntSetKeepAlive( p_TcpClntSoktTmpPt, 1, 1, 1, 5, 0, SrvrThrdPt->m_ErrInfoVstrPt ) != 0 )
 					{
-						VstrIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：设置本端Tcp协议客户端套接字的保活机制失败。原因：" ) );
-						if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-						SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+						if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：设置本端Tcp协议客户端套接字的保活机制失败。原因：%vs" ), SrvrThrdPt->m_ErrInfoVstrPt );
 						goto TcpSrvrSoktAcptOut;
 					}
 
@@ -1100,7 +1068,7 @@ void SrvrThrdCnctPocs( SrvrThrd * SrvrThrdPt )
 					
 					VstrFmtCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：连接%uzd：用本端Tcp协议服务端套接字接受远端Tcp协议客户端套接字[%vs:%vs]的连接成功。" ), p_CnctInfoTmpPt->m_Idx, SrvrThrdPt->m_Thrd.m_RmtNodeAddrPt, SrvrThrdPt->m_Thrd.m_RmtNodePortPt );
 					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-					SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+					if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 					break;
 				}
 				else //如果用本端Tcp协议服务端套接字接受远端Tcp协议客户端套接字的连接超时，就跳出接受。
@@ -1112,7 +1080,8 @@ void SrvrThrdCnctPocs( SrvrThrd * SrvrThrdPt )
 			{
 				VstrIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：用本端Tcp协议服务端套接字接受远端Tcp协议客户端套接字的连接失败。原因：" ) );
 				if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-				SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+				if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+				_SrvrThrdSrvrDstoy( SrvrThrdPt ); //服务端销毁。
 				goto TcpSrvrSoktAcptOut;
 			}
 		}
@@ -1136,7 +1105,7 @@ void SrvrThrdCnctPocs( SrvrThrd * SrvrThrdPt )
 	if( SrvrThrdPt->m_AudpSrvrSoktPt != NULL )
 	{
 		int p_PocsRslt = -1; //存放本处理段执行结果，为0表示成功，为非0表示失败。
-		size_t p_AudpCnctIdx = SIZE_MAX; //存放本端高级UDP协议连接索引。
+		size_t p_AudpCnctIdx = SIZE_MAX; //存放本端高级Udp协议连接索引。
 
 		while( true ) //循环接受远端高级Udp协议套接字的连接。
 		{
@@ -1150,7 +1119,7 @@ void SrvrThrdCnctPocs( SrvrThrd * SrvrThrdPt )
 					
 					VstrFmtCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：连接%uzd：用本端高级Udp协议服务端套接字接受远端高级Udp协议客户端套接字[%vs:%vs]的连接成功。" ), p_CnctInfoTmpPt->m_Idx, SrvrThrdPt->m_Thrd.m_RmtNodeAddrPt, SrvrThrdPt->m_Thrd.m_RmtNodePortPt );
 					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-					SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+					if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 					break;
 				}
 				else //如果用本端高级Udp协议服务端套接字接受远端高级Udp协议客户端套接字的连接超时，就跳出接受。
@@ -1162,7 +1131,8 @@ void SrvrThrdCnctPocs( SrvrThrd * SrvrThrdPt )
 			{
 				VstrIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：用本端高级Udp协议服务端套接字接受远端高级Udp协议客户端套接字的连接失败。原因：" ) );
 				if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-				SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+				if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+				_SrvrThrdSrvrDstoy( SrvrThrdPt ); //服务端销毁。
 				goto AudpSrvrSoktAcptOut;
 			}
 		}
@@ -1188,7 +1158,7 @@ void SrvrThrdCnctPocs( SrvrThrd * SrvrThrdPt )
 		if( p_CnctInfoTmpPt->m_IsInit != 0 )
 		{
 			//用本端套接字接收连接的远端套接字发送的数据包。
-			if( ( p_CnctInfoTmpPt->m_IsRqstDstoy == 0 ) && ( p_CnctInfoTmpPt->m_CurCnctSts == SrvrThrd::CnctStsCnct ) ) //如果该连接未请求销毁，且当前连接状态为已连接。
+			if( p_CnctInfoTmpPt->m_CurCnctSts == SrvrThrd::CnctStsCnct ) //如果该连接的当前连接状态为已连接。
 			{
 				if( ( ( p_CnctInfoTmpPt->m_IsTcpOrAudpPrtcl == 0 ) && ( TcpClntRecvApkt( p_CnctInfoTmpPt->m_TcpClntSoktPt, SrvrThrdPt->m_Thrd.m_TmpBytePt, SrvrThrdPt->m_Thrd.m_TmpByteSz, &p_PktLenByt, 0, 0, SrvrThrdPt->m_ErrInfoVstrPt ) == 0 ) ) ||
 					( ( p_CnctInfoTmpPt->m_IsTcpOrAudpPrtcl == 1 ) && ( AudpRecvApkt( SrvrThrdPt->m_AudpSrvrSoktPt, p_CnctInfoTmpPt->m_AudpClntCnctIdx, SrvrThrdPt->m_Thrd.m_TmpBytePt, SrvrThrdPt->m_Thrd.m_TmpByteSz, &p_PktLenByt, NULL, ( short )0, SrvrThrdPt->m_ErrInfoVstrPt ) == 0 ) ) )
@@ -1403,31 +1373,31 @@ void SrvrThrdCnctPocs( SrvrThrd * SrvrThrdPt )
 							}
 
 							p_CnctInfoTmpPt->m_IsRecvExitPkt = 1; //设置已接收退出包。
-							p_CnctInfoTmpPt->m_IsRqstDstoy = 1; //设置已请求销毁。
+							SrvrThrdCnctInfoDstoy( SrvrThrdPt, p_CnctInfoTmpPt ); //连接信息销毁。
 
 							VstrFmtCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：连接%uzd：接收退出包。对讲索引：%uz8d。" ), p_CnctInfoTmpPt->m_Idx, SrvrThrdPt->m_Thrd.m_TmpBytePt[ 1 ] );
 							if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-							SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+							if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 							if( SrvrThrdPt->m_IsShowToast != 0 ) SrvrThrdPt->m_UserShowToastFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 						}
 					} //如果用本端套接字接收一个连接的远端套接字发送的数据包超时，就重新接收。
 				}
 				else //如果用本端套接字接收一个连接的远端套接字发送的数据包失败。
 				{
-					p_CnctInfoTmpPt->m_CurCnctSts = SrvrThrd::CnctStsTmot; //设置当前连接状态为异常断开。
-					SrvrThrdPt->m_UserCnctStsFuncPt( SrvrThrdPt, p_CnctInfoTmpPt, p_CnctInfoTmpPt->m_CurCnctSts ); //调用用户定义的连接状态函数。
-					p_CnctInfoTmpPt->m_IsRqstDstoy = 1; //设置已请求销毁。
-
 					VstrFmtIns( SrvrThrdPt->m_ErrInfoVstrPt, 0, Cu8vstr( "服务端线程：连接%uzd：用本端套接字接收连接的远端套接字发送的数据包失败。原因：" ), p_CnctInfoTmpPt->m_Idx );
 					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-					SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+					if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+
+					p_CnctInfoTmpPt->m_CurCnctSts = SrvrThrd::CnctStsTmot; //设置当前连接状态为异常断开。
+					SrvrThrdPt->m_UserCnctStsFuncPt( SrvrThrdPt, p_CnctInfoTmpPt, p_CnctInfoTmpPt->m_CurCnctSts ); //调用用户定义的连接状态函数。
+					SrvrThrdCnctInfoDstoy( SrvrThrdPt, p_CnctInfoTmpPt ); //连接信息销毁。
 					goto RecvPktOut;
 				}
 				RecvPktOut:;
 			}
 
 			//用本端客户端套接字测试网络延迟。
-			if( ( SrvrThrdPt->m_TstNtwkDly.m_IsTstNtwkDly != 0 ) && ( p_CnctInfoTmpPt->m_IsRqstDstoy == 0 ) && ( p_CnctInfoTmpPt->m_CurCnctSts == SrvrThrd::CnctStsCnct ) ) //如果要测试网络延迟，且连接未请求销毁，且当前连接状态为已连接。
+			if( ( SrvrThrdPt->m_TstNtwkDly.m_IsTstNtwkDly != 0 ) && ( p_CnctInfoTmpPt->m_CurCnctSts == SrvrThrd::CnctStsCnct ) ) //如果要测试网络延迟，且当前连接状态为已连接。
 			{
 				uint64_t p_CurTickMsec = FuncGetTickAsMsec(); //存放当前嘀嗒钟，单位为毫秒。
 
@@ -1448,12 +1418,6 @@ void SrvrThrdCnctPocs( SrvrThrd * SrvrThrdPt )
 						if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "服务端线程：连接%uzd：发送测试网络延迟包失败。对讲索引：%uz8d。总长度：2。原因：%vs" ), p_CnctInfoTmpPt->m_Idx, SrvrThrdPt->m_Thrd.m_TmpBytePt[ 1 ], SrvrThrdPt->m_ErrInfoVstrPt );
 					}
 				}
-			}
-
-			//销毁连接信息。
-			if( p_CnctInfoTmpPt->m_IsRqstDstoy == 1 ) //如果该连接已请求销毁。
-			{
-				SrvrThrdCnctInfoDstoy( SrvrThrdPt, p_CnctInfoTmpPt );
 			}
 		}
 	}
@@ -1477,12 +1441,21 @@ int SrvrThrdThrdMsgPocs( MsgQueue * MsgQueuePt, SrvrThrd * SrvrThrdPt, unsigned 
 
 	switch( MsgTyp )
 	{
-		case SrvrThrd::ThrdMsgTypSetIsUsePrvntSysSleep:
+		case SrvrThrd::ThrdMsgTypSetIsPrintLogShowLogShowToast:
 		{
-			SrvrThrd::ThrdMsgSetIsUsePrvntSysSleep * p_ThrdMsgSetIsUsePrvntSysSleepPt = ( SrvrThrd::ThrdMsgSetIsUsePrvntSysSleep * )MsgParmPt;
+			SrvrThrd::ThrdMsgSetIsPrintLogShowLogShowToast * p_ThrdMsgSetIsPrintLogShowLogShowToastPt = ( SrvrThrd::ThrdMsgSetIsPrintLogShowLogShowToast * )MsgParmPt;
 
-			SrvrThrdPt->m_IsUsePrvntSysSleep = p_ThrdMsgSetIsUsePrvntSysSleepPt->m_IsUsePrvntSysSleep;
-			SrvrThrdPrvntSysSleepInitOrDstoy( SrvrThrdPt, SrvrThrdPt->m_IsUsePrvntSysSleep );
+			SrvrThrdPt->m_IsPrintLog = p_ThrdMsgSetIsPrintLogShowLogShowToastPt->m_IsPrintLog;
+			SrvrThrdPt->m_IsShowLog = p_ThrdMsgSetIsPrintLogShowLogShowToastPt->m_IsShowLog;
+			SrvrThrdPt->m_IsShowToast = p_ThrdMsgSetIsPrintLogShowLogShowToastPt->m_IsShowToast;
+			break;
+		}
+		case SrvrThrd::ThrdMsgTypSetIsUseWakeLock:
+		{
+			SrvrThrd::ThrdMsgSetIsUseWakeLock * p_ThrdMsgSetIsUseWakeLockPt = ( SrvrThrd::ThrdMsgSetIsUseWakeLock * )MsgParmPt;
+
+			SrvrThrdPt->m_IsUseWakeLock = p_ThrdMsgSetIsUseWakeLockPt->m_IsUseWakeLock;
+			SrvrThrdWakeLockInitOrDstoy( SrvrThrdPt, SrvrThrdPt->m_IsUseWakeLock );
 			break;
 		}
 		case SrvrThrd::ThrdMsgTypSetIsTstNtwkDly:
@@ -1506,7 +1479,7 @@ int SrvrThrdThrdMsgPocs( MsgQueue * MsgQueuePt, SrvrThrd * SrvrThrdPt, unsigned 
 		{
 			SrvrThrd::ThrdMsgSrvrInit * p_ThrdMsgSrvrInitPt = ( SrvrThrd::ThrdMsgSrvrInit * )MsgParmPt;
 			
-			p_Rslt = SrvrThrdSrvrInit( SrvrThrdPt, p_ThrdMsgSrvrInitPt->m_IsTcpOrAudpPrtcl, p_ThrdMsgSrvrInitPt->m_LclNodeNameVstrPt, p_ThrdMsgSrvrInitPt->m_LclNodeSrvcVstrPt, p_ThrdMsgSrvrInitPt->m_MaxCnctNum, p_ThrdMsgSrvrInitPt->m_IsAutoRqirExit );
+			p_Rslt = _SrvrThrdSrvrInit( SrvrThrdPt, p_ThrdMsgSrvrInitPt->m_IsTcpOrAudpPrtcl, p_ThrdMsgSrvrInitPt->m_LclNodeNameVstrPt, p_ThrdMsgSrvrInitPt->m_LclNodeSrvcVstrPt, p_ThrdMsgSrvrInitPt->m_MaxCnctNum, p_ThrdMsgSrvrInitPt->m_IsAutoRqirExit );
 			VstrDstoy( p_ThrdMsgSrvrInitPt->m_LclNodeNameVstrPt );
 			VstrDstoy( p_ThrdMsgSrvrInitPt->m_LclNodeSrvcVstrPt );
 			goto Out;
@@ -1515,7 +1488,7 @@ int SrvrThrdThrdMsgPocs( MsgQueue * MsgQueuePt, SrvrThrd * SrvrThrdPt, unsigned 
 		{
 			SrvrThrd::ThrdMsgSrvrDstoy * p_ThrdMsgSrvrDstoyPt = ( SrvrThrd::ThrdMsgSrvrDstoy * )MsgParmPt;
 			
-			SrvrThrdSrvrDstoy( SrvrThrdPt );
+			_SrvrThrdSrvrDstoy( SrvrThrdPt );
 			break;
 		}
 		case SrvrThrd::ThrdMsgTypCnctDstoy:
@@ -1526,7 +1499,8 @@ int SrvrThrdThrdMsgPocs( MsgQueue * MsgQueuePt, SrvrThrd * SrvrThrdPt, unsigned 
 			{
 				VstrFmtCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：没有序号为%d的连接，无法删除。" ), p_ThrdMsgCnctDstoyPt->m_CnctNum );
 				if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGE( SrvrThrdPt->m_ErrInfoVstrPt );
-				SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+				if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+				if( SrvrThrdPt->m_IsShowToast != 0 ) SrvrThrdPt->m_UserShowToastFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 				goto OutCnctDstoy;
 			}
 
@@ -1534,14 +1508,14 @@ int SrvrThrdThrdMsgPocs( MsgQueue * MsgQueuePt, SrvrThrd * SrvrThrdPt, unsigned 
 			{
 				if( ( p_CnctInfoTmpPt->m_IsInit != 0 ) && ( p_CnctInfoTmpPt->m_Num == p_ThrdMsgCnctDstoyPt->m_CnctNum ) )
 				{
-					p_CnctInfoTmpPt->m_IsRqstDstoy = 1; //设置已请求销毁。
+					VstrFmtCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：连接%uzd：请求销毁远端节点%vs[%vs:%vs]的连接。" ), p_CnctInfoTmpPt->m_Idx, ( ( p_CnctInfoTmpPt->m_IsTcpOrAudpPrtcl == 0 ) ? Cu8vstr( "Tcp协议" ) : Cu8vstr( "高级Udp协议" ) ), p_CnctInfoTmpPt->m_RmtNodeNameVstrPt, p_CnctInfoTmpPt->m_RmtNodeSrvcVstrPt );
+					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
+					if( SrvrThrdPt->m_IsShowLog != 0 ) SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
+
+					SrvrThrdCnctInfoDstoy( SrvrThrdPt, p_CnctInfoTmpPt ); //连接信息销毁。
 					break;
 				}
 			}
-
-			VstrFmtCpy( SrvrThrdPt->m_ErrInfoVstrPt, Cu8vstr( "服务端线程：连接%uzd：请求销毁远端节点%vs[%vs:%vs]的连接。" ), p_CnctInfoTmpPt->m_Idx, ( ( p_CnctInfoTmpPt->m_IsTcpOrAudpPrtcl == 0 ) ? Cu8vstr( "Tcp协议" ) : Cu8vstr( "高级Udp协议" ) ), p_CnctInfoTmpPt->m_RmtNodeNameVstrPt, p_CnctInfoTmpPt->m_RmtNodeSrvcVstrPt );
-			if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( SrvrThrdPt->m_ErrInfoVstrPt );
-			SrvrThrdPt->m_UserShowLogFuncPt( SrvrThrdPt, SrvrThrdPt->m_ErrInfoVstrPt );
 
 			p_Rslt = 0; //设置本函数执行成功。
 
@@ -1557,8 +1531,45 @@ int SrvrThrdThrdMsgPocs( MsgQueue * MsgQueuePt, SrvrThrd * SrvrThrdPt, unsigned 
 			SrvrThrd::ThrdMsgRqirExit * p_ThrdMsgRqirExitPt = ( SrvrThrd::ThrdMsgRqirExit * )MsgParmPt;
 			
 			if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "服务端线程：接收退出请求。" ) );
-			SrvrThrdPt->m_IsRqirExit = 1; //设置已请求退出。
-			if( SrvrThrdPt->m_SrvrIsInit != 0 ) SrvrThrdSrvrDstoy( SrvrThrdPt ); //服务端销毁。
+
+			//执行顺序：服务端销毁，用户销毁。
+			if( SrvrThrdPt->m_LastCallUserInitOrDstoy == 0 ) //如果上一次调用了用户定义的初始化函数。
+			{
+				SrvrThrd::ThrdMsgSrvrDstoy p_ThrdMsgSrvrDstoy;
+				if( MsgQueueSendMsg( SrvrThrdPt->m_ThrdMsgQueuePt, 1, 0, SrvrThrd::ThrdMsgTypSrvrDstoy, &p_ThrdMsgSrvrDstoy, sizeof( p_ThrdMsgSrvrDstoy ), SrvrThrdPt->m_ErrInfoVstrPt ) != 0 )
+				{
+					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：发送线程消息失败。原因：%vs" ), SrvrThrdPt->m_ErrInfoVstrPt );
+					goto Out;
+				}
+				SrvrThrd::ThrdMsgUserDstoy p_ThrdMsgUserDstoy;
+				if( MsgQueueSendMsg( SrvrThrdPt->m_ThrdMsgQueuePt, 1, 0, SrvrThrd::ThrdMsgTypUserDstoy, &p_ThrdMsgUserDstoy, sizeof( p_ThrdMsgUserDstoy ), SrvrThrdPt->m_ErrInfoVstrPt ) != 0 )
+				{
+					if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "服务端线程：发送线程消息失败。原因：%vs" ), SrvrThrdPt->m_ErrInfoVstrPt );
+					goto Out;
+				}
+			}
+			else //如果上一次调用了用户定义的销毁函数，就不再进行服务端销毁，用户销毁。
+			{
+				
+			}
+			break;
+		}
+		case SrvrThrd::ThrdMsgTypUserInit:
+		{
+			SrvrThrd::ThrdMsgUserInit * p_ThrdMsgUserInitPt = ( SrvrThrd::ThrdMsgUserInit * )MsgParmPt;
+
+			SrvrThrdPt->m_LastCallUserInitOrDstoy = 0; //设置上一次调用了用户定义的初始化函数。
+			SrvrThrdPt->m_UserInitFuncPt( SrvrThrdPt ); //调用用户定义的初始化函数。
+			if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "服务端线程：调用用户定义的初始化函数成功。" ) );
+			break;
+		}
+		case SrvrThrd::ThrdMsgTypUserDstoy:
+		{
+			SrvrThrd::ThrdMsgUserDstoy * p_ThrdMsgUserDstoyPt = ( SrvrThrd::ThrdMsgUserDstoy * )MsgParmPt;
+
+			SrvrThrdPt->m_LastCallUserInitOrDstoy = 1; //设置上一次调用了用户定义的销毁函数。
+			SrvrThrdPt->m_UserDstoyFuncPt( SrvrThrdPt ); //调用用户定义的销毁函数。
+			if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "服务端线程：调用用户定义的销毁函数成功。" ) );
 			break;
 		}
 		default: //用户消息。
@@ -1584,7 +1595,14 @@ int SrvrThrdThrdMsgPocs( MsgQueue * MsgQueuePt, SrvrThrd * SrvrThrdPt, unsigned 
 	Out:
 	if( p_Rslt < 0 ) //如果本函数执行失败。
 	{
-		
+		if( SrvrThrdPt->m_LastCallUserInitOrDstoy == 0 ) //如果上一次调用了用户定义的初始化函数，就执行销毁。
+		{
+			//执行顺序：服务端销毁，用户销毁。
+			SrvrThrd::ThrdMsgSrvrDstoy p_ThrdMsgSrvrDstoy;
+			MsgQueueSendMsg( SrvrThrdPt->m_ThrdMsgQueuePt, 1, 0, SrvrThrd::ThrdMsgTypSrvrDstoy, &p_ThrdMsgSrvrDstoy, sizeof( p_ThrdMsgSrvrDstoy ), SrvrThrdPt->m_ErrInfoVstrPt );
+			SrvrThrd::ThrdMsgUserDstoy p_ThrdMsgUserDstoy;
+			MsgQueueSendMsg( SrvrThrdPt->m_ThrdMsgQueuePt, 1, 0, SrvrThrd::ThrdMsgTypUserDstoy, &p_ThrdMsgUserDstoy, sizeof( p_ThrdMsgUserDstoy ), SrvrThrdPt->m_ErrInfoVstrPt );
+		}
 	}
 	return p_Rslt;
 }
@@ -1597,14 +1615,15 @@ DWORD WINAPI SrvrThrdRun( SrvrThrd * SrvrThrdPt )
 	SrvrThrdPt->m_ThrdMsgQueuePt->m_MsgPocsThrdInfoPt = SrvrThrdPt->m_Thrd.m_ThrdInfoPt; //设置线程消息队列的消息处理线程信息。
 
 	if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "服务端线程：本地代码指令集名称：%s。" ), ( sizeof( size_t ) == 4 ) ? "x86" : "x64" );
+	
+	SrvrThrd::ThrdMsgUserInit p_ThrdMsgUserInit;
+	MsgQueueSendMsg( SrvrThrdPt->m_ThrdMsgQueuePt, 0, 1, SrvrThrd::ThrdMsgTypUserInit, &p_ThrdMsgUserInit, sizeof( p_ThrdMsgUserInit ), SrvrThrdPt->m_ErrInfoVstrPt );
 
-	SrvrThrdPt->m_UserInitFuncPt( SrvrThrdPt ); //调用用户定义的初始化函数。
-
-	//媒体处理循环开始。
+	//服务端线程循环开始。
 	while( true )
 	{
 		while( MsgQueueMsgPocsThrdMsgPocs( SrvrThrdPt->m_ThrdMsgQueuePt, NULL ) == 0 ); //进行线程消息处理，直到线程消息队列为空。
-		if( SrvrThrdPt->m_IsRqirExit != 0 ) break; //如果已请求退出，就表示本线程需要退出。
+		if( SrvrThrdPt->m_LastCallUserInitOrDstoy != 0 ) break; //如果线程消息队列为空，且上一次调用了用户定义的销毁函数，就表示本线程需要退出。
 
 		if( SrvrThrdPt->m_IsPrintLog != 0 ) p_LastTickMsec = FuncGetTickAsMsec();
 
@@ -1613,11 +1632,9 @@ DWORD WINAPI SrvrThrdRun( SrvrThrd * SrvrThrdPt )
 		//if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "服务端线程：连接处理全部完毕，耗时 %uz64d 毫秒。" ), FuncGetTickAsMsec() - p_LastTickMsec );
 
 		SleepMsec( 1 ); //暂停一下，避免CPU使用率过高。
-	} //媒体处理循环结束。
+	} //服务端线程循环结束。
 	
-	SrvrThrdPt->m_UserDstoyFuncPt( SrvrThrdPt ); //调用用户定义的销毁函数。
-	
-	SrvrThrdPrvntSysSleepInitOrDstoy( SrvrThrdPt, 0 ); //销毁阻止系统睡眠。
+	SrvrThrdWakeLockInitOrDstoy( SrvrThrdPt, 0 ); //销毁唤醒锁。
 
 	if( SrvrThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "服务端线程：本线程已退出。" ) );
 
@@ -1625,79 +1642,85 @@ DWORD WINAPI SrvrThrdRun( SrvrThrd * SrvrThrdPt )
 }
 
 //回调SrvrThrdCls类的用户定义的初始化函数。
-extern "C" void __cdecl SrvrThrdClsUserSrvrThrdInit( SrvrThrd * SrvrThrdPt )
+static void __cdecl SrvrThrdClsUserInit( SrvrThrd * SrvrThrdPt )
 {
 	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserInit();
 }
 
 //回调SrvrThrdCls类的用户定义的销毁函数。
-extern "C" void __cdecl SrvrThrdClsUserSrvrThrdDstoy( SrvrThrd * SrvrThrdPt )
+static void __cdecl SrvrThrdClsUserDstoy( SrvrThrd * SrvrThrdPt )
 {
 	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserDstoy();
 }
 
 //回调SrvrThrdCls类的用户定义的处理函数。
-extern "C" void __cdecl SrvrThrdClsUserSrvrThrdPocs( SrvrThrd * SrvrThrdPt )
+static void __cdecl SrvrThrdClsUserPocs( SrvrThrd * SrvrThrdPt )
 {
 	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserPocs();
 }
 
-//回调SrvrThrdCls类的用户定义的初始化函数。
-extern "C" void __cdecl SrvrThrdClsUserShowLog( SrvrThrd * SrvrThrdPt, Vstr * InfoVstrPt )
-{
-	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserShowLog( InfoVstrPt );
-}
-
-//回调SrvrThrdCls类的用户定义的处理函数。
-extern "C" void __cdecl SrvrThrdClsUserShowToast( SrvrThrd * SrvrThrdPt, Vstr * InfoVstrPt )
-{
-	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserShowToast( InfoVstrPt );
-}
-
-//回调SrvrThrdCls类的用户定义的销毁函数。
-extern "C" int __cdecl SrvrThrdClsUserMsg( SrvrThrd * SrvrThrdPt, unsigned int MsgTyp, void * MsgParmPt, size_t MsgParmLenByt )
+//回调SrvrThrdCls类的用户定义的消息函数。
+static int __cdecl SrvrThrdClsUserMsg( SrvrThrd * SrvrThrdPt, unsigned int MsgTyp, void * MsgParmPt, size_t MsgParmLenByt )
 {
 	return ( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserMsg( MsgTyp, MsgParmPt, MsgParmLenByt );
 }
 
+//回调SrvrThrdCls类的用户定义的显示日志函数。
+static void __cdecl SrvrThrdClsUserShowLog( SrvrThrd * SrvrThrdPt, Vstr * InfoVstrPt )
+{
+	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserShowLog( InfoVstrPt );
+}
+
+//回调SrvrThrdCls类的用户定义的显示Toast函数。
+static void __cdecl SrvrThrdClsUserShowToast( SrvrThrd * SrvrThrdPt, Vstr * InfoVstrPt )
+{
+	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserShowToast( InfoVstrPt );
+}
+
+//回调SrvrThrdCls类的用户定义的振动函数。
+static void __cdecl SrvrThrdClsUserVibrate( SrvrThrd * SrvrThrdPt )
+{
+	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserVibrate();
+}
+
 //回调SrvrThrdCls类的用户定义的服务端初始化函数。
-extern "C" void __cdecl SrvrThrdClsUserSrvrInit( SrvrThrd * SrvrThrdPt )
+static void __cdecl SrvrThrdClsUserSrvrInit( SrvrThrd * SrvrThrdPt )
 {
 	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserSrvrInit();
 }
 
 //回调SrvrThrdCls类的用户定义的服务端销毁函数。
-extern "C" void __cdecl SrvrThrdClsUserSrvrDstoy( SrvrThrd * SrvrThrdPt )
+static void __cdecl SrvrThrdClsUserSrvrDstoy( SrvrThrd * SrvrThrdPt )
 {
 	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserSrvrDstoy();
 }
 
 //回调SrvrThrdCls类的用户定义的连接初始化函数。
-extern "C" void __cdecl SrvrThrdClsUserCnctInit( SrvrThrd * SrvrThrdPt, SrvrThrd::CnctInfo * CnctInfoPt, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt )
+static void __cdecl SrvrThrdClsUserCnctInit( SrvrThrd * SrvrThrdPt, SrvrThrd::CnctInfo * CnctInfoPt, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt )
 {
 	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserCnctInit( CnctInfoPt, IsTcpOrAudpPrtcl, RmtNodeNameVstrPt, RmtNodeSrvcVstrPt );
 }
 
 //回调SrvrThrdCls类的用户定义的连接销毁函数。
-extern "C" void __cdecl SrvrThrdClsUserCnctDstoy( SrvrThrd * SrvrThrdPt, SrvrThrd::CnctInfo * CnctInfoPt )
+static void __cdecl SrvrThrdClsUserCnctDstoy( SrvrThrd * SrvrThrdPt, SrvrThrd::CnctInfo * CnctInfoPt )
 {
 	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserCnctDstoy( CnctInfoPt );
 }
 
 //回调SrvrThrdCls类的用户定义的连接状态函数。
-extern "C" void __cdecl SrvrThrdClsUserCnctSts( SrvrThrd * SrvrThrdPt, SrvrThrd::CnctInfo * CnctInfoPt, int32_t CurCnctSts )
+static void __cdecl SrvrThrdClsUserCnctSts( SrvrThrd * SrvrThrdPt, SrvrThrd::CnctInfo * CnctInfoPt, int32_t CurCnctSts )
 {
 	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserCnctSts( CnctInfoPt, CurCnctSts );
 }
 
 //回调SrvrThrdCls类的用户定义的连接远端对讲模式函数。
-extern "C" void __cdecl SrvrThrdClsUserCnctRmtTkbkMode( SrvrThrd * SrvrThrdPt, SrvrThrd::CnctInfo * CnctInfoPt, int32_t OldRmtTkbkMode, int32_t NewRmtTkbkMode )
+static void __cdecl SrvrThrdClsUserCnctRmtTkbkMode( SrvrThrd * SrvrThrdPt, SrvrThrd::CnctInfo * CnctInfoPt, int32_t OldRmtTkbkMode, int32_t NewRmtTkbkMode )
 {
 	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserCnctRmtTkbkMode( CnctInfoPt, OldRmtTkbkMode, NewRmtTkbkMode );
 }
 
 //回调SrvrThrdCls类的用户定义的连接测试网络延迟函数。
-extern "C" void __cdecl SrvrThrdClsUserCnctTstNtwkDly( SrvrThrd * SrvrThrdPt, SrvrThrd::CnctInfo * CnctInfoPt, uint64_t NtwkDlyMsec )
+static void __cdecl SrvrThrdClsUserCnctTstNtwkDly( SrvrThrd * SrvrThrdPt, SrvrThrd::CnctInfo * CnctInfoPt, uint64_t NtwkDlyMsec )
 {
 	( ( SrvrThrdCls * )SrvrThrdPt->m_UserDataPt )->UserCnctTstNtwkDly( CnctInfoPt, NtwkDlyMsec );
 }
@@ -1705,9 +1728,9 @@ extern "C" void __cdecl SrvrThrdClsUserCnctTstNtwkDly( SrvrThrd * SrvrThrdPt, Sr
 int SrvrThrdCls::Init( const void * LicnCodePt, Vstr * ErrInfoVstrPt )
 {
 	return SrvrThrdInit( &m_SrvrThrdPt, LicnCodePt, this,
-						 SrvrThrdClsUserSrvrThrdInit, SrvrThrdClsUserSrvrThrdDstoy,
-						 SrvrThrdClsUserSrvrThrdPocs, SrvrThrdClsUserMsg,
-						 SrvrThrdClsUserShowLog, SrvrThrdClsUserShowToast,
+						 SrvrThrdClsUserInit, SrvrThrdClsUserDstoy,
+						 SrvrThrdClsUserPocs, SrvrThrdClsUserMsg,
+						 SrvrThrdClsUserShowLog, SrvrThrdClsUserShowToast, SrvrThrdClsUserVibrate,
 						 SrvrThrdClsUserSrvrInit, SrvrThrdClsUserSrvrDstoy,
 						 SrvrThrdClsUserCnctInit, SrvrThrdClsUserCnctDstoy, SrvrThrdClsUserCnctSts, SrvrThrdClsUserCnctRmtTkbkMode, SrvrThrdClsUserCnctTstNtwkDly,
 			             ErrInfoVstrPt );

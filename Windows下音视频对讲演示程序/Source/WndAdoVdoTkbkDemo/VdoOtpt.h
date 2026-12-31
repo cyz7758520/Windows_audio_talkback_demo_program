@@ -46,13 +46,21 @@ typedef struct VdoOtpt //视频输出。
 	
 	static const int m_FrmMaxWidth = 960; //存放帧的最大宽度，单位为像素。
 	static const int m_FrmMaxHeight = 1280; //存放帧的最大高度，单位为像素。
-
+	
+	typedef struct //存放Yu12格式原始帧的大小改变信息。
+	{
+		int32_t m_OldYu12SrcFrmWidth; //存放旧Yu12格式原始帧的宽度，单位为像素。
+		int32_t m_OldYu12SrcFrmHeight; //存放旧Yu12格式原始帧的高度，单位为像素。
+		int32_t m_NewYu12SrcFrmWidth; //存放新Yu12格式原始帧的宽度，单位为像素。
+		int32_t m_NewYu12SrcFrmHeight; //存放新Yu12格式原始帧的高度，单位为像素。
+	} Yu12SrcFrmSzChgInfo;
 	typedef struct //存放帧。
 	{
-		uint32_t m_StrmIdx; //存放流索引。
+		int32_t m_StrmIdx; //存放流索引。
 		uint8_t * m_Yu12SrcFrmPt; //存放Yu12格式原始帧的指针，大小为m_FrmMaxWidth * m_FrmMaxHeight * 3 / 2字节。
 		int32_t m_Yu12SrcFrmWidth; //存放Yu12格式原始帧的宽度，单位为像素。
 		int32_t m_Yu12SrcFrmHeight; //存放Yu12格式原始帧的高度，单位为像素。
+		Yu12SrcFrmSzChgInfo * m_Yu12SrcFrmSzChgInfoPt; //存放Yu12格式原始帧的大小改变信息的指针。
 		uint8_t * m_EncdSrcFrmPt; //存放已编码格式原始帧的指针，大小为m_FrmMaxWidth * m_FrmMaxHeight * 3 / 2字节。
 		size_t m_EncdSrcFrmLenByt; //存放已编码格式原始帧的长度，单位为字节。
 		uint64_t m_TimeStampMsec; //存放时间戳，单位为毫秒。
@@ -62,7 +70,7 @@ typedef struct VdoOtpt //视频输出。
 
 	typedef struct //存放流。
 	{
-		uint32_t m_Idx; //存放流索引。
+		int32_t m_Idx; //存放流索引。
 
 		int32_t m_IsUse; //存放是否使用流，为0表示不使用，为非0表示要使用。
 
@@ -77,13 +85,15 @@ typedef struct VdoOtpt //视频输出。
 		struct //存放设备。
 		{
 			HWND m_DspyWndHdl; //存放显示窗口的句柄。
+			int32_t m_LastYu12SrcFrmWidth; //存放上一次Yu12格式原始帧的宽度，单位为像素，用于判断视频输出帧的大小是否改变。
+			int32_t m_LastYu12SrcFrmHeight; //存放上一次Yu12格式原始帧的高度，单位为像素，用于判断视频输出帧的大小是否改变。
 			int32_t m_IsBlack; //存放是否黑屏，为0表示有图像，为非0表示黑屏。
 		} m_Dvc;
 
 		struct //存放线程。
 		{
 			int32_t m_IsInitThrdTmpVar; //存放是否初始化线程的临时变量。
-			uint8_t * m_BgraRlstFrmPt; //存放Bgra8888格式结果帧的指针，大小为m_FrmMaxWidth * m_FrmMaxHeight * 4字节。
+			uint8_t * m_Bgra8888RlstFrmPt; //存放Bgra8888格式结果帧的指针，大小为m_FrmMaxWidth * m_FrmMaxHeight * 4字节。
 			Frm * m_FrmPt; //存放帧的指针。
 			size_t m_ElmTotal; //存放元素总数。
 			uint64_t m_LastTickMsec; //存放上次的嘀嗒钟，单位为毫秒。
@@ -98,17 +108,17 @@ typedef struct VdoOtpt //视频输出。
 
 int VdoOtptStrmDecdInit( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt );
 void VdoOtptStrmDecdDstoy( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt );
-int VdoOtptStrmThrdInit( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt );
-void VdoOtptStrmThrdDstoy( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt );
+int VdoOtptStrmDvcAndThrdInit( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt );
+void VdoOtptStrmDvcAndThrdDstoy( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt );
 int VdoOtptStrmInit( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt );
 void VdoOtptStrmDstoy( VdoOtpt * VdoOtptPt, VdoOtpt::Strm * StrmPt );
-int VdoOtptAddStrm( VdoOtpt * VdoOtptPt, uint32_t StrmIdx );
-void VdoOtptDelStrm( VdoOtpt * VdoOtptPt, uint32_t StrmIdx );
-void VdoOtptSetStrm( VdoOtpt * VdoOtptPt, uint32_t StrmIdx, HWND DspyWndHdl );
-void VdoOtptSetStrmUseYu12( VdoOtpt * VdoOtptPt, uint32_t StrmIdx );
-void VdoOtptSetStrmUseOpenH264Decd( VdoOtpt * VdoOtptPt, uint32_t StrmIdx, int32_t DecdThrdNum );
-void VdoOtptSetStrmIsBlack( VdoOtpt * VdoOtptPt, uint32_t StrmIdx, int32_t IsBlack );
-void VdoOtptSetStrmIsUse( VdoOtpt * VdoOtptPt, uint32_t StrmIdx, int32_t IsUseStrm );
+int VdoOtptAddStrm( VdoOtpt * VdoOtptPt, int32_t StrmIdx );
+void VdoOtptDelStrm( VdoOtpt * VdoOtptPt, int32_t StrmIdx );
+void VdoOtptSetStrm( VdoOtpt * VdoOtptPt, int32_t StrmIdx, HWND DspyWndHdl );
+void VdoOtptSetStrmUseYu12( VdoOtpt * VdoOtptPt, int32_t StrmIdx );
+void VdoOtptSetStrmUseOpenH264Decd( VdoOtpt * VdoOtptPt, int32_t StrmIdx, int32_t DecdThrdNum );
+void VdoOtptSetStrmIsBlack( VdoOtpt * VdoOtptPt, int32_t StrmIdx, int32_t IsBlack );
+void VdoOtptSetStrmIsUse( VdoOtpt * VdoOtptPt, int32_t StrmIdx, int32_t IsUseStrm );
 int VdoOtptInit( VdoOtpt * VdoOtptPt );
 void VdoOtptDstoy( VdoOtpt * VdoOtptPt );
 

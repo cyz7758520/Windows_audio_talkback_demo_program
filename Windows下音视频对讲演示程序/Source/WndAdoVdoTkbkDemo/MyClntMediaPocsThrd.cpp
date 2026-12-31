@@ -21,58 +21,73 @@ int MyClntMediaPocsThrdCls::Init( const void * LicnCodePt )
 
 		//设置网络。
 		{
-			//设置传输模式。
-			m_ClntMediaPocsThrdPt->m_TkbkClnt.m_XfrMode = ( IsDlgButtonChecked( g_ClntStngDlgWndHdl, UsePttRdBtnId ) == BST_CHECKED ) ? 0 : 1;
+			int32_t p_TkbkClntXfrMode;
+			int32_t p_MaxCnctTimes;
+			int32_t p_IsReferRmtTkbkModeSetTkbkMode;
+			int32_t p_IsAutoRqirExit;
 
-			//设置最大连接次数。
+			p_TkbkClntXfrMode = ( IsDlgButtonChecked( g_ClntStngDlgWndHdl, UsePttRdBtnId ) == BST_CHECKED ) ? 0 : 1;
 			GetWindowText( GetDlgItem( g_ClntStngDlgWndHdl, MaxCnctTimesEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
-			m_ClntMediaPocsThrdPt->m_MaxCnctTimes = _wtoi( p_TmpU16strPt );
+			p_MaxCnctTimes = _wtoi( p_TmpU16strPt );
+			p_IsReferRmtTkbkModeSetTkbkMode = ( IsDlgButtonChecked( g_ClntStngDlgWndHdl, IsReferRmtTkbkModeSetTkbkModeCkBoxId ) == BST_CHECKED ) ? 1 : 0;
+			p_IsAutoRqirExit = 1;
 
-			//设置要参考远端对讲模式来设置对讲模式。
-			m_ClntMediaPocsThrdPt->m_IsReferRmtTkbkModeSetTkbkMode = ( IsDlgButtonChecked( g_ClntStngDlgWndHdl, IsReferRmtTkbkModeSetTkbkModeCkBoxId ) == BST_CHECKED ) ? 1 : 0;
-
-			//设置在对讲客户端的连接销毁且广播客户端销毁时自动请求退出。
-			m_ClntMediaPocsThrdPt->m_IsAutoRqirExit = 1;
+			SetNtwk( 0,
+					 p_TkbkClntXfrMode,
+					 p_MaxCnctTimes,
+					 p_IsReferRmtTkbkModeSetTkbkMode,
+					 p_IsAutoRqirExit,
+					 g_ErrInfoVstr.m_Pt );
 		}
 
 		//设置是否使用容器。
 		if( IsDlgButtonChecked( g_StngDlgWndHdl, UseCntnrRecvOtptFrmRdBtnId ) == BST_CHECKED )
 		{
-			m_ClntMediaPocsThrdPt->m_TkbkClnt.m_UseWhatRecvOtptFrm = 0;
+			TkbkClntRecvOtptFrmSetUseCntnr( 0, g_ErrInfoVstr.m_Pt );
 		}
 
 		//设置是否使用自适应抖动缓冲器。
 		if( IsDlgButtonChecked( g_StngDlgWndHdl, UseAjbRecvOtptFrmRdBtnId ) == BST_CHECKED )
 		{
-			m_ClntMediaPocsThrdPt->m_TkbkClnt.m_UseWhatRecvOtptFrm = 1;
-
+			int32_t p_AAjbMinNeedBufFrmCnt;
+			int32_t p_AAjbMaxNeedBufFrmCnt;
+			int32_t p_AAjbMaxCntuLostFrmCnt;
+			float p_AAjbAdaptSensitivity;
+		
+			int32_t p_VAjbMinNeedBufFrmCnt;
+			int32_t p_VAjbMaxNeedBufFrmCnt;
+			float p_VAjbAdaptSensitivity;
+			
 			GetWindowText( GetDlgItem( g_AjbStngDlgWndHdl, AAjbMinNeedBufFrmCntEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
-			m_ClntMediaPocsThrdPt->m_TkbkClnt.m_AAjbParm.m_MinNeedBufFrmCnt = _wtoi( p_TmpU16strPt );
+			p_AAjbMinNeedBufFrmCnt = _wtoi( p_TmpU16strPt );
 			GetWindowText( GetDlgItem( g_AjbStngDlgWndHdl, AAjbMaxNeedBufFrmCntEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
-			m_ClntMediaPocsThrdPt->m_TkbkClnt.m_AAjbParm.m_MaxNeedBufFrmCnt = _wtoi( p_TmpU16strPt );
+			p_AAjbMaxNeedBufFrmCnt = _wtoi( p_TmpU16strPt );
 			GetWindowText( GetDlgItem( g_AjbStngDlgWndHdl, AAjbMaxCntuLostFrmCntEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
-			m_ClntMediaPocsThrdPt->m_TkbkClnt.m_AAjbParm.m_MaxCntuLostFrmCnt = _wtoi( p_TmpU16strPt );
+			p_AAjbMaxCntuLostFrmCnt = _wtoi( p_TmpU16strPt );
 			GetWindowText( GetDlgItem( g_AjbStngDlgWndHdl, AAjbAdaptSensitivityEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
-			m_ClntMediaPocsThrdPt->m_TkbkClnt.m_AAjbParm.m_AdaptSensitivity = _wtoi( p_TmpU16strPt );
+			p_AAjbAdaptSensitivity = _wtoi( p_TmpU16strPt );
 
 			GetWindowText( GetDlgItem( g_AjbStngDlgWndHdl, VAjbMinNeedBufFrmCntEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
-			m_ClntMediaPocsThrdPt->m_TkbkClnt.m_VAjbParm.m_MinNeedBufFrmCnt = _wtoi( p_TmpU16strPt );
+			p_VAjbMinNeedBufFrmCnt = _wtoi( p_TmpU16strPt );
 			GetWindowText( GetDlgItem( g_AjbStngDlgWndHdl, VAjbMaxNeedBufFrmCntEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
-			m_ClntMediaPocsThrdPt->m_TkbkClnt.m_VAjbParm.m_MaxNeedBufFrmCnt = _wtoi( p_TmpU16strPt );
+			p_VAjbMaxNeedBufFrmCnt = _wtoi( p_TmpU16strPt );
 			GetWindowText( GetDlgItem( g_AjbStngDlgWndHdl, VAjbAdaptSensitivityEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
-			m_ClntMediaPocsThrdPt->m_TkbkClnt.m_VAjbParm.m_AdaptSensitivity = _wtof( p_TmpU16strPt );
+			p_VAjbAdaptSensitivity = _wtof( p_TmpU16strPt );
+
+			TkbkClntRecvOtptFrmSetUseAjb( 0, p_AAjbMinNeedBufFrmCnt, p_AAjbMaxNeedBufFrmCnt, p_AAjbMaxCntuLostFrmCnt, p_AAjbAdaptSensitivity, p_VAjbMinNeedBufFrmCnt, p_VAjbMaxNeedBufFrmCnt, p_VAjbAdaptSensitivity, g_ErrInfoVstr.m_Pt );
 		}
 
-		//设置是否打印Log日志、显示Toast。
-		m_MediaPocsThrdClsPt->SetIsPrintLogShowToast( ( IsDlgButtonChecked( g_StngDlgWndHdl, IsPrintLogShowToastCkBoxId ) == BST_CHECKED ) ? 1 : 0,
-													  ( IsDlgButtonChecked( g_StngDlgWndHdl, IsPrintLogShowToastCkBoxId ) == BST_CHECKED ) ? 1 : 0,
-													  NULL,
-													  g_ErrInfoVstr.m_Pt );
+		//设置是否打印日志、显示日志、显示Toast。
+		m_MediaPocsThrdClsPt->SetIsPrintLogShowLogShowToast( 0,
+															 ( IsDlgButtonChecked( g_StngDlgWndHdl, IsPrintLogCkBoxId ) == BST_CHECKED ) ? 1 : 0,
+															 ( IsDlgButtonChecked( g_StngDlgWndHdl, IsShowLogCkBoxId ) == BST_CHECKED ) ? 1 : 0,
+															 ( IsDlgButtonChecked( g_StngDlgWndHdl, IsShowToastCkBoxId ) == BST_CHECKED ) ? 1 : 0,
+															 g_ErrInfoVstr.m_Pt );
 
-		//设置是否使用阻止系统休眠。
-		m_MediaPocsThrdClsPt->SetIsUsePrvntSysSleep( 0,
-													 ( IsDlgButtonChecked( g_StngDlgWndHdl, IsUsePrvntSysSleepCkBoxId ) == BST_CHECKED ) ? 1 : 0,
-													 g_ErrInfoVstr.m_Pt );
+		//设置是否使用唤醒锁。
+		m_MediaPocsThrdClsPt->SetIsUseWakeLock( 0,
+												( IsDlgButtonChecked( g_StngDlgWndHdl, IsUseWakeLockCkBoxId ) == BST_CHECKED ) ? 1 : 0,
+												g_ErrInfoVstr.m_Pt );
 
 		//我的客户端媒体处理线程启动。
 		if( m_MediaPocsThrdClsPt->Start( g_ErrInfoVstr.m_Pt ) != 0 )
@@ -89,7 +104,7 @@ int MyClntMediaPocsThrdCls::Init( const void * LicnCodePt )
 	Out:
 	if( p_Rslt != 0 )
 	{
-		m_MediaPocsThrdClsPt->RqirExit( 0, 1, g_ErrInfoVstr.m_Pt );
+		m_MediaPocsThrdClsPt->RqirExit( 0, g_ErrInfoVstr.m_Pt );
 	}
 	return p_Rslt;
 }
@@ -98,7 +113,7 @@ int MyClntMediaPocsThrdCls::Init( const void * LicnCodePt )
 void MyClntMediaPocsThrdCls::Dstoy()
 {
 	LOGI( Cu8vstr( "请求并等待我的客户端媒体处理线程退出开始。" ) );
-	m_MediaPocsThrdClsPt->RqirExit( 1, 1, g_ErrInfoVstr.m_Pt );
+	m_MediaPocsThrdClsPt->RqirExit( 1, g_ErrInfoVstr.m_Pt );
 	LOGI( Cu8vstr( "请求并等待我的客户端媒体处理线程退出结束。" ) );
 }
 
@@ -125,10 +140,10 @@ int MyClntMediaPocsThrdCls::TkbkInit( const void * LicnCodePt )
 		}
 		
 		//发送对讲客户端设置是否测试网络延迟消息。
-		SendTkbkClntSetIsTstNtwkDlyMsg( 0,
-										( IsDlgButtonChecked( g_StngDlgWndHdl, IsTstNtwkDlyCkBoxId ) == BST_CHECKED ) ? 1 : 0,
-										1000,
-										g_ErrInfoVstr.m_Pt );
+		TkbkClntSetIsTstNtwkDly( 0,
+								 ( IsDlgButtonChecked( g_StngDlgWndHdl, IsTstNtwkDlyCkBoxId ) == BST_CHECKED ) ? 1 : 0,
+								 1000,
+								 g_ErrInfoVstr.m_Pt );
 
 		//发送对讲客户端的连接初始化消息。
 		m_TkbkClntNum = p_Num;
@@ -138,15 +153,15 @@ int MyClntMediaPocsThrdCls::TkbkInit( const void * LicnCodePt )
 		VstrInit( &p_RmtNodeNameVstrPt, Utf16, , Cu16vstr( p_TmpU16strPt ) );
 		ListView_GetItemText( g_ClntLstWndHdl, p_Num, 2, p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
 		VstrInit( &p_RmtNodeSrvcVstrPt, Utf16, , Cu16vstr( p_TmpU16strPt ) );
-		SendTkbkClntCnctInitMsg( 1, p_IsTcpOrAudpPrtcl, p_RmtNodeNameVstrPt, p_RmtNodeSrvcVstrPt, g_ErrInfoVstr.m_Pt );
+		TkbkClntCnctInit( 1, p_IsTcpOrAudpPrtcl, p_RmtNodeNameVstrPt, p_RmtNodeSrvcVstrPt, g_ErrInfoVstr.m_Pt );
 
-		//发送对讲客户端的本端对讲模式消息。
-		SendTkbkClntLclTkbkModeMsg( 0,
-									( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseAdoInptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeAdoInpt : 0 ) +
-									( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseAdoOtptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeAdoOtpt : 0 ) +
-									( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseVdoInptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeVdoInpt : 0 ) +
-									( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseVdoOtptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeVdoOtpt : 0 ),
-									g_ErrInfoVstr.m_Pt );
+		//发送对讲客户端的设置本端对讲模式消息。
+		TkbkClntSetLclTkbkMode( 0,
+								( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseAdoInptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeAdoInpt : 0 ) +
+								( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseAdoOtptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeAdoOtpt : 0 ) +
+								( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseVdoInptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeVdoInpt : 0 ) +
+								( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseVdoOtptTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeVdoOtpt : 0 ),
+								g_ErrInfoVstr.m_Pt );
 	}
 	
 	LOGI( Cu8vstr( "对讲初始化结束。" ) );
@@ -158,7 +173,7 @@ int MyClntMediaPocsThrdCls::TkbkInit( const void * LicnCodePt )
 	VstrDstoy( p_RmtNodeSrvcVstrPt );
 	if( p_Rslt != 0 ) //如果本函数执行失败。
 	{
-		SendTkbkClntCnctDstoyMsg( 0, g_ErrInfoVstr.m_Pt );
+		TkbkClntCnctDstoy( 0, g_ErrInfoVstr.m_Pt );
 	}
 	return p_Rslt;
 }
@@ -167,7 +182,7 @@ int MyClntMediaPocsThrdCls::TkbkInit( const void * LicnCodePt )
 void MyClntMediaPocsThrdCls::TkbkDstoy()
 {
 	LOGI( Cu8vstr( "开始请求并等待对讲销毁。" ) );
-	SendTkbkClntCnctDstoyMsg( 1, g_ErrInfoVstr.m_Pt );
+	TkbkClntCnctDstoy( 1, g_ErrInfoVstr.m_Pt );
 	LOGI( Cu8vstr( "结束请求并等待对讲销毁。" ) );
 }
 
@@ -191,11 +206,11 @@ int MyClntMediaPocsThrdCls::BdctInit( const void * LicnCodePt )
 	}
 
 	//发送广播客户端初始化消息。
-	SendBdctClntInitMsg( 0,
-						 0,
-						 ( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseAdoInptBdctTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeAdoInpt : 0 ) +
-						 ( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseVdoInptBdctTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeVdoInpt : 0 ),
-						 g_ErrInfoVstr.m_Pt );
+	BdctClntInit( 0,
+				  0,
+				  ( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseAdoInptBdctTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeAdoInpt : 0 ) +
+				  ( ( IsDlgButtonChecked( g_MainDlgWndHdl, UseVdoInptBdctTkbkModeCkBoxId ) == BST_CHECKED ) ? ClntMediaPocsThrd::TkbkModeVdoInpt : 0 ),
+				  g_ErrInfoVstr.m_Pt );
 
 	//添加客户端列表。
 	VstrInit( &p_RmtNodeNameVstrPt, Utf16, ,  );
@@ -208,7 +223,7 @@ int MyClntMediaPocsThrdCls::BdctInit( const void * LicnCodePt )
 		VstrCpy( p_RmtNodeNameVstrPt, Cu16vstr( p_TmpU16strPt ), ,  );
 		ListView_GetItemText( g_ClntLstWndHdl, p_Num, 2, p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
 		VstrCpy( p_RmtNodeSrvcVstrPt, Cu16vstr( p_TmpU16strPt ), ,  );
-		SendBdctClntCnctInitMsg( 0, p_IsTcpOrAudpPrtcl, p_RmtNodeNameVstrPt, p_RmtNodeSrvcVstrPt, g_ErrInfoVstr.m_Pt );
+		BdctClntCnctInit( 0, p_IsTcpOrAudpPrtcl, p_RmtNodeNameVstrPt, p_RmtNodeSrvcVstrPt, g_ErrInfoVstr.m_Pt );
 	}
 
 	LOGI( Cu8vstr( "广播初始化结束。" ) );
@@ -220,7 +235,7 @@ int MyClntMediaPocsThrdCls::BdctInit( const void * LicnCodePt )
 	VstrDstoy( p_RmtNodeSrvcVstrPt );
 	if( p_Rslt != 0 ) //如果本函数执行失败。
 	{
-		SendBdctClntDstoyMsg( 0, g_ErrInfoVstr.m_Pt );
+		BdctClntDstoy( 0, g_ErrInfoVstr.m_Pt );
 	}
 	return p_Rslt;
 }
@@ -229,7 +244,7 @@ int MyClntMediaPocsThrdCls::BdctInit( const void * LicnCodePt )
 void MyClntMediaPocsThrdCls::BdctDstoy()
 {
 	LOGI( Cu8vstr( "开始请求并等待广播销毁。" ) );
-	SendBdctClntDstoyMsg( 1, g_ErrInfoVstr.m_Pt );
+	BdctClntDstoy( 1, g_ErrInfoVstr.m_Pt );
 	LOGI( Cu8vstr( "结束请求并等待广播销毁。" ) );
 }
 
@@ -257,26 +272,67 @@ int MyClntMediaPocsThrdCls::UserMsg( unsigned int MsgTyp, void * MsgParmPt, size
 	return 0;
 }
 
-//用户定义的设备改变函数。
-void MyClntMediaPocsThrdCls::UserDvcChg( Vstr * AdoInptDvcNameVstrPt, Vstr * AdoOtptDvcNameVstrPt, Vstr * VdoInptDvcNameVstrPt )
+//用户定义的显示日志函数。
+void MyClntMediaPocsThrdCls::UserShowLog( Vstr * InfoVstrPt )
 {
-	Vstr * p_DvcNameVstrPt;
+	Vstr * p_InfoVstrPt;
 
-	if( AdoInptDvcNameVstrPt != NULL )
-	{
-		VstrInit( &p_DvcNameVstrPt, Utf16, , AdoInptDvcNameVstrPt );
-		PostMessage( m_MainDlgWndHdl, MainDlgWndMsgTypAdoInptDvcChg, ( WPARAM )p_DvcNameVstrPt, 0 );
-	}
-	else if( AdoOtptDvcNameVstrPt != NULL )
-	{
-		VstrInit( &p_DvcNameVstrPt, Utf16, , AdoOtptDvcNameVstrPt );
-		PostMessage( m_MainDlgWndHdl, MainDlgWndMsgTypAdoOtptDvcChg, ( WPARAM )p_DvcNameVstrPt, 0 );
-	}
-	else if( VdoInptDvcNameVstrPt != NULL )
-	{
-		VstrInit( &p_DvcNameVstrPt, Utf16, , VdoInptDvcNameVstrPt );
-		PostMessage( m_MainDlgWndHdl, MainDlgWndMsgTypVdoInptDvcChg, ( WPARAM )p_DvcNameVstrPt, 0 );
-	}
+	VstrInit( &p_InfoVstrPt, Utf16, , InfoVstrPt );
+	PostMessage( m_MainDlgWndHdl, MainDlgWndMsgTypShowLog, ( WPARAM )p_InfoVstrPt, 0 );
+}
+
+//用户定义的显示Toast函数。
+void MyClntMediaPocsThrdCls::UserShowToast( Vstr * InfoVstrPt )
+{
+	Vstr * p_InfoVstrPt;
+
+	VstrInit( &p_InfoVstrPt, Utf16, , InfoVstrPt );
+	PostMessage( m_MainDlgWndHdl, MainDlgWndMsgTypShowToast, ( WPARAM )p_InfoVstrPt, 0 );
+}
+
+//用户定义的振动函数。
+void MyClntMediaPocsThrdCls::UserVibrate()
+{
+	PostMessage( m_MainDlgWndHdl, MainDlgWndMsgTypVibrate, 0, 0 );
+}
+
+//用户定义的音频输入设备改变函数。
+void MyClntMediaPocsThrdCls::UserAdoInptDvcChg( Vstr * AdoInptDvcNameVstrPt )
+{
+	Vstr * p_AdoInptDvcNameVstrPt;
+
+	VstrInit( &p_AdoInptDvcNameVstrPt, Utf16, , AdoInptDvcNameVstrPt );
+	PostMessage( m_MainDlgWndHdl, MainDlgWndMsgTypAdoInptDvcChg, ( WPARAM )p_AdoInptDvcNameVstrPt, 0 );
+}
+
+//用户定义的音频输出设备改变函数。
+void MyClntMediaPocsThrdCls::UserAdoOtptDvcChg( Vstr * AdoOtptDvcNameVstrPt )
+{
+	Vstr * p_AdoOtptDvcNameVstrPt;
+
+	VstrInit( &p_AdoOtptDvcNameVstrPt, Utf16, , AdoOtptDvcNameVstrPt );
+	PostMessage( m_MainDlgWndHdl, MainDlgWndMsgTypAdoOtptDvcChg, ( WPARAM )p_AdoOtptDvcNameVstrPt, 0 );
+}
+
+//用户定义的视频输入设备改变函数。
+void MyClntMediaPocsThrdCls::UserVdoInptDvcChg( Vstr * VdoInptDvcNameVstrPt )
+{
+	Vstr * p_VdoInptDvcNameVstrPt;
+
+	VstrInit( &p_VdoInptDvcNameVstrPt, Utf16, , VdoInptDvcNameVstrPt );
+	PostMessage( m_MainDlgWndHdl, MainDlgWndMsgTypVdoInptDvcChg, ( WPARAM )p_VdoInptDvcNameVstrPt, 0 );
+}
+
+//用户定义的视频输入帧的大小改变函数。
+void MyClntMediaPocsThrdCls::UserVdoInptFrmSzChg( int32_t OldYu12RsltFrmWidth, int32_t OldYu12RsltFrmHeight, int32_t NewYu12RsltFrmWidth, int32_t NewYu12RsltFrmHeight )
+{
+
+}
+
+//用户定义的视频输出帧的大小改变函数。
+void MyClntMediaPocsThrdCls::UserVdoOtptFrmSzChg( int32_t VdoOtptStrmIdx, int32_t OldYu12SrcFrmWidth, int32_t OldYu12SrcFrmHeight, int32_t NewYu12SrcFrmWidth, int32_t NewYu12SrcFrmHeight )
+{
+
 }
 
 //用户定义的读取音视频输入帧函数。
@@ -306,7 +362,7 @@ void MyClntMediaPocsThrdCls::UserGetAdoOtptFrm( int32_t AdoOtptStrmIdx,
 }
 
 //用户定义的写入视频输出帧函数。
-void MyClntMediaPocsThrdCls::UserWriteVdoOtptFrm( uint32_t VdoOtptStrmIdx,
+void MyClntMediaPocsThrdCls::UserWriteVdoOtptFrm( int32_t VdoOtptStrmIdx,
 												  uint8_t * VdoOtptYu12SrcFrmPt, int32_t * VdoOtptYu12SrcFrmWidthPt, int32_t * VdoOtptYu12SrcFrmHeightPt,
 												  uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmSzByt, size_t * VdoOtptEncdSrcFrmLenBytPt )
 {
@@ -314,29 +370,11 @@ void MyClntMediaPocsThrdCls::UserWriteVdoOtptFrm( uint32_t VdoOtptStrmIdx,
 }
 
 //用户定义的获取视频输出帧函数。
-void MyClntMediaPocsThrdCls::UserGetVdoOtptFrm( uint32_t VdoOtptStrmIdx,
+void MyClntMediaPocsThrdCls::UserGetVdoOtptFrm( int32_t VdoOtptStrmIdx,
 												uint8_t * VdoOtptYu12SrcFrmPt, int32_t VdoOtptYu12SrcFrmWidth, int32_t VdoOtptYu12SrcFrmHeight,
 												uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmLenByt )
 {
 
-}
-
-//用户定义的显示日志函数。
-void MyClntMediaPocsThrdCls::UserShowLog( Vstr * InfoVstrPt )
-{
-	Vstr * p_InfoVstrPt;
-
-	VstrInit( &p_InfoVstrPt, Utf16, , InfoVstrPt );
-	PostMessage( m_MainDlgWndHdl, MainDlgWndMsgTypShowLog, ( WPARAM )p_InfoVstrPt, 0 );
-}
-
-//用户定义的显示Toast函数。
-void MyClntMediaPocsThrdCls::UserShowToast( Vstr * InfoVstrPt )
-{
-	Vstr * p_InfoVstrPt;
-
-	VstrInit( &p_InfoVstrPt, Utf16, , InfoVstrPt );
-	PostMessage( m_MainDlgWndHdl, MainDlgWndMsgTypShowToast, ( WPARAM )p_InfoVstrPt, 0 );
 }
 
 //用户定义的对讲客户端连接初始化函数。
@@ -415,8 +453,8 @@ void MyClntMediaPocsThrdCls::UserTkbkClntMyTkbkIdx( int32_t MyTkbkIdx )
 	SendVdoInptOtptWndSetTitleMsg( m_MediaPocsThrdClsPt->m_MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_PrvwWndHdl, p_TitleVstrPt );
 }
 
-//用户定义的对讲客户端本端对讲模式函数。
-void MyClntMediaPocsThrdCls::UserTkbkClntLclTkbkMode( int32_t OldLclTkbkMode, int32_t NewLclTkbkMode )
+//用户定义的对讲客户端设置本端对讲模式函数。
+void MyClntMediaPocsThrdCls::UserTkbkClntSetLclTkbkMode( int32_t OldLclTkbkMode, int32_t NewLclTkbkMode )
 {
 	if( ( NewLclTkbkMode & ClntMediaPocsThrd::TkbkModeAdoInpt ) != 0 ) //如果新对讲模式有音频输入。
 	{
@@ -701,7 +739,30 @@ void MyClntMediaPocsThrdCls::SetToUseAdoInpt()
 									  m_MediaPocsThrdClsPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 
 	//设置音频输入是否使用系统自带的声学回音消除器、噪音抑制器和自动增益控制器。
-	m_MediaPocsThrdClsPt->AdoInptSetIsUseSystemAecNsAgc( 0, ( IsDlgButtonChecked( g_StngDlgWndHdl, IsUseFirstSystemAecNsAgcCkBoxId ) == BST_CHECKED ) ? 1 : 0, ( IsDlgButtonChecked( g_StngDlgWndHdl, IsUseSecondSystemAecNsAgcCkBoxId ) == BST_CHECKED ) ? 1 : 0, m_MediaPocsThrdClsPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+	m_MediaPocsThrdClsPt->AdoInptSetIsUseSystemAecNsAgc( 0,
+														 ( IsDlgButtonChecked( g_StngDlgWndHdl, IsUseFirstSystemAecNsAgcCkBoxId ) == BST_CHECKED ) ? 1 : 0,
+														 ( IsDlgButtonChecked( g_StngDlgWndHdl, IsUseSecondSystemAecNsAgcCkBoxId ) == BST_CHECKED ) ? 1 : 0,
+														 m_MediaPocsThrdClsPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+	
+	//设置是否使用WebRtc自动增益控制器。
+	{
+		int32_t p_TargetLevelDbfs;
+		int32_t p_CompressionGainDb;
+		int32_t p_IsUseLimiter;
+
+		GetWindowText( GetDlgItem( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcTargetLevelDbfsEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
+		p_TargetLevelDbfs = _wtoi( p_TmpU16strPt );
+		GetWindowText( GetDlgItem( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcCompressionGainDbEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
+		p_CompressionGainDb = _wtoi( p_TmpU16strPt );
+		p_IsUseLimiter = ( IsDlgButtonChecked( g_WebRtcAgcStngDlgWndHdl, WebRtcAgcIsUseLimiterCkBoxId ) == BST_CHECKED );
+
+		m_MediaPocsThrdClsPt->AdoInptSetIsUseWebRtcAgc( 0,
+														( IsDlgButtonChecked( g_StngDlgWndHdl, IsUseWebRtcAgcCkBoxId ) == BST_CHECKED ) ? 1 : 0,
+														p_TargetLevelDbfs,
+														p_CompressionGainDb,
+														p_IsUseLimiter,
+														m_MediaPocsThrdClsPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+	}
 
 	//设置音频输入是否不使用声学回音消除器。
 	if( IsDlgButtonChecked( g_StngDlgWndHdl, UseNoAecRdBtnId ) == BST_CHECKED )
@@ -808,10 +869,10 @@ void MyClntMediaPocsThrdCls::SetToUseAdoInpt()
 
 		#if IsIcludSpeexWebRtcAec
 		p_WorkMode = ( IsDlgButtonChecked( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecWorkModeSpeexAecWebRtcAecmRdBtnId ) == BST_CHECKED ) ? SpeexWebRtcAecWorkModeSpeexAecWebRtcAecm :
-						( IsDlgButtonChecked( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecWorkModeWebRtcAecmWebRtcAecRdBtnId ) == BST_CHECKED ) ? SpeexWebRtcAecWorkModeWebRtcAecmWebRtcAec :
-						( IsDlgButtonChecked( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecWorkModeSpeexAecWebRtcAecmWebRtcAecRdBtnId ) == BST_CHECKED ) ? SpeexWebRtcAecWorkModeSpeexAecWebRtcAecmWebRtcAec :
-						( IsDlgButtonChecked( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecWorkModeWebRtcAecmWebRtcAec3RdBtnId ) == BST_CHECKED ) ? SpeexWebRtcAecWorkModeWebRtcAecmWebRtcAec3 :
-						( IsDlgButtonChecked( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecWorkModeSpeexAecWebRtcAecmWebRtcAec3RdBtnId ) == BST_CHECKED ) ? SpeexWebRtcAecWorkModeSpeexAecWebRtcAecmWebRtcAec3 : 0;
+					 ( IsDlgButtonChecked( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecWorkModeWebRtcAecmWebRtcAecRdBtnId ) == BST_CHECKED ) ? SpeexWebRtcAecWorkModeWebRtcAecmWebRtcAec :
+					 ( IsDlgButtonChecked( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecWorkModeSpeexAecWebRtcAecmWebRtcAecRdBtnId ) == BST_CHECKED ) ? SpeexWebRtcAecWorkModeSpeexAecWebRtcAecmWebRtcAec :
+					 ( IsDlgButtonChecked( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecWorkModeWebRtcAecmWebRtcAec3RdBtnId ) == BST_CHECKED ) ? SpeexWebRtcAecWorkModeWebRtcAecmWebRtcAec3 :
+					 ( IsDlgButtonChecked( g_SpeexWebRtcAecStngDlgWndHdl, SpeexWebRtcAecWorkModeSpeexAecWebRtcAecmWebRtcAec3RdBtnId ) == BST_CHECKED ) ? SpeexWebRtcAecWorkModeSpeexAecWebRtcAecmWebRtcAec3 : 0;
 		#else
 		p_WorkMode = 0;
 		#endif
@@ -854,19 +915,41 @@ void MyClntMediaPocsThrdCls::SetToUseAdoInpt()
 		m_MediaPocsThrdClsPt->AdoInptSetUseNoNs( 0, m_MediaPocsThrdClsPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 	}
 
-	//设置音频输入是否使用Speex预处理器的噪音抑制。
-	if( IsDlgButtonChecked( g_StngDlgWndHdl, UseSpeexPrpocsNsRdBtnId ) == BST_CHECKED )
+	//设置音频输入是否使用Speex预处理器。
+	if( IsDlgButtonChecked( g_StngDlgWndHdl, UseSpeexPrpocsRdBtnId ) == BST_CHECKED )
 	{
 		int32_t p_IsUseNs;
 		int32_t p_NoiseSupes;
 		int32_t p_IsUseDereverb;
+		int32_t p_IsUseVad;
+		int32_t p_VadProbStart;
+		int32_t p_VadProbCont;
+		int32_t p_IsUseAgc;
+		int32_t p_AgcLevel;
+		int32_t p_AgcIncrement;
+		int32_t p_AgcDecrement;
+		int32_t p_AgcMaxGain;
 
-		p_IsUseNs = ( IsDlgButtonChecked( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId ) == BST_CHECKED );
-		GetWindowText( GetDlgItem( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
+		p_IsUseNs = ( IsDlgButtonChecked( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseNsCkBoxId ) == BST_CHECKED );
+		GetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsNoiseSupesEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
 		p_NoiseSupes = _wtoi( p_TmpU16strPt );
-		p_IsUseDereverb = ( IsDlgButtonChecked( g_SpeexPrpocsNsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId ) == BST_CHECKED );
+		p_IsUseDereverb = ( IsDlgButtonChecked( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseDereverbCkBoxId ) == BST_CHECKED );
+		p_IsUseVad = ( IsDlgButtonChecked( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseVadCkBoxId ) == BST_CHECKED );
+		GetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbStartEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
+		p_VadProbStart = _wtoi( p_TmpU16strPt );
+		GetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbCntuEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
+		p_VadProbCont = _wtoi( p_TmpU16strPt );
+		p_IsUseAgc = ( IsDlgButtonChecked( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId ) == BST_CHECKED );
+		GetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcLevelEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
+		p_AgcLevel = _wtoi( p_TmpU16strPt );
+		GetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcIncrementEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
+		p_AgcIncrement = _wtoi( p_TmpU16strPt );
+		GetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcDecrementEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
+		p_AgcDecrement = _wtoi( p_TmpU16strPt );
+		GetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcMaxGainEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
+		p_AgcMaxGain = _wtoi( p_TmpU16strPt );
 
-		m_MediaPocsThrdClsPt->AdoInptSetUseSpeexPrpocsNs( 0, p_IsUseNs, p_NoiseSupes, p_IsUseDereverb, m_MediaPocsThrdClsPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+		m_MediaPocsThrdClsPt->AdoInptSetUseSpeexPrpocs( 0, p_IsUseNs, p_NoiseSupes, p_IsUseDereverb, p_IsUseVad, p_VadProbStart, p_VadProbCont, p_IsUseAgc, p_AgcLevel, p_AgcIncrement, p_AgcDecrement, p_AgcMaxGain, m_MediaPocsThrdClsPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 	}
 
 	//设置音频输入是否使用WebRtc定点版噪音抑制器。
@@ -896,34 +979,18 @@ void MyClntMediaPocsThrdCls::SetToUseAdoInpt()
 	{
 		m_MediaPocsThrdClsPt->AdoInptSetUseRNNoise( 0, m_MediaPocsThrdClsPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 	}
-
-	//设置音频输入是否使用Speex预处理器。
+	
+	//设置是否使用WebRtc语音活动检测器。
 	{
-		int32_t p_IsUseVad;
-		int32_t p_VadProbStart;
-		int32_t p_VadProbCont;
-		int32_t p_IsUseAgc;
-		int32_t p_AgcLevel;
-		int32_t p_AgcIncrement;
-		int32_t p_AgcDecrement;
-		int32_t p_AgcMaxGain;
+		int32_t p_AggressivenessMode;
 
-		p_IsUseVad = ( IsDlgButtonChecked( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseVadCkBoxId ) == BST_CHECKED );
-		GetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbStartEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
-		p_VadProbStart = _wtoi( p_TmpU16strPt );
-		GetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsVadProbCntuEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
-		p_VadProbCont = _wtoi( p_TmpU16strPt );
-		p_IsUseAgc = ( IsDlgButtonChecked( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsIsUseAgcCkBoxId ) == BST_CHECKED );
-		GetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcLevelEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
-		p_AgcLevel = _wtoi( p_TmpU16strPt );
-		GetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcIncrementEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
-		p_AgcIncrement = _wtoi( p_TmpU16strPt );
-		GetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcDecrementEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
-		p_AgcDecrement = _wtoi( p_TmpU16strPt );
-		GetWindowText( GetDlgItem( g_SpeexPrpocsStngDlgWndHdl, SpeexPrpocsAgcMaxGainEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
-		p_AgcMaxGain = _wtoi( p_TmpU16strPt );
+		GetWindowText( GetDlgItem( g_WebRtcVadStngDlgWndHdl, WebRtcVadAggressivenessModeEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
+		p_AggressivenessMode = _wtoi( p_TmpU16strPt );
 
-		m_MediaPocsThrdClsPt->AdoInptSetIsUseSpeexPrpocs( 0, ( IsDlgButtonChecked( g_StngDlgWndHdl, IsUseSpeexPrpocsCkBoxId ) == BST_CHECKED ) ? 1 : 0, p_IsUseVad, p_VadProbStart, p_VadProbCont, p_IsUseAgc, p_AgcLevel, p_AgcIncrement, p_AgcDecrement, p_AgcMaxGain, m_MediaPocsThrdClsPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+		m_MediaPocsThrdClsPt->AdoInptSetIsUseWebRtcVad( 0,
+														( IsDlgButtonChecked( g_StngDlgWndHdl, IsUseWebRtcVadCkBoxId ) == BST_CHECKED ) ? 1 : 0,
+														p_AggressivenessMode,
+														m_MediaPocsThrdClsPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
 	}
 
 	//设置音频输入是否使用Pcm原始数据。
@@ -1060,6 +1127,16 @@ void MyClntMediaPocsThrdCls::SetToUseAdoOtpt()
 	m_MediaPocsThrdClsPt->AdoOtptSetIsMute( 0,
 											( IsDlgButtonChecked( g_MainDlgWndHdl, AdoOtptIsMuteCkBoxId ) == BST_CHECKED ) ? 1 : 0,
 											m_MediaPocsThrdClsPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+
+	//音频输出设置Pcm格式原始帧处理延迟。
+	{
+		int32_t p_DelayMsec;
+
+		GetWindowText( GetDlgItem( g_StngDlgWndHdl, AdoOtptPcmSrcFrmPocsDelayEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
+		p_DelayMsec = _wtoi( p_TmpU16strPt );
+
+		m_MediaPocsThrdClsPt->AdoOtptSetPcmSrcFrmPocsDelay( 0, p_DelayMsec, m_MediaPocsThrdClsPt->m_MediaPocsThrdPt->m_ErrInfoVstrPt );
+	}
 	
 	for( size_t p_TkbkInfoIdx = 0; CQueueGetByNum( m_ClntMediaPocsThrdPt->m_TkbkClnt.m_TkbkInfoCntnrPt, p_TkbkInfoIdx, NULL, ( void * * )&p_TkbkInfoTmpPt, 0, 0, NULL ) == 0; p_TkbkInfoIdx++ )
 	{

@@ -52,9 +52,9 @@ typedef struct ClntMediaPocsThrd //客户端媒体处理线程。
 	TkbkClnt m_TkbkClnt; //存放对讲客户端。
 	BdctClnt m_BdctClnt; //存放广播客户端。
 	
-	int m_MaxCnctTimes; //存放最大连接次数，取值区间为[1,2147483647]。
-	int m_IsReferRmtTkbkModeSetTkbkMode; //存放是否参考远端对讲模式来设置对讲模式，为1表示要参考，为0表示不参考。
-	int m_IsAutoRqirExit; //存放是否自动请求退出，为0表示手动，为1表示在对讲客户端的连接销毁且广播客户端销毁时自动请求退出。
+	int32_t m_MaxCnctTimes; //存放最大连接次数，取值区间为[1,2147483647]。
+	int32_t m_IsReferRmtTkbkModeSetTkbkMode; //存放是否参考远端对讲模式来设置对讲模式，为1表示要参考，为0表示不参考。
+	int32_t m_IsAutoRqirExit; //存放是否自动请求退出，为0表示手动，为1表示在对讲客户端的连接销毁且广播客户端销毁时自动请求退出。
 	AudpSokt * m_AudpClntSoktPt; //存放本端高级Udp协议客户端套接字的指针。
 
 	struct //线程。
@@ -70,6 +70,10 @@ typedef struct ClntMediaPocsThrd //客户端媒体处理线程。
 	
 	typedef enum ThrdMsgTyp //线程消息。
 	{
+		ThrdMsgTypSetNtwk, //设置网络。
+
+		ThrdMsgTypTkbkClntRecvOtptFrmSetUseCntnr, //对讲客户端的接收输出帧设置要使用容器。
+		ThrdMsgTypTkbkClntRecvOtptFrmSetUseAjb, //对讲客户端的接收输出帧设置要使用自适应抖动缓冲器。
 		ThrdMsgTypTkbkClntSetIsTstNtwkDly, //对讲客户端设置是否测试网络延迟。
 		ThrdMsgTypTkbkClntCnctInit, //对讲客户端的连接初始化。
 		ThrdMsgTypTkbkClntCnctDstoy, //对讲客户端的连接销毁。
@@ -84,49 +88,70 @@ typedef struct ClntMediaPocsThrd //客户端媒体处理线程。
 		
 		ThrdMsgTypUserMsgMinVal = 100, //用户消息的最小值。
 	} ThrdMsgTyp;
-	typedef struct ThrdMsgTkbkClntSetIsTstNtwkDly
+	typedef struct
+	{
+		int32_t m_TkbkClntXfrMode;
+		int32_t m_MaxCnctTimes;
+		int32_t m_IsReferRmtTkbkModeSetTkbkMode;
+		int32_t m_IsAutoRqirExit;
+	} ThrdMsgSetNtwk;
+	typedef struct
+	{
+	} ThrdMsgTkbkClntRecvOtptFrmSetUseCntnr;
+	typedef struct
+	{
+		int32_t m_AAjbMinNeedBufFrmCnt;
+		int32_t m_AAjbMaxNeedBufFrmCnt;
+		int32_t m_AAjbMaxCntuLostFrmCnt;
+		float m_AAjbAdaptSensitivity;
+		
+		int32_t m_VAjbMinNeedBufFrmCnt;
+		int32_t m_VAjbMaxNeedBufFrmCnt;
+		float m_VAjbAdaptSensitivity;
+	} ThrdMsgTkbkClntRecvOtptFrmSetUseAjb;
+	typedef struct
 	{
 		int32_t m_IsTstNtwkDly;
 		uint64_t m_SendIntvlMsec;
 	} ThrdMsgTkbkClntSetIsTstNtwkDly;
-	typedef struct ThrdMsgTkbkClntCnctInit
+	typedef struct
 	{
 		int32_t m_IsTcpOrAudpPrtcl;
 		Vstr * m_RmtNodeNameVstrPt;
 		Vstr * m_RmtNodeSrvcVstrPt;
 	} ThrdMsgTkbkClntCnctInit;
-	typedef struct ThrdMsgTkbkClntCnctDstoy
+	typedef struct
 	{
 	} ThrdMsgTkbkClntCnctDstoy;
-	typedef struct ThrdMsgTkbkClntLclTkbkMode
+	typedef struct
 	{
 		int32_t m_LclTkbkMode;
 	} ThrdMsgTkbkClntLclTkbkMode;
-	typedef struct ThrdMsgTkbkClntPttBtnDown
+	typedef struct
 	{
 	} ThrdMsgTkbkClntPttBtnDown;
-	typedef struct ThrdMsgTkbkClntPttBtnUp
+	typedef struct
 	{
 	} ThrdMsgTkbkClntPttBtnUp;
-	typedef struct ThrdMsgBdctClntInit
+	typedef struct
 	{
 		int32_t m_CnctNumIsDecr;
 		int32_t m_LclTkbkMode;
 	} ThrdMsgBdctClntInit;
-	typedef struct ThrdMsgBdctClntDstoy
+	typedef struct
 	{
 	} ThrdMsgBdctClntDstoy;
-	typedef struct ThrdMsgBdctClntCnctInit
+	typedef struct
 	{
 		int32_t m_IsTcpOrAudpPrtcl;
 		Vstr * m_RmtNodeNameVstrPt;
 		Vstr * m_RmtNodeSrvcVstrPt;
 	} ThrdMsgBdctClntCnctInit;
-	typedef struct ThrdMsgBdctClntCnctDstoy
+	typedef struct
 	{
 		int32_t m_CnctNum;
 	} ThrdMsgBdctClntCnctDstoy;
-	typedef struct ThrdMsgUserMsg
+	typedef struct
 	{
 		uint8_t m_UserMsgArr[];
 	} ThrdMsgUserMsg;
@@ -152,9 +177,37 @@ typedef struct ClntMediaPocsThrd //客户端媒体处理线程。
 	typedef int( __cdecl * ClntMediaPocsThrdUserMsgFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, unsigned int MsgTyp, void * MsgParmPt, size_t MsgParmLenByt );
 	ClntMediaPocsThrdUserMsgFuncPt m_UserMsgFuncPt;
 	
-	//用户定义的设备改变函数。
-	typedef void( __cdecl * ClntMediaPocsThrdUserDvcChgFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * AdoInptDvcNameVstrPt, Vstr * AdoOtptDvcNameVstrPt, Vstr * VdoInptDvcNameVstrPt );
-	ClntMediaPocsThrdUserDvcChgFuncPt m_UserDvcChgFuncPt;
+	//用户定义的显示日志函数。
+	typedef void( __cdecl * ClntMediaPocsThrdUserShowLogFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * InfoVstrPt );
+	ClntMediaPocsThrdUserShowLogFuncPt m_UserShowLogFuncPt;
+
+	//用户定义的显示Toast函数。
+	typedef void( __cdecl * ClntMediaPocsThrdUserShowToastFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * InfoVstrPt );
+	ClntMediaPocsThrdUserShowToastFuncPt m_UserShowToastFuncPt;
+	
+	//用户定义的振动函数。
+	typedef void( __cdecl * ClntMediaPocsThrdUserVibrateFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt );
+	ClntMediaPocsThrdUserVibrateFuncPt m_UserVibrateFuncPt;
+	
+	//用户定义的音频输入设备改变函数。
+	typedef void( __cdecl * ClntMediaPocsThrdUserAdoInptDvcChgFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * AdoInptDvcNameVstrPt );
+	ClntMediaPocsThrdUserAdoInptDvcChgFuncPt m_UserAdoInptDvcChgFuncPt;
+	
+	//用户定义的音频输出设备改变函数。
+	typedef void( __cdecl * ClntMediaPocsThrdUserAdoOtptDvcChgFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * AdoOtptDvcNameVstrPt );
+	ClntMediaPocsThrdUserAdoOtptDvcChgFuncPt m_UserAdoOtptDvcChgFuncPt;
+
+	//用户定义的视频输入设备改变函数。
+	typedef void( __cdecl * ClntMediaPocsThrdUserVdoInptDvcChgFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * VdoInptDvcNameVstrPt );
+	ClntMediaPocsThrdUserVdoInptDvcChgFuncPt m_UserVdoInptDvcChgFuncPt;
+
+	//用户定义的视频输入帧的大小改变函数。
+	typedef void( __cdecl * ClntMediaPocsThrdUserVdoInptFrmSzChgFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int32_t OldYu12RsltFrmWidth, int32_t OldYu12RsltFrmHeight, int32_t NewYu12RsltFrmWidth, int32_t NewYu12RsltFrmHeight );
+	ClntMediaPocsThrdUserVdoInptFrmSzChgFuncPt m_UserVdoInptFrmSzChgFuncPt;
+
+	//用户定义的视频输出帧的大小改变函数。
+	typedef void( __cdecl * ClntMediaPocsThrdUserVdoOtptFrmSzChgFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int32_t VdoOtptStrmIdx, int32_t OldYu12SrcFrmWidth, int32_t OldYu12SrcFrmHeight, int32_t NewYu12SrcFrmWidth, int32_t NewYu12SrcFrmHeight );
+	ClntMediaPocsThrdUserVdoOtptFrmSzChgFuncPt m_UserVdoOtptFrmSzChgFuncPt;
 
 	//用户定义的读取音视频输入帧函数。
 	typedef void( __cdecl * ClntMediaPocsThrdUserReadAdoVdoInptFrmFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt,
@@ -178,25 +231,17 @@ typedef struct ClntMediaPocsThrd //客户端媒体处理线程。
 	ClntMediaPocsThrdUserGetAdoOtptFrmFuncPt m_UserGetAdoOtptFrmFuncPt;
 
 	//用户定义的写入视频输出帧函数。
-	typedef void( __cdecl * ClntMediaPocsThrdUserWriteVdoOtptFrmFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, uint32_t VdoOtptStrmIdx,
+	typedef void( __cdecl * ClntMediaPocsThrdUserWriteVdoOtptFrmFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int32_t VdoOtptStrmIdx,
 																		  uint8_t * VdoOtptYu12SrcFrmPt, int32_t * VdoOtptYu12SrcFrmWidthPt, int32_t * VdoOtptYu12SrcFrmHeightPt,
 																		  uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmSzByt, size_t * VdoOtptEncdSrcFrmLenBytPt );
 	ClntMediaPocsThrdUserWriteVdoOtptFrmFuncPt m_UserWriteVdoOtptFrmFuncPt;
 
 	//用户定义的获取视频输出帧函数。
-	typedef void( __cdecl * ClntMediaPocsThrdUserGetVdoOtptFrmFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, uint32_t VdoOtptStrmIdx,
+	typedef void( __cdecl * ClntMediaPocsThrdUserGetVdoOtptFrmFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int32_t VdoOtptStrmIdx,
 																		uint8_t * VdoOtptYu12SrcFrmPt, int32_t VdoOtptYu12SrcFrmWidth, int32_t VdoOtptYu12SrcFrmHeight,
 																		uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmLenByt );
 	ClntMediaPocsThrdUserGetVdoOtptFrmFuncPt m_UserGetVdoOtptFrmFuncPt;
 
-	//用户定义的显示日志函数。
-	typedef void( __cdecl * ClntMediaPocsThrdUserShowLogFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * InfoVstrPt );
-	ClntMediaPocsThrdUserShowLogFuncPt m_UserShowLogFuncPt;
-
-	//用户定义的显示Toast函数。
-	typedef void( __cdecl * ClntMediaPocsThrdUserShowToastFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * InfoVstrPt );
-	ClntMediaPocsThrdUserShowToastFuncPt m_UserShowToastFuncPt;
-	
 	//用户定义的对讲客户端连接初始化函数。
 	typedef void( __cdecl * ClntMediaPocsThrdUserTkbkClntCnctInitFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt );
 	ClntMediaPocsThrdUserTkbkClntCnctInitFuncPt m_UserTkbkClntCnctInitFuncPt;
@@ -213,9 +258,9 @@ typedef struct ClntMediaPocsThrd //客户端媒体处理线程。
 	typedef void( __cdecl * ClntMediaPocsThrdUserTkbkClntMyTkbkIdxFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int32_t MyTkbkIdx );
 	ClntMediaPocsThrdUserTkbkClntMyTkbkIdxFuncPt m_UserTkbkClntMyTkbkIdxFuncPt;
 
-	//用户定义的对讲客户端本端对讲模式函数。
-	typedef void( __cdecl * ClntMediaPocsThrdUserTkbkClntLclTkbkModeFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int32_t OldLclTkbkMode, int32_t NewLclTkbkMode );
-	ClntMediaPocsThrdUserTkbkClntLclTkbkModeFuncPt m_UserTkbkClntLclTkbkModeFuncPt;
+	//用户定义的对讲客户端设置本端对讲模式函数。
+	typedef void( __cdecl * ClntMediaPocsThrdUserTkbkClntSetLclTkbkModeFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int32_t OldLclTkbkMode, int32_t NewLclTkbkMode );
+	ClntMediaPocsThrdUserTkbkClntSetLclTkbkModeFuncPt m_UserTkbkClntSetLclTkbkModeFuncPt;
 	
 	//用户定义的对讲客户端对讲信息初始化函数。
 	typedef void( __cdecl * ClntMediaPocsThrdUserTkbkClntTkbkInfoInitFuncPt )( ClntMediaPocsThrd * ClntMediaPocsThrdPt, TkbkClnt::TkbkInfo * TkbkInfoPt );
@@ -257,29 +302,34 @@ extern const char * const g_TkbkModeU8strArrPt[ 17 ];
 
 __WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdInit( ClntMediaPocsThrd * * ClntMediaPocsThrdPtPt, const void * LicnCodePt, void * UserDataPt,
 													ClntMediaPocsThrd::ClntMediaPocsThrdUserInitFuncPt UserInitFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserDstoyFuncPt UserDstoyFuncPt,
-													ClntMediaPocsThrd::ClntMediaPocsThrdUserPocsFuncPt UserPocsFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserMsgFuncPt UserMsgFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserDvcChgFuncPt UserDvcChgFuncPt,
+													ClntMediaPocsThrd::ClntMediaPocsThrdUserPocsFuncPt UserPocsFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserMsgFuncPt UserMsgFuncPt,
+													ClntMediaPocsThrd::ClntMediaPocsThrdUserShowLogFuncPt UserShowLogFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserShowToastFuncPt UserShowToastFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserVibrateFuncPt UserVibrateFuncPt,
+													ClntMediaPocsThrd::ClntMediaPocsThrdUserAdoInptDvcChgFuncPt UserAdoInptDvcChgFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserAdoOtptDvcChgFuncPt UserAdoOtptDvcChgFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserVdoInptDvcChgFuncPt UserVdoInptDvcChgFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserVdoInptFrmSzChgFuncPt UserVdoInptFrmSzChgFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserVdoOtptFrmSzChgFuncPt UserVdoOtptFrmSzChgFuncPt,
 													ClntMediaPocsThrd::ClntMediaPocsThrdUserReadAdoVdoInptFrmFuncPt UserReadAdoVdoInptFrmFuncPt,
 													ClntMediaPocsThrd::ClntMediaPocsThrdUserWriteAdoOtptFrmFuncPt UserWriteAdoOtptFrmFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserGetAdoOtptFrmFuncPt UserGetAdoOtptFrmFuncPt,
 													ClntMediaPocsThrd::ClntMediaPocsThrdUserWriteVdoOtptFrmFuncPt UserWriteVdoOtptFrmFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserGetVdoOtptFrmFuncPt UserGetVdoOtptFrmFuncPt,
-													ClntMediaPocsThrd::ClntMediaPocsThrdUserShowLogFuncPt UserShowLogFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserShowToastFuncPt UserShowToastFuncPt,
-													ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntCnctInitFuncPt UserTkbkClntCnctInitFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntCnctDstoyFuncPt UserTkbkClntCnctDstoyFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntCnctStsFuncPt UserTkbkClntCnctStsFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntMyTkbkIdxFuncPt UserTkbkClntMyTkbkIdxFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntLclTkbkModeFuncPt UserTkbkClntLclTkbkModeFuncPt,
+													ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntCnctInitFuncPt UserTkbkClntCnctInitFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntCnctDstoyFuncPt UserTkbkClntCnctDstoyFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntCnctStsFuncPt UserTkbkClntCnctStsFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntMyTkbkIdxFuncPt UserTkbkClntMyTkbkIdxFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntSetLclTkbkModeFuncPt UserTkbkClntSetLclTkbkModeFuncPt,
 													ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntTkbkInfoInitFuncPt UserTkbkClntTkbkInfoInitFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntTkbkInfoDstoyFuncPt UserTkbkClntTkbkInfoDstoyFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntTkbkInfoRmtTkbkModeFuncPt UserTkbkClntTkbkInfoRmtTkbkModeFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserTkbkClntTstNtwkDlyFuncPt UserTkbkClntTstNtwkDlyFuncPt,
 													ClntMediaPocsThrd::ClntMediaPocsThrdUserBdctClntInitFuncPt UserBdctClntInitFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserBdctClntDstoyFuncPt UserBdctClntDstoyFuncPt,
 													ClntMediaPocsThrd::ClntMediaPocsThrdUserBdctClntCnctInitFuncPt UserBdctClntCnctInitFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserBdctClntCnctDstoyFuncPt UserBdctClntCnctDstoyFuncPt, ClntMediaPocsThrd::ClntMediaPocsThrdUserBdctClntCnctStsFuncPt UserBdctClntCnctStsFuncPt,
 													Vstr * ErrInfoVstrPt );
 __WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdDstoy( ClntMediaPocsThrd * ClntMediaPocsThrdPt, Vstr * ErrInfoVstrPt );
 
-__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdSendTkbkClntSetIsTstNtwkDlyMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t IsTstNtwkDly, uint64_t SendIntvlMsec, Vstr * ErrInfoVstrPt );
-__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdSendTkbkClntCnctInitMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt, Vstr * ErrInfoVstrPt );
-__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdSendTkbkClntCnctDstoyMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt );
-__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdSendTkbkClntLclTkbkModeMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t LclTkbkMode, Vstr * ErrInfoVstrPt );
-__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdSendTkbkClntPttBtnDownMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt );
-__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdSendTkbkClntPttBtnUpMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdSetNtwk( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t TkbkClntXfrMode, int32_t MaxCnctTimes, int32_t IsReferRmtTkbkModeSetTkbkMode, int32_t IsAutoRqirExit, Vstr * ErrInfoVstrPt );
 
-__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdSendBdctClntInitMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t CnctNumIsDecr, int32_t LclTkbkMode, Vstr * ErrInfoVstrPt );
-__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdSendBdctClntDstoyMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt );
-__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdSendBdctClntCnctInitMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt, Vstr * ErrInfoVstrPt );
-__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdSendBdctClntCnctDstoyMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t CnctNum, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdTkbkClntRecvOtptFrmSetUseCntnr( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdTkbkClntRecvOtptFrmSetUseAjb( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t AAjbMinNeedBufFrmCnt, int32_t AAjbMaxNeedBufFrmCnt, int32_t AAjbMaxCntuLostFrmCnt, float AAjbAdaptSensitivity, int32_t VAjbMinNeedBufFrmCnt, int32_t VAjbMaxNeedBufFrmCnt, float VAjbAdaptSensitivity, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdTkbkClntSetIsTstNtwkDly( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t IsTstNtwkDly, uint64_t SendIntvlMsec, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdTkbkClntCnctInit( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdTkbkClntCnctDstoy( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdTkbkClntSetLclTkbkMode( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t LclTkbkMode, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdTkbkClntPttBtnDown( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdTkbkClntPttBtnUp( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt );
+
+__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdBdctClntInit( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t CnctNumIsDecr, int32_t LclTkbkMode, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdBdctClntDstoy( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdBdctClntCnctInit( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdBdctClntCnctDstoy( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, int32_t CnctNum, Vstr * ErrInfoVstrPt );
 
 __WNDADOVDOTKBK_DLLAPI__ int ClntMediaPocsThrdSendUserMsg( ClntMediaPocsThrd * ClntMediaPocsThrdPt, int IsBlockWait, unsigned int MsgTyp, void * UserMsgParmPt, size_t UserMsgParmLenByt, Vstr * ErrInfoVstrPt );
 
@@ -290,7 +340,14 @@ void ClntMediaPocsThrdUserInit( MediaPocsThrd * MediaPocsThrdPt );
 void ClntMediaPocsThrdUserDstoy( MediaPocsThrd * MediaPocsThrdPt );
 void ClntMediaPocsThrdUserPocs( MediaPocsThrd * MediaPocsThrdPt );
 int ClntMediaPocsThrdUserMsg( MediaPocsThrd * MediaPocsThrdPt, unsigned int MsgTyp, void * MsgParmPt, size_t MsgParmLenByt );
-void ClntMediaPocsThrdUserDvcChg( MediaPocsThrd * MediaPocsThrdPt, Vstr * AdoInptDvcNameVstrPt, Vstr * AdoOtptDvcNameVstrPt, Vstr * VdoInptDvcNameVstrPt );
+void ClntMediaPocsThrdUserShowLog( MediaPocsThrd * MediaPocsThrdPt, Vstr * InfoVstrPt );
+void ClntMediaPocsThrdUserShowToast( MediaPocsThrd * MediaPocsThrdPt, Vstr * InfoVstrPt );
+void ClntMediaPocsThrdUserVibrate( MediaPocsThrd * MediaPocsThrdPt );
+void ClntMediaPocsThrdUserAdoInptDvcChg( MediaPocsThrd * MediaPocsThrdPt, Vstr * AdoInptDvcNameVstrPt );
+void ClntMediaPocsThrdUserAdoOtptDvcChg( MediaPocsThrd * MediaPocsThrdPt, Vstr * AdoOtptDvcNameVstrPt );
+void ClntMediaPocsThrdUserVdoInptDvcChg( MediaPocsThrd * MediaPocsThrdPt, Vstr * VdoInptDvcNameVstrPt );
+void ClntMediaPocsThrdUserVdoInptFrmSzChg( MediaPocsThrd * MediaPocsThrdPt, int32_t OldYu12RsltFrmWidth, int32_t OldYu12RsltFrmHeight, int32_t NewYu12RsltFrmWidth, int32_t NewYu12RsltFrmHeight );
+void ClntMediaPocsThrdUserVdoOtptFrmSzChg( MediaPocsThrd * MediaPocsThrdPt, int32_t VdoOtptStrmIdx, int32_t OldYu12SrcFrmWidth, int32_t OldYu12SrcFrmHeight, int32_t NewYu12SrcFrmWidth, int32_t NewYu12SrcFrmHeight );
 void ClntMediaPocsThrdUserReadAdoVdoInptFrm( MediaPocsThrd * MediaPocsThrdPt,
 											 int16_t * AdoInptPcmSrcFrmPt, int16_t * AdoInptPcmRsltFrmPt, size_t AdoInptPcmFrmLenUnit, int32_t AdoInptPcmRsltFrmVoiceActSts,
 											 uint8_t * AdoInptEncdRsltFrmPt, size_t AdoInptEncdRsltFrmLenByt, int32_t AdoInptEncdRsltFrmIsNeedTrans,
@@ -303,10 +360,10 @@ void ClntMediaPocsThrdUserWriteAdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt, int3
 void ClntMediaPocsThrdUserGetAdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt, int32_t AdoOtptStrmIdx,
 										 int16_t * AdoOtptPcmSrcFrmPt, size_t AdoOtptPcmFrmLenUnit,
 										 uint8_t * AdoOtptEncdSrcFrmPt, size_t AdoOtptEncdSrcFrmLenByt );
-void ClntMediaPocsThrdUserWriteVdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt, uint32_t VdoOtptStrmIdx,
+void ClntMediaPocsThrdUserWriteVdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt, int32_t VdoOtptStrmIdx,
 										   uint8_t * VdoOtptYu12SrcFrmPt, int32_t * VdoOtptYu12SrcFrmWidthPt, int32_t * VdoOtptYu12SrcFrmHeightPt,
 										   uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmSzByt, size_t * VdoOtptEncdSrcFrmLenBytPt );
-void ClntMediaPocsThrdUserGetVdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt, uint32_t VdoOtptStrmIdx,
+void ClntMediaPocsThrdUserGetVdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt, int32_t VdoOtptStrmIdx,
 										 uint8_t * VdoOtptYu12SrcFrmPt, int32_t VdoOtptYu12SrcFrmWidth, int32_t VdoOtptYu12SrcFrmHeight,
 										 uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmLenByt );
 
@@ -336,9 +393,30 @@ public:
 	//用户定义的消息函数。
 	virtual int UserMsg( unsigned int MsgTyp, void * MsgParmPt, size_t MsgParmLenByt ) = 0;
 	
-	//用户定义的设备改变函数。
-	virtual void UserDvcChg( Vstr * AdoInptDvcNameVstrPt, Vstr * AdoOtptDvcNameVstrPt, Vstr * VdoInptDvcNameVstrPt ) = 0;
+	//用户定义的显示日志函数。
+	virtual void UserShowLog( Vstr * InfoVstrPt ) = 0;
+
+	//用户定义的显示Toast函数。
+	virtual void UserShowToast( Vstr * InfoVstrPt ) = 0;
 	
+	//用户定义的振动函数。
+	virtual void UserVibrate() = 0;
+
+	//用户定义的音频输入设备改变函数。
+	virtual void UserAdoInptDvcChg( Vstr * AdoInptDvcNameVstrPt ) = 0;
+	
+	//用户定义的音频输出设备改变函数。
+	virtual void UserAdoOtptDvcChg( Vstr * AdoOtptDvcNameVstrPt ) = 0;
+	
+	//用户定义的视频输入设备改变函数。
+	virtual void UserVdoInptDvcChg( Vstr * VdoInptDvcNameVstrPt ) = 0;
+	
+	//用户定义的视频输入帧的大小改变函数。
+	virtual void UserVdoInptFrmSzChg( int32_t OldYu12RsltFrmWidth, int32_t OldYu12RsltFrmHeight, int32_t NewYu12RsltFrmWidth, int32_t NewYu12RsltFrmHeight ) = 0;
+
+	//用户定义的视频输出帧的大小改变函数。
+	virtual void UserVdoOtptFrmSzChg( int32_t VdoOtptStrmIdx, int32_t OldYu12SrcFrmWidth, int32_t OldYu12SrcFrmHeight, int32_t NewYu12SrcFrmWidth, int32_t NewYu12SrcFrmHeight ) = 0;
+
 	//用户定义的读取音视频输入帧函数。
 	virtual void UserReadAdoVdoInptFrm( int16_t * AdoInptPcmSrcFrmPt, int16_t * AdoInptPcmRsltFrmPt, size_t AdoInptPcmFrmLenUnit, int32_t AdoInptPcmRsltFrmVoiceActSts,
 										uint8_t * AdoInptEncdRsltFrmPt, size_t AdoInptEncdRsltFrmLenByt, int32_t AdoInptEncdRsltFrmIsNeedTrans,
@@ -357,21 +435,15 @@ public:
 									uint8_t * AdoOtptEncdSrcFrmPt, size_t AdoOtptEncdSrcFrmLenByt ) = 0;
 
 	//用户定义的写入视频输出帧函数。
-	virtual void UserWriteVdoOtptFrm( uint32_t VdoOtptStrmIdx,
+	virtual void UserWriteVdoOtptFrm( int32_t VdoOtptStrmIdx,
 									  uint8_t * VdoOtptYu12SrcFrmPt, int32_t * VdoOtptYu12SrcFrmWidthPt, int32_t * VdoOtptYu12SrcFrmHeightPt,
 									  uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmSzByt, size_t * VdoOtptEncdSrcFrmLenBytPt ) = 0;
 
 	//用户定义的获取视频输出帧函数。
-	virtual void UserGetVdoOtptFrm( uint32_t VdoOtptStrmIdx,
+	virtual void UserGetVdoOtptFrm( int32_t VdoOtptStrmIdx,
 									uint8_t * VdoOtptYu12SrcFrmPt, int32_t VdoOtptYu12SrcFrmWidth, int32_t VdoOtptYu12SrcFrmHeight,
 									uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmLenByt ) = 0;
 
-	//用户定义的显示日志函数。
-	virtual void UserShowLog( Vstr * InfoVstrPt ) = 0;
-
-	//用户定义的显示Toast函数。
-	virtual void UserShowToast( Vstr * InfoVstrPt ) = 0;
-	
 	//用户定义的对讲客户端连接初始化函数。
 	virtual void UserTkbkClntCnctInit( int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt ) = 0;
 	
@@ -384,8 +456,8 @@ public:
 	//用户定义的对讲客户端我的对讲索引函数。
 	virtual void UserTkbkClntMyTkbkIdx( int32_t MyTkbkIdx ) = 0;
 	
-	//用户定义的对讲客户端本端对讲模式函数。
-	virtual void UserTkbkClntLclTkbkMode( int32_t OldLclTkbkMode, int32_t NewLclTkbkMode ) = 0;
+	//用户定义的对讲客户端设置本端对讲模式函数。
+	virtual void UserTkbkClntSetLclTkbkMode( int32_t OldLclTkbkMode, int32_t NewLclTkbkMode ) = 0;
 	
 	//用户定义的对讲客户端对讲信息初始化函数。
 	virtual void UserTkbkClntTkbkInfoInit( TkbkClnt::TkbkInfo * TkbkInfoPt ) = 0;
@@ -417,17 +489,21 @@ public:
 	int Init( const void * LicnCodePt, Vstr * ErrInfoVstrPt );
 	int Dstoy( Vstr * ErrInfoVstrPt ) { int p_Rslt = ClntMediaPocsThrdDstoy( m_ClntMediaPocsThrdPt, ErrInfoVstrPt ); m_ClntMediaPocsThrdPt = NULL; m_MediaPocsThrdClsPt = NULL; return p_Rslt; }
 	
-	int SendTkbkClntSetIsTstNtwkDlyMsg( int IsBlockWait, int32_t IsTstNtwkDly, uint64_t SendIntvlMsec, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdSendTkbkClntSetIsTstNtwkDlyMsg( m_ClntMediaPocsThrdPt, IsBlockWait, IsTstNtwkDly, SendIntvlMsec, ErrInfoVstrPt ); }
-	int SendTkbkClntCnctInitMsg( int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdSendTkbkClntCnctInitMsg( m_ClntMediaPocsThrdPt, IsBlockWait, IsTcpOrAudpPrtcl, RmtNodeNameVstrPt, RmtNodeSrvcVstrPt, ErrInfoVstrPt ); }
-	int SendTkbkClntCnctDstoyMsg( int IsBlockWait, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdSendTkbkClntCnctDstoyMsg( m_ClntMediaPocsThrdPt, IsBlockWait, ErrInfoVstrPt ); }
-	int SendTkbkClntLclTkbkModeMsg( int IsBlockWait, int32_t LclTkbkMode, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdSendTkbkClntLclTkbkModeMsg( m_ClntMediaPocsThrdPt, IsBlockWait, LclTkbkMode, ErrInfoVstrPt ); }
-	int SendTkbkClntPttBtnDownMsg( int IsBlockWait, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdSendTkbkClntPttBtnDownMsg( m_ClntMediaPocsThrdPt, IsBlockWait, ErrInfoVstrPt ); }
-	int SendTkbkClntPttBtnUpMsg( int IsBlockWait, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdSendTkbkClntPttBtnUpMsg( m_ClntMediaPocsThrdPt, IsBlockWait, ErrInfoVstrPt ); }
+	int SetNtwk( int IsBlockWait, int32_t TkbkClntXfrMode, int32_t MaxCnctTimes, int32_t IsReferRmtTkbkModeSetTkbkMode, int32_t IsAutoRqirExit, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdSetNtwk( m_ClntMediaPocsThrdPt, IsBlockWait, TkbkClntXfrMode, MaxCnctTimes, IsReferRmtTkbkModeSetTkbkMode, IsAutoRqirExit, ErrInfoVstrPt ); }
+
+	int TkbkClntRecvOtptFrmSetUseCntnr( int IsBlockWait, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdTkbkClntRecvOtptFrmSetUseCntnr( m_ClntMediaPocsThrdPt, IsBlockWait, ErrInfoVstrPt ); }
+	int TkbkClntRecvOtptFrmSetUseAjb( int IsBlockWait, int32_t AAjbMinNeedBufFrmCnt, int32_t AAjbMaxNeedBufFrmCnt, int32_t AAjbMaxCntuLostFrmCnt, float AAjbAdaptSensitivity, int32_t VAjbMinNeedBufFrmCnt, int32_t VAjbMaxNeedBufFrmCnt, float VAjbAdaptSensitivity, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdTkbkClntRecvOtptFrmSetUseAjb( m_ClntMediaPocsThrdPt, IsBlockWait, AAjbMinNeedBufFrmCnt, AAjbMaxNeedBufFrmCnt, AAjbMaxCntuLostFrmCnt, AAjbAdaptSensitivity, VAjbMinNeedBufFrmCnt, VAjbMaxNeedBufFrmCnt, VAjbAdaptSensitivity, ErrInfoVstrPt ); }
+	int TkbkClntSetIsTstNtwkDly( int IsBlockWait, int32_t IsTstNtwkDly, uint64_t SendIntvlMsec, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdTkbkClntSetIsTstNtwkDly( m_ClntMediaPocsThrdPt, IsBlockWait, IsTstNtwkDly, SendIntvlMsec, ErrInfoVstrPt ); }
+	int TkbkClntCnctInit( int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdTkbkClntCnctInit( m_ClntMediaPocsThrdPt, IsBlockWait, IsTcpOrAudpPrtcl, RmtNodeNameVstrPt, RmtNodeSrvcVstrPt, ErrInfoVstrPt ); }
+	int TkbkClntCnctDstoy( int IsBlockWait, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdTkbkClntCnctDstoy( m_ClntMediaPocsThrdPt, IsBlockWait, ErrInfoVstrPt ); }
+	int TkbkClntSetLclTkbkMode( int IsBlockWait, int32_t LclTkbkMode, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdTkbkClntSetLclTkbkMode( m_ClntMediaPocsThrdPt, IsBlockWait, LclTkbkMode, ErrInfoVstrPt ); }
+	int TkbkClntPttBtnDown( int IsBlockWait, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdTkbkClntPttBtnDown( m_ClntMediaPocsThrdPt, IsBlockWait, ErrInfoVstrPt ); }
+	int TkbkClntPttBtnUp( int IsBlockWait, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdTkbkClntPttBtnUp( m_ClntMediaPocsThrdPt, IsBlockWait, ErrInfoVstrPt ); }
 	
-	int SendBdctClntInitMsg( int IsBlockWait, int32_t CnctNumIsDecr, int32_t LclTkbkMode, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdSendBdctClntInitMsg( m_ClntMediaPocsThrdPt, IsBlockWait, CnctNumIsDecr, LclTkbkMode, ErrInfoVstrPt ); }
-	int SendBdctClntDstoyMsg( int IsBlockWait, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdSendBdctClntDstoyMsg( m_ClntMediaPocsThrdPt, IsBlockWait, ErrInfoVstrPt ); }
-	int SendBdctClntCnctInitMsg( int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdSendBdctClntCnctInitMsg( m_ClntMediaPocsThrdPt, IsBlockWait, IsTcpOrAudpPrtcl, RmtNodeNameVstrPt, RmtNodeSrvcVstrPt, ErrInfoVstrPt ); }
-	int SendBdctClntCnctDstoyMsg( int IsBlockWait, int32_t CnctNum, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdSendBdctClntCnctDstoyMsg( m_ClntMediaPocsThrdPt, IsBlockWait, CnctNum, ErrInfoVstrPt ); }
+	int BdctClntInit( int IsBlockWait, int32_t CnctNumIsDecr, int32_t LclTkbkMode, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdBdctClntInit( m_ClntMediaPocsThrdPt, IsBlockWait, CnctNumIsDecr, LclTkbkMode, ErrInfoVstrPt ); }
+	int BdctClntDstoy( int IsBlockWait, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdBdctClntDstoy( m_ClntMediaPocsThrdPt, IsBlockWait, ErrInfoVstrPt ); }
+	int BdctClntCnctInit( int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * RmtNodeNameVstrPt, Vstr * RmtNodeSrvcVstrPt, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdBdctClntCnctInit( m_ClntMediaPocsThrdPt, IsBlockWait, IsTcpOrAudpPrtcl, RmtNodeNameVstrPt, RmtNodeSrvcVstrPt, ErrInfoVstrPt ); }
+	int BdctClntCnctDstoy( int IsBlockWait, int32_t CnctNum, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdBdctClntCnctDstoy( m_ClntMediaPocsThrdPt, IsBlockWait, CnctNum, ErrInfoVstrPt ); }
 
 	int SendUserMsg( int IsBlockWait, unsigned int MsgTyp, void * UserMsgParmPt, size_t UserMsgParmLenByt, Vstr * ErrInfoVstrPt ) { return ClntMediaPocsThrdSendUserMsg( m_ClntMediaPocsThrdPt, IsBlockWait, MsgTyp, UserMsgParmPt, UserMsgParmLenByt, ErrInfoVstrPt ); }
 };

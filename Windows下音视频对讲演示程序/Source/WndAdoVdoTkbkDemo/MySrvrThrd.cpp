@@ -48,25 +48,23 @@ int MySrvrThrdCls::Init( const void * LicnCodePt )
 			goto Out;
 		}
 
-		//设置所有连接销毁时是否自动请求退出。
-		m_SrvrThrdPt->m_IsAutoRqirExit = 2;
+		//设置是否打印日志、显示日志、显示Toast。
+		SetIsPrintLogShowLogShowToast( 0,
+									   ( IsDlgButtonChecked( g_StngDlgWndHdl, IsPrintLogCkBoxId ) == BST_CHECKED ) ? 1 : 0,
+									   ( IsDlgButtonChecked( g_StngDlgWndHdl, IsShowLogCkBoxId ) == BST_CHECKED ) ? 1 : 0,
+									   ( IsDlgButtonChecked( g_StngDlgWndHdl, IsShowToastCkBoxId ) == BST_CHECKED ) ? 1 : 0,
+									   g_ErrInfoVstr.m_Pt );
 
-		//设置是否打印Log日志、显示Toast。
-		SetIsPrintLogShowToast( ( IsDlgButtonChecked( g_StngDlgWndHdl, IsPrintLogShowToastCkBoxId ) == BST_CHECKED ) ? 1 : 0,
-								( IsDlgButtonChecked( g_StngDlgWndHdl, IsPrintLogShowToastCkBoxId ) == BST_CHECKED ) ? 1 : 0,
-								NULL,
-								g_ErrInfoVstr.m_Pt );
-
-		//设置是否使用阻止系统休眠。
-		SendSetIsUsePrvntSysSleepMsg( 0,
-									  ( IsDlgButtonChecked( g_StngDlgWndHdl, IsUsePrvntSysSleepCkBoxId ) == BST_CHECKED ) ? 1 : 0,
-									  g_ErrInfoVstr.m_Pt );
+		//设置是否使用唤醒锁。
+		SetIsUseWakeLock( 0,
+						  ( IsDlgButtonChecked( g_StngDlgWndHdl, IsUseWakeLockCkBoxId ) == BST_CHECKED ) ? 1 : 0,
+						  g_ErrInfoVstr.m_Pt );
 
 		//设置是否测试网络延迟。
-		SendSetIsTstNtwkDlyMsg( 0,
-								( IsDlgButtonChecked( g_StngDlgWndHdl, IsTstNtwkDlyCkBoxId ) == BST_CHECKED ) ? 1 : 0,
-								1000,
-								g_ErrInfoVstr.m_Pt );
+		SetIsTstNtwkDly( 0,
+						 ( IsDlgButtonChecked( g_StngDlgWndHdl, IsTstNtwkDlyCkBoxId ) == BST_CHECKED ) ? 1 : 0,
+						 1000,
+						 g_ErrInfoVstr.m_Pt );
 
 		//服务端初始化。
 		{
@@ -75,13 +73,13 @@ int MySrvrThrdCls::Init( const void * LicnCodePt )
 			GetWindowText( GetDlgItem( g_SrvrStngDlgWndHdl, MaxCnctNumEdTxtId ), p_TmpU16strPt, SzOfArr( p_TmpU16strPt ) );
 			p_MaxCnctNum = _wtoi( p_TmpU16strPt );
 
-			SendSrvrInitMsg( 0,
-							 ( VstrCmp( p_PrtclVstrPt, , , Cu8vstr( "Tcp" ), , &p_CmpRslt ), p_CmpRslt == 0 ) ? 0 : 1,
-							 p_HostnameVstrPt,
-							 p_PortVstrPt,
-							 p_MaxCnctNum,
-							 2,
-							 NULL );
+			SrvrInit( 0,
+					  ( VstrCmp( p_PrtclVstrPt, , , Cu8vstr( "Tcp" ), , &p_CmpRslt ), p_CmpRslt == 0 ) ? 0 : 1,
+					  p_HostnameVstrPt,
+					  p_PortVstrPt,
+					  p_MaxCnctNum,
+					  2,
+					  g_ErrInfoVstr.m_Pt );
 		}
 
 		//我的服务端线程启动。
@@ -103,7 +101,7 @@ int MySrvrThrdCls::Init( const void * LicnCodePt )
 	VstrDstoy( p_PortVstrPt );
 	if( p_Rslt != 0 )
 	{
-		SendRqirExitMsg( 0, g_ErrInfoVstr.m_Pt );
+		RqirExit( 0, g_ErrInfoVstr.m_Pt );
 	}
 	return p_Rslt;
 }
@@ -112,7 +110,7 @@ int MySrvrThrdCls::Init( const void * LicnCodePt )
 void MySrvrThrdCls::Dstoy()
 {
 	LOGI( Cu8vstr( "请求并等待我的服务端线程退出开始。" ) );
-	SendRqirExitMsg( 1, g_ErrInfoVstr.m_Pt );
+	RqirExit( 1, g_ErrInfoVstr.m_Pt );
 	LOGI( Cu8vstr( "请求并等待我的服务端线程退出结束。" ) );
 }
 
@@ -156,6 +154,12 @@ void MySrvrThrdCls::UserShowToast( Vstr * InfoVstrPt )
 
 	VstrInit( &p_InfoVstrPt, Utf16, , InfoVstrPt );
 	PostMessage( m_MainDlgWndHdl, MainDlgWndMsgTypShowToast, ( WPARAM )p_InfoVstrPt, 0 );
+}
+
+//用户定义的振动函数。
+void MySrvrThrdCls::UserVibrate()
+{
+
 }
 
 //用户定义的服务端初始化函数。

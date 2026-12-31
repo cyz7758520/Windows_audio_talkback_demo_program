@@ -42,6 +42,8 @@ typedef struct BdctClnt //广播客户端。
 	int m_LastSendAdoInptFrmIsAct; //存放最后发送的音频输入帧有无语音活动，为1表示有语音活动，为0表示无语音活动。
 	uint32_t m_LastSendAdoInptFrmTimeStamp; //存放最后发送音频输入帧的时间戳。
 	uint32_t m_LastSendVdoInptFrmTimeStamp; //存放最后发送视频输入帧的时间戳。
+
+	int32_t m_IsVibrate; //存放广播客户端是否已振动，用于提醒用户在第一次连接成功后可以开始广播，为1表示已振动，为0表示未振动。
 } BdctClnt;
 
 int BdctClntInit( BdctClnt * BdctClntPt, int32_t CnctNumIsDecr, int32_t LclTkbkMode );
@@ -55,10 +57,10 @@ void BdctClntCnctPocs( BdctClnt * BdctClntPt );
 
 void BdctClntUserReadAdoVdoInptFrm( BdctClnt * BdctClntPt,
 									short AdoInptPcmSrcFrmPt[], short AdoInptPcmRsltFrmPt[], long AdoInptPcmFrmLenUnit, int AdoInptPcmRsltFrmVoiceActSts,
-									byte AdoInptEncdRsltFrmPt[], long AdoInptEncdRsltFrmLenByt, int AdoInptEncdRsltFrmIsNeedTrans,
-									byte VdoInptNv21SrcFrmPt[], int VdoInptNv21SrcFrmWidthPt, int VdoInptNv21SrcFrmHeightPt, long VdoInptNv21SrcFrmLenByt,
-									byte VdoInptYu12RsltFrmPt[], int VdoInptYu12RsltFrmWidth, int VdoInptYu12RsltFrmHeight, long VdoInptYu12RsltFrmLenByt,
-									byte VdoInptEncdRsltFrmPt[], long VdoInptEncdRsltFrmLenByt );
+									uint8_t AdoInptEncdRsltFrmPt[], long AdoInptEncdRsltFrmLenByt, int AdoInptEncdRsltFrmIsNeedTrans,
+									uint8_t VdoInptNv21SrcFrmPt[], int VdoInptNv21SrcFrmWidthPt, int VdoInptNv21SrcFrmHeightPt, long VdoInptNv21SrcFrmLenByt,
+									uint8_t VdoInptYu12RsltFrmPt[], int VdoInptYu12RsltFrmWidth, int VdoInptYu12RsltFrmHeight, long VdoInptYu12RsltFrmLenByt,
+									uint8_t VdoInptEncdRsltFrmPt[], long VdoInptEncdRsltFrmLenByt );
 
 #ifdef __cplusplus
 }

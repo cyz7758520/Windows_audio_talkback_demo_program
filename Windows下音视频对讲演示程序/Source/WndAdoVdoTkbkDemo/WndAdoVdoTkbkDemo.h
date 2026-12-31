@@ -9,6 +9,7 @@ typedef enum MainDlgWndMsgTyp //主对话框窗口消息。
 {
 	MainDlgWndMsgTypShowLog = WM_USER + 101, //显示日志。
 	MainDlgWndMsgTypShowToast, //显示Toast。
+	MainDlgWndMsgTypVibrate, //振动。
 
 	MainDlgWndMsgTypMySrvrThrdInit, //我的服务端线程初始化。
 	MainDlgWndMsgTypMySrvrThrdDstoy, //我的服务端线程销毁。
@@ -36,42 +37,42 @@ typedef enum MainDlgWndMsgTyp //主对话框窗口消息。
 	MainDlgWndMsgTypAdoOtptDvcChg, //音频输出设备改变。
 	MainDlgWndMsgTypVdoInptDvcChg, //视频输入设备改变。
 } MainDlgWndMsgTyp;
-typedef struct MainDlgWndMsgCnctLstAddItem
+typedef struct
 {
 	int m_IsTcpOrAudpPrtcl;
 	Vstr * m_RmtNodeNameVstrPt;
 	Vstr * m_RmtNodeSrvcVstrPt;
 } MainDlgWndMsgCnctLstAddItem;
-typedef struct MainDlgWndMsgCnctLstModifyItem
+typedef struct
 {
 	int m_Num;
 	Vstr * m_Txt1VstrPt;
 	Vstr * m_Txt2VstrPt;
 	Vstr * m_Txt3VstrPt;
 } MainDlgWndMsgCnctLstModifyItem;
-typedef struct MainDlgWndMsgClntLstAddItem
+typedef struct
 {
 	Vstr * m_PrtclVstrPt;
 	Vstr * m_RmtNodeNameVstrPt;
 	Vstr * m_RmtNodeSrvcVstrPt;
 } MainDlgWndMsgClntLstAddItem;
-typedef struct MainDlgWndMsgClntLstModifyItem
+typedef struct
 {
 	int m_Num;
 	Vstr * m_Txt1VstrPt;
 	Vstr * m_Txt2VstrPt;
 	Vstr * m_Txt3VstrPt;
 } MainDlgWndMsgClntLstModifyItem;
-typedef struct MainDlgWndMsgVdoInptOtptWndInit
+typedef struct
 {
 	Vstr * m_TitleVstrPt;
 	HWND m_DspyTxtWndHdl;
 } MainDlgWndMsgVdoInptOtptWndInit;
-typedef struct MainDlgWndMsgVdoInptOtptWndDstoy
+typedef struct
 {
 	HWND m_DspyTxtWndHdl;
 } MainDlgWndMsgVdoInptOtptWndDstoy;
-typedef struct MainDlgWndMsgVdoInptOtptWndSetTitle
+typedef struct
 {
 	HWND m_DspyTxtWndHdl;
 	Vstr * m_TitleVstrPt;
@@ -114,15 +115,16 @@ extern HWND g_StngDlgWndHdl; //存放设置对话框窗口的句柄。
 extern HWND g_AjbStngDlgWndHdl; //存放自适应抖动缓冲器设置对话框窗口的句柄。
 extern HWND g_SaveStsToTxtFileStngDlgWndHdl; //存放保存状态到Txt文件设置对话框窗口的句柄。
 extern HWND g_SaveAdoVdoInptOtptToAviFileStngDlgWndHdl; //存放保存音视频输入输出到Avi文件设置对话框窗口的句柄。
+extern HWND g_WebRtcAgcStngDlgWndHdl; //存放WebRtc自动增益控制器的设置对话框窗口的句柄。
 extern HWND g_SpeexAecStngDlgWndHdl; //存放Speex声学回音消除器设置对话框窗口的句柄。
 extern HWND g_WebRtcAecmStngDlgWndHdl; //存放WebRtc定点版声学回音消除器设置对话框窗口的句柄。
 extern HWND g_WebRtcAecStngDlgWndHdl; //存放WebRtc浮点版声学回音消除器设置对话框窗口的句柄。
 extern HWND g_WebRtcAec3StngDlgWndHdl; //存放WebRtc第三版声学回音消除器设置对话框窗口的句柄。
 extern HWND g_SpeexWebRtcAecStngDlgWndHdl; //存放SpeexWebRtc三重声学回音消除器设置对话框窗口的句柄。
-extern HWND g_SpeexPrpocsNsStngDlgWndHdl; //存放Speex预处理器的噪音抑制设置对话框窗口的句柄。
+extern HWND g_SpeexPrpocsStngDlgWndHdl; //存放Speex预处理器设置对话框窗口的句柄。
 extern HWND g_WebRtcNsxStngDlgWndHdl; //存放WebRtc定点版噪音抑制器设置对话框窗口的句柄。
 extern HWND g_WebRtcNsStngDlgWndHdl; //存放WebRtc浮点版噪音抑制器设置对话框窗口的句柄。
-extern HWND g_SpeexPrpocsStngDlgWndHdl; //存放Speex预处理器的设置对话框窗口的句柄。
+extern HWND g_WebRtcVadStngDlgWndHdl; //存放WebRtc语音活动检测器的设置对话框窗口的句柄。
 extern HWND g_SpeexCodecStngDlgWndHdl; //存放Speex编解码器设置对话框窗口的句柄。
 extern HWND g_SaveAdoInptOtptToWaveFileStngDlgWndHdl; //存放保存音频输入输出到Wave文件设置对话框窗口的句柄。
 extern HWND g_OpenH264CodecStngDlgWndHdl; //存放OpenH264编解码器设置对话框窗口的句柄。

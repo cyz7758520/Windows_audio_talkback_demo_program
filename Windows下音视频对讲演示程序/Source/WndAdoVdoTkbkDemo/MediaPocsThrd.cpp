@@ -14,7 +14,14 @@ DWORD WINAPI MediaPocsThrdRun( MediaPocsThrd * MediaPocsThrdPt );
              UserDstoyFuncPt：[输入]，存放用户定义的销毁函数的指针，不能为NULL。
              UserPocsFuncPt：[输入]，存放用户定义的处理函数的指针，不能为NULL。
              UserMsgFuncPt：[输入]，存放用户定义的消息函数的指针，不能为NULL。
-             UserDvcChgFuncPt：[输入]，存放用户定义的设备改变函数的指针，不能为NULL。
+			 UserShowLogFuncPt：[输入]，存放用户定义的显示日志函数的指针，不能为NULL。
+			 UserShowToastFuncPt：[输入]，存放用户定义的显示Toast函数的指针，不能为NULL。
+			 UserVibrateFuncPt：[输入]，存放用户定义的振动函数的指针，不能为NULL。
+             UserAdoInptDvcChgFuncPt：[输入]，存放用户定义的音频输入设备改变函数的指针，不能为NULL。
+             UserAdoOtptDvcChgFuncPt：[输入]，存放用户定义的音频输出设备改变函数的指针，不能为NULL。
+             UserVdoInptDvcChgFuncPt：[输入]，存放用户定义的视频输入设备改变函数的指针，不能为NULL。
+             UserVdoInptFrmSzChgFuncPt：[输入]，存放用户定义的视频输入帧的大小改变函数的指针，不能为NULL。
+             UserVdoOtptFrmSzChgFuncPt：[输入]，存放用户定义的视频输出帧的大小改变函数的指针，不能为NULL。
              UserReadAdoVdoInptFrmFuncPt：[输入]，存放用户定义的读取音视频输入帧函数的指针，不能为NULL。
              UserWriteAdoOtptFrmFuncPt：[输入]，存放用户定义的写入音频输出帧函数的指针，不能为NULL。
              UserGetAdoOtptFrmFuncPt：[输入]，存放用户定义的获取音频输出帧函数的指针，不能为NULL。
@@ -29,7 +36,9 @@ DWORD WINAPI MediaPocsThrdRun( MediaPocsThrd * MediaPocsThrdPt );
 
 int MediaPocsThrdInit( MediaPocsThrd * * MediaPocsThrdPtPt, const void * LicnCodePt, void * UserDataPt,
 					   MediaPocsThrd::MediaPocsThrdUserInitFuncPt UserInitFuncPt, MediaPocsThrd::MediaPocsThrdUserDstoyFuncPt UserDstoyFuncPt,
-					   MediaPocsThrd::MediaPocsThrdUserPocsFuncPt UserPocsFuncPt, MediaPocsThrd::MediaPocsThrdUserMsgFuncPt UserMsgFuncPt, MediaPocsThrd::MediaPocsThrdUserDvcChgFuncPt UserDvcChgFuncPt,
+					   MediaPocsThrd::MediaPocsThrdUserPocsFuncPt UserPocsFuncPt, MediaPocsThrd::MediaPocsThrdUserMsgFuncPt UserMsgFuncPt,
+					   MediaPocsThrd::MediaPocsThrdUserShowLogFuncPt UserShowLogFuncPt, MediaPocsThrd::MediaPocsThrdUserShowToastFuncPt UserShowToastFuncPt, MediaPocsThrd::MediaPocsThrdUserVibrateFuncPt UserVibrateFuncPt,
+					   MediaPocsThrd::MediaPocsThrdUserAdoInptDvcChgFuncPt UserAdoInptDvcChgFuncPt, MediaPocsThrd::MediaPocsThrdUserAdoOtptDvcChgFuncPt UserAdoOtptDvcChgFuncPt, MediaPocsThrd::MediaPocsThrdUserVdoInptDvcChgFuncPt UserVdoInptDvcChgFuncPt, MediaPocsThrd::MediaPocsThrdUserVdoInptFrmSzChgFuncPt UserVdoInptFrmSzChgFuncPt, MediaPocsThrd::MediaPocsThrdUserVdoOtptFrmSzChgFuncPt UserVdoOtptFrmSzChgFuncPt,
 					   MediaPocsThrd::MediaPocsThrdUserReadAdoVdoInptFrmFuncPt UserReadAdoVdoInptFrmFuncPt,
 					   MediaPocsThrd::MediaPocsThrdUserWriteAdoOtptFrmFuncPt UserWriteAdoOtptFrmFuncPt, MediaPocsThrd::MediaPocsThrdUserGetAdoOtptFrmFuncPt UserGetAdoOtptFrmFuncPt,
 					   MediaPocsThrd::MediaPocsThrdUserWriteVdoOtptFrmFuncPt UserWriteVdoOtptFrmFuncPt, MediaPocsThrd::MediaPocsThrdUserGetVdoOtptFrmFuncPt UserGetVdoOtptFrmFuncPt,
@@ -64,9 +73,34 @@ int MediaPocsThrdInit( MediaPocsThrd * * MediaPocsThrdPtPt, const void * LicnCod
 		VstrCpy( ErrInfoVstrPt, Cu8vstr( "用户定义的消息函数的指针不正确。" ), , );
 		goto Out;
 	}
-	if( UserDvcChgFuncPt == NULL )
+	if( UserShowLogFuncPt == NULL )
 	{
-		VstrCpy( ErrInfoVstrPt, Cu8vstr( "用户定义的设备改变函数的指针不正确。" ), , );
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "用户定义的显示日志函数的指针不正确。" ), , );
+		goto Out;
+	}
+	if( UserShowToastFuncPt == NULL )
+	{
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "用户定义的显示Toast函数的指针不正确。" ), , );
+		goto Out;
+	}
+	if( UserVibrateFuncPt == NULL )
+	{
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "用户定义的振动函数的指针不正确。" ), , );
+		goto Out;
+	}
+	if( UserAdoInptDvcChgFuncPt == NULL )
+	{
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "用户定义的音频输入设备改变函数的指针不正确。" ), , );
+		goto Out;
+	}
+	if( UserAdoOtptDvcChgFuncPt == NULL )
+	{
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "用户定义的音频输出设备改变函数的指针不正确。" ), , );
+		goto Out;
+	}
+	if( UserVdoInptDvcChgFuncPt == NULL )
+	{
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "用户定义的视频输入设备改变函数的指针不正确。" ), , );
 		goto Out;
 	}
 	if( UserReadAdoVdoInptFrmFuncPt == NULL )
@@ -196,7 +230,15 @@ int MediaPocsThrdInit( MediaPocsThrd * * MediaPocsThrdPtPt, const void * LicnCod
 
 	p_MediaPocsThrdPt->m_UserPocsFuncPt = UserPocsFuncPt; //设置用户定义的处理函数的指针。
 	p_MediaPocsThrdPt->m_UserMsgFuncPt = UserMsgFuncPt; //设置用户定义的消息函数的指针。
-	p_MediaPocsThrdPt->m_UserDvcChgFuncPt = UserDvcChgFuncPt; //设置用户定义的设备改变函数的指针。
+
+	p_MediaPocsThrdPt->m_UserShowLogFuncPt = UserShowLogFuncPt; //设置用户定义的显示日志函数的指针。
+	p_MediaPocsThrdPt->m_UserShowToastFuncPt = UserShowToastFuncPt; //设置用户定义的显示Toast函数的指针。
+	p_MediaPocsThrdPt->m_UserVibrateFuncPt = UserVibrateFuncPt; //设置用户定义的振动函数的指针。
+	p_MediaPocsThrdPt->m_UserAdoInptDvcChgFuncPt = UserAdoInptDvcChgFuncPt; //设置用户定义的音频输入设备改变函数的指针。
+	p_MediaPocsThrdPt->m_UserAdoOtptDvcChgFuncPt = UserAdoOtptDvcChgFuncPt; //设置用户定义的音频输出设备改变函数的指针。
+	p_MediaPocsThrdPt->m_UserVdoInptDvcChgFuncPt = UserVdoInptDvcChgFuncPt; //设置用户定义的视频输入设备改变函数的指针。
+	p_MediaPocsThrdPt->m_UserVdoInptFrmSzChgFuncPt = UserVdoInptFrmSzChgFuncPt; //设置用户定义的视频输入帧的大小改变函数的指针。
+	p_MediaPocsThrdPt->m_UserVdoOtptFrmSzChgFuncPt = UserVdoOtptFrmSzChgFuncPt; //设置用户定义的视频输出帧的大小改变函数的指针。
 
 	p_MediaPocsThrdPt->m_UserReadAdoVdoInptFrmFuncPt = UserReadAdoVdoInptFrmFuncPt; //设置用户定义的读取音视频输入帧函数的指针。
 
@@ -240,7 +282,7 @@ int MediaPocsThrdDstoy( MediaPocsThrd * MediaPocsThrdPt, Vstr * ErrInfoVstrPt )
 		goto Out;
 	}
 
-	MediaPocsThrdRqirExit( MediaPocsThrdPt, 1, 1, NULL ); //请求媒体处理线程退出，并阻塞等待。
+	MediaPocsThrdRqirExit( MediaPocsThrdPt, 1, NULL ); //请求媒体处理线程退出，并阻塞等待。
 	
 	//销毁错误信息动态字符串。
 	if( MediaPocsThrdPt->m_ErrInfoVstrPt != NULL )
@@ -328,6 +370,7 @@ int MediaPocsThrdDstoy( MediaPocsThrd * MediaPocsThrdPt, Vstr * ErrInfoVstrPt )
 	if( MediaPocsThrdPt->m_ThrdMsgQueuePt != NULL )
 	{
 		MsgQueueDstoy( MediaPocsThrdPt->m_ThrdMsgQueuePt, NULL );
+		MediaPocsThrdPt->m_ThrdMsgQueuePt = NULL;
 	}
 
 	//销毁媒体处理线程内存块。
@@ -855,9 +898,17 @@ int MediaPocsThrdGetAdoInptDvcId( Vstr * AdoInptDvcNameVstrPt, UINT * AdoInptDvc
 		VstrCpy( ErrInfoVstrPt, Cu8vstr( "系统没有音频输入设备。" ), , );
 		goto Out;
 	}
-	for( p_AdoInptDvcId = 0; p_AdoInptDvcId < p_AdoInptDvcTotal; p_AdoInptDvcId++ )
+	if( VstrCmp( AdoInptDvcNameVstrPt, 0, Cu8vstr( "默认：" )->m_LenChr, Cu8vstr( "默认：" ), 0, &p_CmpRslt ), p_CmpRslt == 0 ) //如果要查找默认的音频输入设备。
 	{
-		if( VstrCmp( AdoInptDvcNameVstrPt, , , p_AdoInptDvcNameArrPtPt[ p_AdoInptDvcId ], , &p_CmpRslt ), p_CmpRslt == 0 ) goto OutFindAdoInptDvc; //如果已找到指定的音频输入设备的标识符。
+		p_AdoInptDvcId = 0;
+		goto OutFindAdoInptDvc;
+	}
+	else //如果要查找指定的音频输入设备。
+	{
+		for( p_AdoInptDvcId = 1; p_AdoInptDvcId < p_AdoInptDvcTotal; p_AdoInptDvcId++ )
+		{
+			if( VstrCmp( AdoInptDvcNameVstrPt, , , p_AdoInptDvcNameArrPtPt[ p_AdoInptDvcId ], , &p_CmpRslt ), p_CmpRslt == 0 ) goto OutFindAdoInptDvc; //如果已找到指定的音频输入设备的标识符。
+		}
 	}
 	VstrCpy( ErrInfoVstrPt, Cu8vstr( "未找到指定的音频输入设备。" ), , );
 	goto Out;
@@ -917,9 +968,17 @@ int MediaPocsThrdGetAdoOtptDvcId( Vstr * AdoOtptDvcNameVstrPt, UINT * AdoOtptDvc
 		VstrCpy( ErrInfoVstrPt, Cu8vstr( "系统没有音频输出设备" ), , );
 		goto Out;
 	}
-	for( p_AdoOtptDvcId = 0; p_AdoOtptDvcId < p_AdoOtptDvcTotal; p_AdoOtptDvcId++ )
+	if( VstrCmp( AdoOtptDvcNameVstrPt, 0, Cu8vstr( "默认：" )->m_LenChr, Cu8vstr( "默认：" ), 0, &p_CmpRslt ), p_CmpRslt == 0 ) //如果要查找默认的音频输出设备。
 	{
-		if( VstrCmp( AdoOtptDvcNameVstrPt, , , p_AdoOtptDvcNameArrPtPt[ p_AdoOtptDvcId ], , &p_CmpRslt ), p_CmpRslt == 0 ) goto OutFindAdoOtptDvc; //如果已找到指定的音频输出设备的标识符。
+		p_AdoOtptDvcId = 0;
+		goto OutFindAdoOtptDvc;
+	}
+	else //如果要查找指定的音频输出设备。
+	{
+		for( p_AdoOtptDvcId = 0; p_AdoOtptDvcId < p_AdoOtptDvcTotal; p_AdoOtptDvcId++ )
+		{
+			if( VstrCmp( AdoOtptDvcNameVstrPt, , , p_AdoOtptDvcNameArrPtPt[ p_AdoOtptDvcId ], , &p_CmpRslt ), p_CmpRslt == 0 ) goto OutFindAdoOtptDvc; //如果已找到指定的音频输出设备的标识符。
+		}
 	}
 	VstrCpy( ErrInfoVstrPt, Cu8vstr( "未找到指定的音频输出设备。" ), , );
 	goto Out;
@@ -1082,6 +1141,54 @@ int MediaPocsThrdAdoInptSetIsUseSystemAecNsAgc( MediaPocsThrd * MediaPocsThrdPt,
 	p_ThrdMsgAdoInptSetIsUseSystemAecNsAgc.m_IsUseFirstSystemAecNsAgc = IsUseFirstSystemAecNsAgc;
 	p_ThrdMsgAdoInptSetIsUseSystemAecNsAgc.m_IsUseSecondSystemAecNsAgc = IsUseSecondSystemAecNsAgc;
 	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypAdoInptSetIsUseSystemAecNsAgc, &p_ThrdMsgAdoInptSetIsUseSystemAecNsAgc, sizeof( p_ThrdMsgAdoInptSetIsUseSystemAecNsAgc ), ErrInfoVstrPt ) != 0 )
+	{
+		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
+		goto Out;
+	}
+
+	p_Rslt = 0; //设置本函数执行成功。
+
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+
+	}
+	return p_Rslt;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * 函数名称：MediaPocsThrdAdoInptSetIsUseWebRtcAgc
+ * 功能说明：媒体处理线程的音频输入设置是否使用WebRtc自动增益控制器。
+ * 参数说明：MediaPocsThrdPt：[输入]，存放媒体处理线程的指针，不能为NULL。
+             IsBlockWait：[输入]，存放是否阻塞等待，为0表示不阻塞，为非0表示要阻塞。
+			 IsUseWebRtcAgc：[输入]，存放是否使用WebRtc自动增益控制器，为0表示不使用，为1表示要使用。
+			 TargetLevelDbfs：[输入]，存放目标等级，单位为相对满刻度分贝，取值区间为[31,0]，为31表示最低-31 dBFS，为0表示最高0 dBFS，默认为3表示-3 dBFS。
+			 CompressionGainDb：[输入]，存放压缩增益量，单位为分贝，取值区间为[0,90]，为0表示最低0 dB，为90表示最高90 dB，默认为9表示9 dB。
+			 IsUseLimiter：[输入]，存放是否使用限制器，用于防止增益过大导致爆音，为0表示不使用，为1表示要使用，默认为要使用。
+             ErrInfoVstrPt：[输出]，存放错误信息动态字符串的指针，可以为NULL。
+ * 返回说明：0：成功。
+             非0：失败。
+ * 线程安全：是 或 否
+ * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+int MediaPocsThrdAdoInptSetIsUseWebRtcAgc( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t IsUseWebRtcAgc, int32_t TargetLevelDbfs, int32_t CompressionGainDb, int32_t IsUseLimiter, Vstr * ErrInfoVstrPt )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	MediaPocsThrd::ThrdMsgAdoInptSetIsUseWebRtcAgc p_ThrdMsgAdoInptSetIsUseWebRtcAgc;
+
+	//判断各个变量是否正确。
+	if( MediaPocsThrdPt == NULL )
+	{
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "媒体处理线程的指针不正确。" ), , );
+		goto Out;
+	}
+
+	p_ThrdMsgAdoInptSetIsUseWebRtcAgc.m_IsUseWebRtcAgc = IsUseWebRtcAgc;
+	p_ThrdMsgAdoInptSetIsUseWebRtcAgc.m_TargetLevelDbfs = TargetLevelDbfs;
+	p_ThrdMsgAdoInptSetIsUseWebRtcAgc.m_CompressionGainDb = CompressionGainDb;
+	p_ThrdMsgAdoInptSetIsUseWebRtcAgc.m_IsUseLimiter = IsUseLimiter;
+	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypAdoInptSetIsUseWebRtcAgc, &p_ThrdMsgAdoInptSetIsUseWebRtcAgc, sizeof( p_ThrdMsgAdoInptSetIsUseWebRtcAgc ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
 		goto Out;
@@ -1448,13 +1555,21 @@ int MediaPocsThrdAdoInptSetUseNoNs( MediaPocsThrd * MediaPocsThrdPt, int IsBlock
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * 函数名称：MediaPocsThrdAdoInptSetUseSpeexPrpocsNs
- * 功能说明：媒体处理线程的音频输入设置要使用Speex预处理器的噪音抑制。
+ * 函数名称：MediaPocsThrdAdoInptSetUseSpeexPrpocs
+ * 功能说明：媒体处理线程的音频输入设置要使用Speex预处理器。
  * 参数说明：MediaPocsThrdPt：[输入]，存放媒体处理线程的指针，不能为NULL。
              IsBlockWait：[输入]，存放是否阻塞等待，为0表示不阻塞，为非0表示要阻塞。
              IsUseNs：[输入]，存放是否使用噪音抑制，为非0表示要使用，为0表示不使用。
              NoiseSupes：[输入]，存放在噪音抑制时，噪音最大衰减分贝值，分贝值越小衰减越大，取值区间为[-2147483648,0]。
              IsUseDereverb：[输入]，存放是否使用混响音消除，为非0表示要使用，为0表示不使用。
+             IsUseVad：[输入]，存放是否使用语音活动检测，为非0表示要使用，为0表示不使用。
+             VadProbStart：[输入]，存放在语音活动检测时，从无语音活动到有语音活动判断百分比概率，概率越大越难判断为有语音活，取值区间为[0,100]。
+             VadProbCntu：[输入]，存放在语音活动检测时，从有语音活动到无语音活动判断百分比概率，概率越大越容易判断为无语音活动，取值区间为[0,100]。
+             IsUseAgc：[输入]，存放是否使用自动增益控制，为非0表示要使用，为0表示不使用。
+             AgcLevel：[输入]，存放在自动增益控制时，增益目标等级，目标等级越大增益越大，取值区间为[1,2147483647]。
+             AgcIncrement：[输入]，存放在自动增益控制时，每秒最大增益分贝值，分贝值越大增益越大，取值区间为[0,2147483647]。
+             AgcDecrement：[输入]，存放在自动增益控制时，每秒最大减益分贝值，分贝值越小减益越大，取值区间为[-2147483648,0]。
+             AgcMaxGain：[输入]，存放在自动增益控制时，最大增益分贝值，分贝值越大增益越大，取值区间为[0,2147483647]。
              ErrInfoVstrPt：[输出]，存放错误信息动态字符串的指针，可以为NULL。
  * 返回说明：0：成功。
              非0：失败。
@@ -1462,10 +1577,10 @@ int MediaPocsThrdAdoInptSetUseNoNs( MediaPocsThrd * MediaPocsThrdPt, int IsBlock
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int MediaPocsThrdAdoInptSetUseSpeexPrpocsNs( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t IsUseNs, int32_t NoiseSupes, int32_t IsUseDereverb, Vstr * ErrInfoVstrPt )
+int MediaPocsThrdAdoInptSetUseSpeexPrpocs( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t IsUseNs, int32_t NoiseSupes, int32_t IsUseDereverb, int32_t IsUseVad, int32_t VadProbStart, int32_t VadProbCntu, int32_t IsUseAgc, int32_t AgcLevel, int32_t AgcIncrement, int32_t AgcDecrement, int32_t AgcMaxGain, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	MediaPocsThrd::ThrdMsgAdoInptSetUseSpeexPrpocsNs p_ThrdMsgAdoInptSetUseSpeexPrpocsNs;
+	MediaPocsThrd::ThrdMsgAdoInptSetUseSpeexPrpocs p_ThrdMsgAdoInptSetUseSpeexPrpocs;
 
 	//判断各个变量是否正确。
 	if( MediaPocsThrdPt == NULL )
@@ -1474,10 +1589,18 @@ int MediaPocsThrdAdoInptSetUseSpeexPrpocsNs( MediaPocsThrd * MediaPocsThrdPt, in
 		goto Out;
 	}
 	
-	p_ThrdMsgAdoInptSetUseSpeexPrpocsNs.m_IsUseNs = IsUseNs;
-	p_ThrdMsgAdoInptSetUseSpeexPrpocsNs.m_NoiseSupes = NoiseSupes;
-	p_ThrdMsgAdoInptSetUseSpeexPrpocsNs.m_IsUseDereverb = IsUseDereverb;
-	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypAdoInptSetUseSpeexPrpocsNs, &p_ThrdMsgAdoInptSetUseSpeexPrpocsNs, sizeof( p_ThrdMsgAdoInptSetUseSpeexPrpocsNs ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgAdoInptSetUseSpeexPrpocs.m_IsUseNs = IsUseNs;
+	p_ThrdMsgAdoInptSetUseSpeexPrpocs.m_NoiseSupes = NoiseSupes;
+	p_ThrdMsgAdoInptSetUseSpeexPrpocs.m_IsUseDereverb = IsUseDereverb;
+	p_ThrdMsgAdoInptSetUseSpeexPrpocs.m_IsUseVad = IsUseVad;
+	p_ThrdMsgAdoInptSetUseSpeexPrpocs.m_VadProbStart = VadProbStart;
+	p_ThrdMsgAdoInptSetUseSpeexPrpocs.m_VadProbCntu = VadProbCntu;
+	p_ThrdMsgAdoInptSetUseSpeexPrpocs.m_IsUseAgc = IsUseAgc;
+	p_ThrdMsgAdoInptSetUseSpeexPrpocs.m_AgcLevel = AgcLevel;
+	p_ThrdMsgAdoInptSetUseSpeexPrpocs.m_AgcIncrement = AgcIncrement;
+	p_ThrdMsgAdoInptSetUseSpeexPrpocs.m_AgcDecrement = AgcDecrement;
+	p_ThrdMsgAdoInptSetUseSpeexPrpocs.m_AgcMaxGain = AgcMaxGain;
+	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypAdoInptSetUseSpeexPrpocs, &p_ThrdMsgAdoInptSetUseSpeexPrpocs, sizeof( p_ThrdMsgAdoInptSetUseSpeexPrpocs ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
 		goto Out;
@@ -1618,19 +1741,12 @@ int MediaPocsThrdAdoInptSetUseRNNoise( MediaPocsThrd * MediaPocsThrdPt, int IsBl
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * 函数名称：MediaPocsThrdAdoInptSetIsUseSpeexPrpocs
- * 功能说明：媒体处理线程的音频输入设置设置是否使用Speex预处理器。
+ * 函数名称：MediaPocsThrdAdoInptSetIsUseWebRtcVad
+ * 功能说明：媒体处理线程的音频输入设置是否使用WebRtc语音活动检测器。
  * 参数说明：MediaPocsThrdPt：[输入]，存放媒体处理线程的指针，不能为NULL。
              IsBlockWait：[输入]，存放是否阻塞等待，为0表示不阻塞，为非0表示要阻塞。
-             IsUseSpeexPrpocs：[输入]，存放是否使用Speex预处理器，为非0表示要使用，为0表示不使用。
-             IsUseVad：[输入]，存放是否使用语音活动检测，为非0表示要使用，为0表示不使用。
-             VadProbStart：[输入]，存放在语音活动检测时，从无语音活动到有语音活动判断百分比概率，概率越大越难判断为有语音活，取值区间为[0,100]。
-             VadProbCntu：[输入]，存放在语音活动检测时，从有语音活动到无语音活动判断百分比概率，概率越大越容易判断为无语音活动，取值区间为[0,100]。
-             IsUseAgc：[输入]，存放是否使用自动增益控制，为非0表示要使用，为0表示不使用。
-             AgcLevel：[输入]，存放在自动增益控制时，增益目标等级，目标等级越大增益越大，取值区间为[1,2147483647]。
-             AgcIncrement：[输入]，存放在自动增益控制时，每秒最大增益分贝值，分贝值越大增益越大，取值区间为[0,2147483647]。
-             AgcDecrement：[输入]，存放在自动增益控制时，每秒最大减益分贝值，分贝值越小减益越大，取值区间为[-2147483648,0]。
-             AgcMaxGain：[输入]，存放在自动增益控制时，最大增益分贝值，分贝值越大增益越大，取值区间为[0,2147483647]。
+			 IsUseWebRtcVad：[输入]，存放是否使用WebRtc语音活动检测器，为0表示不使用，为非0表示要使用。
+			 AggressivenessMode：[输入]，存放激进模式，取值区间为[0,3]，为0表示最宽松判定语音活动，为3表示最严格判定语音活动，默认为0。
              ErrInfoVstrPt：[输出]，存放错误信息动态字符串的指针，可以为NULL。
  * 返回说明：0：成功。
              非0：失败。
@@ -1638,10 +1754,10 @@ int MediaPocsThrdAdoInptSetUseRNNoise( MediaPocsThrd * MediaPocsThrdPt, int IsBl
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int MediaPocsThrdAdoInptSetIsUseSpeexPrpocs( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t IsUseSpeexPrpocs, int32_t IsUseVad, int32_t VadProbStart, int32_t VadProbCntu, int32_t IsUseAgc, int32_t AgcLevel, int32_t AgcIncrement, int32_t AgcDecrement, int32_t AgcMaxGain, Vstr * ErrInfoVstrPt )
+int MediaPocsThrdAdoInptSetIsUseWebRtcVad( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t IsUseWebRtcVad, int32_t AggressivenessMode, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	MediaPocsThrd::ThrdMsgAdoInptSetIsUseSpeexPrpocs p_ThrdMsgAdoInptSetIsUseSpeexPrpocs;
+	MediaPocsThrd::ThrdMsgAdoInptSetIsUseWebRtcVad p_ThrdMsgAdoInptSetIsUseWebRtcVad;
 
 	//判断各个变量是否正确。
 	if( MediaPocsThrdPt == NULL )
@@ -1650,16 +1766,9 @@ int MediaPocsThrdAdoInptSetIsUseSpeexPrpocs( MediaPocsThrd * MediaPocsThrdPt, in
 		goto Out;
 	}
 	
-	p_ThrdMsgAdoInptSetIsUseSpeexPrpocs.m_IsUseSpeexPrpocs = IsUseSpeexPrpocs;
-	p_ThrdMsgAdoInptSetIsUseSpeexPrpocs.m_IsUseVad = IsUseVad;
-	p_ThrdMsgAdoInptSetIsUseSpeexPrpocs.m_VadProbStart = VadProbStart;
-	p_ThrdMsgAdoInptSetIsUseSpeexPrpocs.m_VadProbCntu = VadProbCntu;
-	p_ThrdMsgAdoInptSetIsUseSpeexPrpocs.m_IsUseAgc = IsUseAgc;
-	p_ThrdMsgAdoInptSetIsUseSpeexPrpocs.m_AgcLevel = AgcLevel;
-	p_ThrdMsgAdoInptSetIsUseSpeexPrpocs.m_AgcIncrement = AgcIncrement;
-	p_ThrdMsgAdoInptSetIsUseSpeexPrpocs.m_AgcDecrement = AgcDecrement;
-	p_ThrdMsgAdoInptSetIsUseSpeexPrpocs.m_AgcMaxGain = AgcMaxGain;
-	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypAdoInptSetIsUseSpeexPrpocs, &p_ThrdMsgAdoInptSetIsUseSpeexPrpocs, sizeof( p_ThrdMsgAdoInptSetIsUseSpeexPrpocs ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgAdoInptSetIsUseWebRtcVad.m_IsUseWebRtcVad = IsUseWebRtcVad;
+	p_ThrdMsgAdoInptSetIsUseWebRtcVad.m_AggressivenessMode = AggressivenessMode;
+	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypAdoInptSetIsUseWebRtcVad, &p_ThrdMsgAdoInptSetIsUseWebRtcVad, sizeof( p_ThrdMsgAdoInptSetIsUseWebRtcVad ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
 		goto Out;
@@ -1808,7 +1917,7 @@ int MediaPocsThrdAdoInptSetUseOpusEncd( MediaPocsThrd * MediaPocsThrdPt, int IsB
  * 功能说明：媒体处理线程的音频输入设置设置是否绘制音频波形到窗口。
  * 参数说明：MediaPocsThrdPt：[输入]，存放媒体处理线程的指针，不能为NULL。
              IsBlockWait：[输入]，存放是否阻塞等待，为0表示不阻塞，为非0表示要阻塞。
-             IsDraw：[输入]，存放是否绘制音频波形到窗口，为非0表示要使用，为0表示不使用。
+             IsDraw：[输入]，存放是否绘制，为非0表示要使用，为0表示不使用。
              RsltWndHdl：[输入]，存放结果波形窗口的句柄。
              SrcWndHdl：[输入]，存放原始波形窗口的句柄。
              ErrInfoVstrPt：[输出]，存放错误信息动态字符串的指针，可以为NULL。
@@ -1841,16 +1950,8 @@ int MediaPocsThrdAdoInptSetIsDrawAdoWavfmToWnd( MediaPocsThrd * MediaPocsThrdPt,
 	}
 	
 	p_ThrdMsgAdoInptSetIsDrawAdoWavfmToWnd.m_IsDraw = IsDraw;
-	if( IsDraw != 0 )
-	{
-		p_ThrdMsgAdoInptSetIsDrawAdoWavfmToWnd.m_SrcWndHdl = SrcWndHdl;
-		p_ThrdMsgAdoInptSetIsDrawAdoWavfmToWnd.m_RsltWndHdl = RsltWndHdl;
-	}
-	else
-	{
-		p_ThrdMsgAdoInptSetIsDrawAdoWavfmToWnd.m_SrcWndHdl = NULL;
-		p_ThrdMsgAdoInptSetIsDrawAdoWavfmToWnd.m_RsltWndHdl = NULL;
-	}
+	p_ThrdMsgAdoInptSetIsDrawAdoWavfmToWnd.m_SrcWndHdl = SrcWndHdl;
+	p_ThrdMsgAdoInptSetIsDrawAdoWavfmToWnd.m_RsltWndHdl = RsltWndHdl;
 	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypAdoInptSetIsDrawAdoWavfmToWnd, &p_ThrdMsgAdoInptSetIsDrawAdoWavfmToWnd, sizeof( p_ThrdMsgAdoInptSetIsDrawAdoWavfmToWnd ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
@@ -1909,18 +2010,15 @@ int MediaPocsThrdAdoInptSetIsSaveAdoToWaveFile( MediaPocsThrd * MediaPocsThrdPt,
 	}
 	
 	p_ThrdMsgAdoInptSetIsSaveAdoToWaveFile.m_IsSave = IsSave;
-	if( IsSave != 0 )
+	if( VstrInit( &p_ThrdMsgAdoInptSetIsSaveAdoToWaveFile.m_SrcFullPathVstrPt, Utf8, , SrcFullPathVstrPt ) != 0 )
 	{
-		if( VstrInit( &p_ThrdMsgAdoInptSetIsSaveAdoToWaveFile.m_SrcFullPathVstrPt, Utf8, , SrcFullPathVstrPt ) != 0 )
-		{
-			VstrCpy( ErrInfoVstrPt, Cu8vstr( "设置原始Wave文件完整路径动态字符串失败。" ), , );
-			goto Out;
-		}
-		if( VstrInit( &p_ThrdMsgAdoInptSetIsSaveAdoToWaveFile.m_RsltFullPathVstrPt, Utf8, , RsltFullPathVstrPt ) != 0 )
-		{
-			VstrCpy( ErrInfoVstrPt, Cu8vstr( "设置结果Wave文件完整路径动态字符串失败。" ), , );
-			goto Out;
-		}
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "设置原始Wave文件完整路径动态字符串失败。" ), , );
+		goto Out;
+	}
+	if( VstrInit( &p_ThrdMsgAdoInptSetIsSaveAdoToWaveFile.m_RsltFullPathVstrPt, Utf8, , RsltFullPathVstrPt ) != 0 )
+	{
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "设置结果Wave文件完整路径动态字符串失败。" ), , );
+		goto Out;
 	}
 	p_ThrdMsgAdoInptSetIsSaveAdoToWaveFile.m_WrBufSzByt = WrBufSzByt;
 	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypAdoInptSetIsSaveAdoToWaveFile, &p_ThrdMsgAdoInptSetIsSaveAdoToWaveFile, sizeof( p_ThrdMsgAdoInptSetIsSaveAdoToWaveFile ), ErrInfoVstrPt ) != 0 )
@@ -1988,7 +2086,7 @@ int MediaPocsThrdAdoInptSetUseDvc( MediaPocsThrd * MediaPocsThrdPt, int IsBlockW
 	Out:
 	if( p_Rslt != 0 ) //如果本函数执行失败。
 	{
-
+		if( p_ThrdMsgAdoInptSetUseDvc.m_NameVstrPt != NULL ) VstrDstoy( p_ThrdMsgAdoInptSetUseDvc.m_NameVstrPt );
 	}
 	return p_Rslt;
 }
@@ -2429,13 +2527,10 @@ int MediaPocsThrdAdoOtptSetIsSaveAdoToWaveFile( MediaPocsThrd * MediaPocsThrdPt,
 	}
 	
 	p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFile.m_IsSave = IsSave;
-	if( IsSave != 0 )
+	if( VstrInit( &p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFile.m_SrcFullPathVstrPt, Utf8, , SrcFullPathVstrPt ) != 0 )
 	{
-		if( VstrInit( &p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFile.m_SrcFullPathVstrPt, Utf8, , SrcFullPathVstrPt ) != 0 )
-		{
-			VstrCpy( ErrInfoVstrPt, Cu8vstr( "设置原始Wave文件完整路径动态字符串失败。" ), , );
-			goto Out;
-		}
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "设置原始Wave文件完整路径动态字符串失败。" ), , );
+		goto Out;
 	}
 	p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFile.m_WrBufSzByt = WrBufSzByt;
 	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypAdoOtptSetIsSaveAdoToWaveFile, &p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFile, sizeof( p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFile ), ErrInfoVstrPt ) != 0 )
@@ -2501,7 +2596,7 @@ int MediaPocsThrdAdoOtptSetUseDvc( MediaPocsThrd * MediaPocsThrdPt, int IsBlockW
 	Out:
 	if( p_Rslt != 0 ) //如果本函数执行失败。
 	{
-
+		if( p_ThrdMsgAdoOtptSetUseDvc.m_NameVstrPt != NULL ) VstrDstoy( p_ThrdMsgAdoOtptSetUseDvc.m_NameVstrPt );
 	}
 	return p_Rslt;
 }
@@ -2533,6 +2628,53 @@ int MediaPocsThrdAdoOtptSetIsMute( MediaPocsThrd * MediaPocsThrdPt, int IsBlockW
 	
 	p_ThrdMsgAdoOtptSetIsMute.m_IsMute = IsMute;
 	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypAdoOtptSetIsMute, &p_ThrdMsgAdoOtptSetIsMute, sizeof( p_ThrdMsgAdoOtptSetIsMute ), ErrInfoVstrPt ) != 0 )
+	{
+		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
+		goto Out;
+	}
+
+	p_Rslt = 0; //设置本函数执行成功。
+
+	Out:
+	if( p_Rslt != 0 ) //如果本函数执行失败。
+	{
+
+	}
+	return p_Rslt;
+}
+
+/* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
+ * 函数名称：MediaPocsThrdAdoOtptSetPcmSrcFrmPocsDelay
+ * 功能说明：媒体处理线程的音频输出设置Pcm格式原始帧处理延迟。
+ * 参数说明：MediaPocsThrdPt：[输入]，存放媒体处理线程的指针，不能为NULL。
+             IsBlockWait：[输入]，存放是否阻塞等待，为0表示不阻塞，为非0表示要阻塞。
+             DelayMsec：[输入]，存放延迟，单位为毫秒，为0表示不延迟，为其他表示延迟长度。
+             ErrInfoVstrPt：[输出]，存放错误信息动态字符串的指针，可以为NULL。
+ * 返回说明：0：成功。
+             非0：失败。
+ * 线程安全：是 或 否
+ * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
+ * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
+
+int MediaPocsThrdAdoOtptSetPcmSrcFrmPocsDelay( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t DelayMsec, Vstr * ErrInfoVstrPt )
+{
+	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	MediaPocsThrd::ThrdMsgAdoOtptSetPcmSrcFrmPocsDelay p_ThrdMsgAdoOtptSetPcmSrcFrmPocsDelay;
+
+	//判断各个变量是否正确。
+	if( MediaPocsThrdPt == NULL )
+	{
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "媒体处理线程的指针不正确。" ), , );
+		goto Out;
+	}
+	if( DelayMsec < 0 )
+	{
+		VstrCpy( ErrInfoVstrPt, Cu8vstr( "Pcm格式原始帧处理延迟不正确。" ), , );
+		goto Out;
+	}
+	
+	p_ThrdMsgAdoOtptSetPcmSrcFrmPocsDelay.m_DelayMsec = DelayMsec;
+	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypAdoOtptSetPcmSrcFrmPocsDelay, &p_ThrdMsgAdoOtptSetPcmSrcFrmPocsDelay, sizeof( p_ThrdMsgAdoOtptSetPcmSrcFrmPocsDelay ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
 		goto Out;
@@ -2769,7 +2911,7 @@ int MediaPocsThrdVdoInptSetUseDvc( MediaPocsThrd * MediaPocsThrdPt, int IsBlockW
 	Out:
 	if( p_Rslt != 0 ) //如果本函数执行失败。
 	{
-
+		if( p_ThrdMsgVdoInptSetUseDvc.m_NameVstrPt != NULL ) VstrDstoy( p_ThrdMsgVdoInptSetUseDvc.m_NameVstrPt );
 	}
 	return p_Rslt;
 }
@@ -2829,10 +2971,10 @@ int MediaPocsThrdVdoInptSetIsBlack( MediaPocsThrd * MediaPocsThrdPt, int IsBlock
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int MediaPocsThrdVdoOtptAddStrm( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, uint32_t StrmIdx, Vstr * ErrInfoVstrPt )
+int MediaPocsThrdVdoOtptAddStrm( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t StrmIdx, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	MediaPocsThrd::ThrdMsgAddVdoOtptStrm p_ThrdMsgAddVdoOtptStrm;
+	MediaPocsThrd::ThrdMsgVdoOtptAddStrm p_ThrdMsgVdoOtptAddStrm;
 
 	//判断各个变量是否正确。
 	if( MediaPocsThrdPt == NULL )
@@ -2841,8 +2983,8 @@ int MediaPocsThrdVdoOtptAddStrm( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWai
 		goto Out;
 	}
 	
-	p_ThrdMsgAddVdoOtptStrm.m_StrmIdx = StrmIdx;
-	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypVdoOtptAddStrm, &p_ThrdMsgAddVdoOtptStrm, sizeof( p_ThrdMsgAddVdoOtptStrm ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgVdoOtptAddStrm.m_StrmIdx = StrmIdx;
+	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypVdoOtptAddStrm, &p_ThrdMsgVdoOtptAddStrm, sizeof( p_ThrdMsgVdoOtptAddStrm ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
 		goto Out;
@@ -2872,10 +3014,10 @@ int MediaPocsThrdVdoOtptAddStrm( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWai
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int MediaPocsThrdVdoOtptDelStrm( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int AddFirstOrLast, uint32_t StrmIdx, Vstr * ErrInfoVstrPt )
+int MediaPocsThrdVdoOtptDelStrm( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int AddFirstOrLast, int32_t StrmIdx, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	MediaPocsThrd::ThrdMsgDelVdoOtptStrm p_ThrdMsgDelVdoOtptStrm;
+	MediaPocsThrd::ThrdMsgVdoOtptDelStrm p_ThrdMsgVdoOtptDelStrm;
 
 	//判断各个变量是否正确。
 	if( MediaPocsThrdPt == NULL )
@@ -2884,8 +3026,8 @@ int MediaPocsThrdVdoOtptDelStrm( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWai
 		goto Out;
 	}
 	
-	p_ThrdMsgDelVdoOtptStrm.m_StrmIdx = StrmIdx;
-	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, AddFirstOrLast, MediaPocsThrd::ThrdMsgTypVdoOtptDelStrm, &p_ThrdMsgDelVdoOtptStrm, sizeof( p_ThrdMsgDelVdoOtptStrm ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgVdoOtptDelStrm.m_StrmIdx = StrmIdx;
+	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, AddFirstOrLast, MediaPocsThrd::ThrdMsgTypVdoOtptDelStrm, &p_ThrdMsgVdoOtptDelStrm, sizeof( p_ThrdMsgVdoOtptDelStrm ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
 		goto Out;
@@ -2915,10 +3057,10 @@ int MediaPocsThrdVdoOtptDelStrm( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWai
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int MediaPocsThrdVdoOtptSetStrm( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, uint32_t StrmIdx, HWND DspyWndHdl, Vstr * ErrInfoVstrPt )
+int MediaPocsThrdVdoOtptSetStrm( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t StrmIdx, HWND DspyWndHdl, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	MediaPocsThrd::ThrdMsgSetVdoOtptStrm p_ThrdMsgSetVdoOtptStrm;
+	MediaPocsThrd::ThrdMsgVdoOtptSetStrm p_ThrdMsgVdoOtptSetStrm;
 
 	//判断各个变量是否正确。
 	if( MediaPocsThrdPt == NULL )
@@ -2927,9 +3069,9 @@ int MediaPocsThrdVdoOtptSetStrm( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWai
 		goto Out;
 	}
 	
-	p_ThrdMsgSetVdoOtptStrm.m_StrmIdx = StrmIdx;
-	p_ThrdMsgSetVdoOtptStrm.m_DspyWndHdl = DspyWndHdl;
-	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypVdoOtptSetStrm, &p_ThrdMsgSetVdoOtptStrm, sizeof( p_ThrdMsgSetVdoOtptStrm ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgVdoOtptSetStrm.m_StrmIdx = StrmIdx;
+	p_ThrdMsgVdoOtptSetStrm.m_DspyWndHdl = DspyWndHdl;
+	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypVdoOtptSetStrm, &p_ThrdMsgVdoOtptSetStrm, sizeof( p_ThrdMsgVdoOtptSetStrm ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
 		goto Out;
@@ -2958,10 +3100,10 @@ int MediaPocsThrdVdoOtptSetStrm( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWai
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int MediaPocsThrdVdoOtptSetStrmUseYu12( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, uint32_t StrmIdx, Vstr * ErrInfoVstrPt )
+int MediaPocsThrdVdoOtptSetStrmUseYu12( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t StrmIdx, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	MediaPocsThrd::ThrdMsgSetVdoOtptStrmUseYu12 p_ThrdMsgSetVdoOtptStrmUseYu12;
+	MediaPocsThrd::ThrdMsgVdoOtptSetStrmUseYu12 p_ThrdMsgVdoOtptSetStrmUseYu12;
 
 	//判断各个变量是否正确。
 	if( MediaPocsThrdPt == NULL )
@@ -2970,8 +3112,8 @@ int MediaPocsThrdVdoOtptSetStrmUseYu12( MediaPocsThrd * MediaPocsThrdPt, int IsB
 		goto Out;
 	}
 	
-	p_ThrdMsgSetVdoOtptStrmUseYu12.m_StrmIdx = StrmIdx;
-	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypVdoOtptSetStrmUseYu12, &p_ThrdMsgSetVdoOtptStrmUseYu12, sizeof( p_ThrdMsgSetVdoOtptStrmUseYu12 ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgVdoOtptSetStrmUseYu12.m_StrmIdx = StrmIdx;
+	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypVdoOtptSetStrmUseYu12, &p_ThrdMsgVdoOtptSetStrmUseYu12, sizeof( p_ThrdMsgVdoOtptSetStrmUseYu12 ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
 		goto Out;
@@ -3001,10 +3143,10 @@ int MediaPocsThrdVdoOtptSetStrmUseYu12( MediaPocsThrd * MediaPocsThrdPt, int IsB
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int MediaPocsThrdVdoOtptSetStrmUseOpenH264Decd( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, uint32_t StrmIdx, int32_t DecdThrdNum, Vstr * ErrInfoVstrPt )
+int MediaPocsThrdVdoOtptSetStrmUseOpenH264Decd( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t StrmIdx, int32_t DecdThrdNum, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	MediaPocsThrd::ThrdMsgSetVdoOtptStrmUseOpenH264Decd p_ThrdMsgSetVdoOtptStrmUseOpenH264Decd;
+	MediaPocsThrd::ThrdMsgVdoOtptSetStrmUseOpenH264Decd p_ThrdMsgVdoOtptSetStrmUseOpenH264Decd;
 
 	//判断各个变量是否正确。
 	if( MediaPocsThrdPt == NULL )
@@ -3013,9 +3155,9 @@ int MediaPocsThrdVdoOtptSetStrmUseOpenH264Decd( MediaPocsThrd * MediaPocsThrdPt,
 		goto Out;
 	}
 	
-	p_ThrdMsgSetVdoOtptStrmUseOpenH264Decd.m_StrmIdx = StrmIdx;
-	p_ThrdMsgSetVdoOtptStrmUseOpenH264Decd.m_DecdThrdNum = DecdThrdNum;
-	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypVdoOtptSetStrmUseOpenH264Decd, &p_ThrdMsgSetVdoOtptStrmUseOpenH264Decd, sizeof( p_ThrdMsgSetVdoOtptStrmUseOpenH264Decd ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgVdoOtptSetStrmUseOpenH264Decd.m_StrmIdx = StrmIdx;
+	p_ThrdMsgVdoOtptSetStrmUseOpenH264Decd.m_DecdThrdNum = DecdThrdNum;
+	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypVdoOtptSetStrmUseOpenH264Decd, &p_ThrdMsgVdoOtptSetStrmUseOpenH264Decd, sizeof( p_ThrdMsgVdoOtptSetStrmUseOpenH264Decd ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
 		goto Out;
@@ -3045,10 +3187,10 @@ int MediaPocsThrdVdoOtptSetStrmUseOpenH264Decd( MediaPocsThrd * MediaPocsThrdPt,
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int MediaPocsThrdVdoOtptSetStrmIsBlack( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, uint32_t StrmIdx, int32_t IsBlack, Vstr * ErrInfoVstrPt )
+int MediaPocsThrdVdoOtptSetStrmIsBlack( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t StrmIdx, int32_t IsBlack, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	MediaPocsThrd::ThrdMsgSetVdoOtptStrmIsBlack p_ThrdMsgSetVdoOtptStrmIsBlack;
+	MediaPocsThrd::ThrdMsgVdoOtptSetStrmIsBlack p_ThrdMsgVdoOtptSetStrmIsBlack;
 
 	//判断各个变量是否正确。
 	if( MediaPocsThrdPt == NULL )
@@ -3057,9 +3199,9 @@ int MediaPocsThrdVdoOtptSetStrmIsBlack( MediaPocsThrd * MediaPocsThrdPt, int IsB
 		goto Out;
 	}
 	
-	p_ThrdMsgSetVdoOtptStrmIsBlack.m_StrmIdx = StrmIdx;
-	p_ThrdMsgSetVdoOtptStrmIsBlack.m_IsBlack = IsBlack;
-	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypVdoOtptSetStrmIsBlack, &p_ThrdMsgSetVdoOtptStrmIsBlack, sizeof( p_ThrdMsgSetVdoOtptStrmIsBlack ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgVdoOtptSetStrmIsBlack.m_StrmIdx = StrmIdx;
+	p_ThrdMsgVdoOtptSetStrmIsBlack.m_IsBlack = IsBlack;
+	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypVdoOtptSetStrmIsBlack, &p_ThrdMsgVdoOtptSetStrmIsBlack, sizeof( p_ThrdMsgVdoOtptSetStrmIsBlack ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
 		goto Out;
@@ -3089,10 +3231,10 @@ int MediaPocsThrdVdoOtptSetStrmIsBlack( MediaPocsThrd * MediaPocsThrdPt, int IsB
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int MediaPocsThrdVdoOtptSetStrmIsUse( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, uint32_t StrmIdx, int32_t IsUse, Vstr * ErrInfoVstrPt )
+int MediaPocsThrdVdoOtptSetStrmIsUse( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t StrmIdx, int32_t IsUse, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	MediaPocsThrd::ThrdMsgSetVdoOtptStrmIsUse p_ThrdMsgSetVdoOtptStrmIsUse;
+	MediaPocsThrd::ThrdMsgVdoOtptSetStrmIsUse p_ThrdMsgVdoOtptSetStrmIsUse;
 
 	//判断各个变量是否正确。
 	if( MediaPocsThrdPt == NULL )
@@ -3101,9 +3243,9 @@ int MediaPocsThrdVdoOtptSetStrmIsUse( MediaPocsThrd * MediaPocsThrdPt, int IsBlo
 		goto Out;
 	}
 	
-	p_ThrdMsgSetVdoOtptStrmIsUse.m_StrmIdx = StrmIdx;
-	p_ThrdMsgSetVdoOtptStrmIsUse.m_IsUse = IsUse;
-	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypVdoOtptSetStrmIsUse, &p_ThrdMsgSetVdoOtptStrmIsUse, sizeof( p_ThrdMsgSetVdoOtptStrmIsUse ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgVdoOtptSetStrmIsUse.m_StrmIdx = StrmIdx;
+	p_ThrdMsgVdoOtptSetStrmIsUse.m_IsUse = IsUse;
+	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypVdoOtptSetStrmIsUse, &p_ThrdMsgVdoOtptSetStrmIsUse, sizeof( p_ThrdMsgVdoOtptSetStrmIsUse ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
 		goto Out;
@@ -3168,12 +3310,12 @@ int MediaPocsThrdSetIsUseAdoVdoInptOtpt( MediaPocsThrd * MediaPocsThrdPt, int Is
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * 函数名称：MediaPocsThrdSetIsPrintLogShowToast
- * 功能说明：媒体处理线程的设置是否打印Log日志、显示Toast。
+ * 函数名称：MediaPocsThrdSetIsPrintLogShowLogShowToast
+ * 功能说明：媒体处理线程的设置是否打印日志、显示日志、显示Toast。
  * 参数说明：MediaPocsThrdPt：[输入]，存放媒体处理线程的指针，不能为NULL。
-             IsPrintLog：[输入]，存放是否打印Log日志，为非0表示要打印，为0表示不打印。
+             IsBlockWait：[输入]，存放是否阻塞等待，为0表示不阻塞，为非0表示要阻塞。
+             IsShowLog：[输入]，存放是否显示日志，为非0表示要显示，为0表示不显示。
              IsShowToast：[输入]，存放是否显示Toast，为非0表示要显示，为0表示不显示。
-             ShowToastWndHdl：[输入]，存放显示Toast窗口的句柄，为NULL表示桌面窗口。
              ErrInfoVstrPt：[输出]，存放错误信息动态字符串的指针，可以为NULL。
  * 返回说明：0：成功。
              非0：失败。
@@ -3181,9 +3323,10 @@ int MediaPocsThrdSetIsUseAdoVdoInptOtpt( MediaPocsThrd * MediaPocsThrdPt, int Is
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int MediaPocsThrdSetIsPrintLogShowToast( MediaPocsThrd * MediaPocsThrdPt, int32_t IsPrintLog, int32_t IsShowToast, HWND ShowToastWndHdl, Vstr * ErrInfoVstrPt )
+int MediaPocsThrdSetIsPrintLogShowLogShowToast( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t IsPrintLog, int32_t IsShowLog, int32_t IsShowToast, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
+	MediaPocsThrd::ThrdMsgSetIsPrintLogShowLogShowToast p_ThrdMsgSetIsPrintLogShowLogShowToast;
 
 	//判断各个变量是否正确。
 	if( MediaPocsThrdPt == NULL )
@@ -3192,9 +3335,14 @@ int MediaPocsThrdSetIsPrintLogShowToast( MediaPocsThrd * MediaPocsThrdPt, int32_
 		goto Out;
 	}
 
-	MediaPocsThrdPt->m_IsPrintLog = IsPrintLog;
-	MediaPocsThrdPt->m_IsShowToast = IsShowToast;
-	MediaPocsThrdPt->m_ShowToastWndHdl = ShowToastWndHdl;
+	p_ThrdMsgSetIsPrintLogShowLogShowToast.m_IsPrintLog = IsPrintLog;
+	p_ThrdMsgSetIsPrintLogShowLogShowToast.m_IsShowLog = IsShowLog;
+	p_ThrdMsgSetIsPrintLogShowLogShowToast.m_IsShowToast = IsShowToast;
+	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypSetIsPrintLogShowLogShowToast, &p_ThrdMsgSetIsPrintLogShowLogShowToast, sizeof( p_ThrdMsgSetIsPrintLogShowLogShowToast ), ErrInfoVstrPt ) != 0 )
+	{
+		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
+		goto Out;
+	}
 
 	p_Rslt = 0; //设置本函数执行成功。
 
@@ -3207,13 +3355,11 @@ int MediaPocsThrdSetIsPrintLogShowToast( MediaPocsThrd * MediaPocsThrdPt, int32_
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * 函数名称：MediaPocsThrdSetIsUsePrvntSysSleep
- * 功能说明：媒体处理线程的设置是否使用阻止系统睡眠。
+ * 函数名称：MediaPocsThrdSetIsUseWakeLock
+ * 功能说明：媒体处理线程的设置是否使用唤醒锁。
  * 参数说明：MediaPocsThrdPt：[输入]，存放媒体处理线程的指针，不能为NULL。
              IsBlockWait：[输入]，存放是否阻塞等待，为0表示不阻塞，为非0表示要阻塞。
-             IsPrintLog：[输入]，存放是否打印Log日志，为非0表示要打印，为0表示不打印。
-             IsShowToast：[输入]，存放是否显示Toast，为非0表示要显示，为0表示不显示。
-             ShowToastWndHdl：[输入]，存放显示Toast窗口的句柄，为NULL表示桌面窗口。
+             IsUseWakeLock：[输入]，存放是否使用唤醒锁，为非0表示要使用，为0表示不使用。
              ErrInfoVstrPt：[输出]，存放错误信息动态字符串的指针，可以为NULL。
  * 返回说明：0：成功。
              非0：失败。
@@ -3221,10 +3367,10 @@ int MediaPocsThrdSetIsPrintLogShowToast( MediaPocsThrd * MediaPocsThrdPt, int32_
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int MediaPocsThrdSetIsUsePrvntSysSleep( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t IsUsePrvntSysSleep, Vstr * ErrInfoVstrPt )
+int MediaPocsThrdSetIsUseWakeLock( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int32_t IsUseWakeLock, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
-	MediaPocsThrd::ThrdMsgSetIsUsePrvntSysSleep p_ThrdMsgSetIsUsePrvntSysSleep;
+	MediaPocsThrd::ThrdMsgSetIsUseWakeLock p_ThrdMsgSetIsUseWakeLock;
 
 	//判断各个变量是否正确。
 	if( MediaPocsThrdPt == NULL )
@@ -3233,8 +3379,8 @@ int MediaPocsThrdSetIsUsePrvntSysSleep( MediaPocsThrd * MediaPocsThrdPt, int IsB
 		goto Out;
 	}
 
-	p_ThrdMsgSetIsUsePrvntSysSleep.m_IsUsePrvntSysSleep = IsUsePrvntSysSleep;
-	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypSetIsUsePrvntSysSleep, &p_ThrdMsgSetIsUsePrvntSysSleep, sizeof( p_ThrdMsgSetIsUsePrvntSysSleep ), ErrInfoVstrPt ) != 0 )
+	p_ThrdMsgSetIsUseWakeLock.m_IsUseWakeLock = IsUseWakeLock;
+	if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypSetIsUseWakeLock, &p_ThrdMsgSetIsUseWakeLock, sizeof( p_ThrdMsgSetIsUseWakeLock ), ErrInfoVstrPt ) != 0 )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
 		goto Out;
@@ -3370,10 +3516,10 @@ int MediaPocsThrdSaveStsToTxtFile( MediaPocsThrd * MediaPocsThrdPt, int IsBlockW
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * 函数名称：MediaPocsThrdPrvntSysSleepInitOrDstoy
- * 功能说明：媒体处理线程的阻止系统睡眠初始化或销毁。
+ * 函数名称：MediaPocsThrdWakeLockInitOrDstoy
+ * 功能说明：媒体处理线程的唤醒锁初始化或销毁。
  * 参数说明：MediaPocsThrdPt：[输入]，存放媒体处理线程的指针，不能为NULL。
-             IsUsePrvntSysSleep：[输入]，存放是否使用阻止系统睡眠，为非0表示要使用，为0表示不使用。
+             IsUseWakeLock：[输入]，存放是否使用唤醒锁，为非0表示要使用，为0表示不使用。
              ErrInfoVstrPt：[输出]，存放错误信息动态字符串的指针，可以为NULL。
  * 返回说明：0：成功。
              非0：失败。
@@ -3381,17 +3527,20 @@ int MediaPocsThrdSaveStsToTxtFile( MediaPocsThrd * MediaPocsThrdPt, int IsBlockW
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-void MediaPocsThrdPrvntSysSleepInitOrDstoy( MediaPocsThrd * MediaPocsThrdPt, int32_t IsInitPrvntSysSleep )
+void MediaPocsThrdWakeLockInitOrDstoy( MediaPocsThrd * MediaPocsThrdPt, int32_t IsInitWakeLock )
 {
-	if( IsInitPrvntSysSleep != 0 ) //如果要初始化阻止系统睡眠。
+	if( IsInitWakeLock != 0 ) //如果要初始化唤醒锁。
 	{
 		SetThreadExecutionState( ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED | ES_AWAYMODE_REQUIRED );
-		if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：初始化阻止系统睡眠成功。" ) );
+		if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：初始化阻止系统睡眠唤醒锁成功。" ) );
 	}
-	else //如果要销毁阻止系统睡眠。
+	else //如果要销毁唤醒锁。
 	{
-		SetThreadExecutionState( ES_CONTINUOUS );
-		if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：销毁阻止系统睡眠成功。" ) );
+		if( ( SetThreadExecutionState( 0 ) & ( ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED | ES_AWAYMODE_REQUIRED ) ) != 0 )
+		{
+			SetThreadExecutionState( ES_CONTINUOUS );
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：销毁阻止系统睡眠唤醒锁成功。" ) );
+		}
 	}
 }
 
@@ -3424,10 +3573,10 @@ int MediaPocsThrdStart( MediaPocsThrd * MediaPocsThrdPt, Vstr * ErrInfoVstrPt )
 
 	if( ThrdInit( &MediaPocsThrdPt->m_Thrd.m_ThrdInfoPt, ( LPTHREAD_START_ROUTINE )MediaPocsThrdRun, MediaPocsThrdPt, MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
 	{
-		if( MediaPocsThrdPt->m_IsPrintLog != NULL ) LOGFE( Cu8vstr( "媒体处理线程：初始化媒体处理线程失败。原因：%vs" ), MediaPocsThrdPt->m_ErrInfoVstrPt );
+		if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：初始化媒体处理线程失败。原因：%vs" ), MediaPocsThrdPt->m_ErrInfoVstrPt );
 		goto Out;
 	}
-	if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：初始化媒体处理线程成功。" ) );
+	if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：初始化媒体处理线程成功。" ) );
 
 	p_Rslt = 0; //设置本函数执行成功。
 
@@ -3444,7 +3593,6 @@ int MediaPocsThrdStart( MediaPocsThrd * MediaPocsThrdPt, Vstr * ErrInfoVstrPt )
 * 功能说明：媒体处理线程请求退出。
 * 参数说明：MediaPocsThrdPt：[输入]，存放媒体处理线程的指针，不能为NULL。
 			IsBlockWait：[输入]，存放是否阻塞等待，为0表示不阻塞，为非0表示要阻塞。
-			ExitFlag：[输入]，存放退出标记，为0表示保持运行，为1表示请求退出，为2表示请求重启，为3表示请求重启但不执行用户定义的UserInit初始化函数和UserDstoy销毁函数。
             ErrInfoVstrPt：[输出]，存放错误信息动态字符串的指针，可以为NULL。
 * 返回说明：0：成功。
 			非0：失败。
@@ -3452,7 +3600,7 @@ int MediaPocsThrdStart( MediaPocsThrd * MediaPocsThrdPt, Vstr * ErrInfoVstrPt )
 * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
 * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-int MediaPocsThrdRqirExit( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int ExitFlag, Vstr * ErrInfoVstrPt )
+int MediaPocsThrdRqirExit( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt )
 {
 	int p_Rslt = -1; //存放本函数执行结果，为0表示成功，为非0表示失败。
 	MediaPocsThrd::ThrdMsgRqirExit p_ThrdMsgRqirExit;
@@ -3463,13 +3611,7 @@ int MediaPocsThrdRqirExit( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, int
 		VstrCpy( ErrInfoVstrPt, Cu8vstr( "媒体处理线程的指针不正确。" ), , );
 		goto Out;
 	}
-	if( ( ExitFlag < 0 ) || ( ExitFlag > 3 ) )
-	{
-		VstrCpy( ErrInfoVstrPt, Cu8vstr( "退出标记不正确。" ), , );
-		goto Out;
-	}
 	
-	p_ThrdMsgRqirExit.m_ExitFlag = ExitFlag;
 	if( ( MediaPocsThrdPt->m_Thrd.m_ThrdInfoPt != NULL ) && ( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, IsBlockWait, 1, MediaPocsThrd::ThrdMsgTypRqirExit, &p_ThrdMsgRqirExit, sizeof( p_ThrdMsgRqirExit ), ErrInfoVstrPt ) != 0 ) )
 	{
 		VstrIns( ErrInfoVstrPt, 0, Cu8vstr( "发送线程消息失败。原因：" ) );
@@ -3529,8 +3671,8 @@ int MediaPocsThrdSendUserMsg( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, 
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
- * 函数名称：MediaPocsThrdSetIsCanUseAec
- * 功能说明：媒体处理线程设置是否可以使用声学回音消除器。
+ * 函数名称：MediaPocsThrdUpdtAecParm
+ * 功能说明：媒体处理线程更新声学回音消除器参数。需要在音频输入输出设备初始化后才能调用，因为要读取音频输入输出设备缓冲区的大小。
  * 参数说明：参数1名称：[输入|输出|输入&输出]，存放此参数的使用说明。
              参数2名称：[输入|输出|输入&输出]，存放此参数的使用说明。
              ……
@@ -3542,41 +3684,144 @@ int MediaPocsThrdSendUserMsg( MediaPocsThrd * MediaPocsThrdPt, int IsBlockWait, 
  * 调用样例：填写调用此函数的样例，并解释函数参数和返回值。
  * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * */
 
-void MediaPocsThrdSetIsCanUseAec( MediaPocsThrd * MediaPocsThrdPt )
+void MediaPocsThrdUpdtAecParm( MediaPocsThrd * MediaPocsThrdPt )
 {
 	if( MediaPocsThrdPt->m_AdoInpt.m_UseWhatAec != 0 ) //如果要使用声学回音消除器。
 	{
 		if( MediaPocsThrdPt->m_AdoInpt.m_IsUse == 0 )
 		{
-			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：因为不使用音频输入，所以不可以使用声学回音消除器。" ) );
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：因为不使用音频输入，所以不可以使用声学回音消除器。" ) );
 			MediaPocsThrdPt->m_AdoInpt.m_IsCanUseAec = 0;
 		}
 		else if( MediaPocsThrdPt->m_AdoOtpt.m_IsUse == 0 )
 		{
-			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：因为不使用音频输出，所以不可以使用声学回音消除器。" ) );
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：因为不使用音频输出，所以不可以使用声学回音消除器。" ) );
 			MediaPocsThrdPt->m_AdoInpt.m_IsCanUseAec = 0;
 		}
 		else if( MediaPocsThrdPt->m_AdoInpt.m_SmplRate != MediaPocsThrdPt->m_AdoOtpt.m_SmplRate )
 		{
-			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：因为音频输入的采样频率与音频输出不一致，所以不可以使用声学回音消除器。" ) );
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：因为音频输入的采样频率与音频输出不一致，所以不可以使用声学回音消除器。" ) );
 			MediaPocsThrdPt->m_AdoInpt.m_IsCanUseAec = 0;
 		}
 		else if( ( MediaPocsThrdPt->m_AdoInpt.m_FrmLenMsec != MediaPocsThrdPt->m_AdoOtpt.m_FrmLenMsec ) || ( MediaPocsThrdPt->m_AdoInpt.m_FrmLenUnit != MediaPocsThrdPt->m_AdoOtpt.m_FrmLenUnit ) )
 		{
-			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：因为音频输入帧的长度与音频输出不一致，所以不可以使用声学回音消除器。" ) );
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：因为音频输入帧的长度与音频输出不一致，所以不可以使用声学回音消除器。" ) );
 			MediaPocsThrdPt->m_AdoInpt.m_IsCanUseAec = 0;
 		}
 		else
 		{
-			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：因为要使用声学回音消除器，所以可以使用声学回音消除器。" ) );
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：因为要使用声学回音消除器，所以可以使用声学回音消除器。" ) );
 			MediaPocsThrdPt->m_AdoInpt.m_IsCanUseAec = 1;
 		}
 	}
 	else //如果不使用声学回音消除器。
 	{
-		if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：因为不使用声学回音消除器，所以不可以使用声学回音消除器。" ) );
+		if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：因为不使用声学回音消除器，所以不可以使用声学回音消除器。" ) );
 		MediaPocsThrdPt->m_AdoInpt.m_IsCanUseAec = 0;
 	}
+
+	if( MediaPocsThrdPt->m_AdoInpt.m_IsCanUseAec != 0 ) //如果可以使用声学回音消除器，就自适应计算回音延迟，并设置到声学回音消除器。
+	{
+		int32_t p_AdoInptDelay; //存放音频输入延迟。
+		int32_t p_AdoOtptDelay; //存放音频输出延迟。
+		int32_t p_Delay; //存放回音延迟，单位为毫秒。
+		int32_t p_TmpInt32;
+
+		//计算音频输入的延迟。
+		p_AdoInptDelay = /*MediaPocsThrdPt->m_AdoInpt.m_Dvc.m_BufSzUnit * 1000 / MediaPocsThrdPt->m_AdoInpt.m_Dvc.m_WaveFmtExPt->nSamplesPerSec*/10; //音频输入延迟固定为10毫秒。因为使用第二种系统自带的声学回音消除器、噪音抑制器和自动增益控制器时无法获取缓冲区的大小，且音频输入设备的缓冲区不是在全部填满时才开始取出，而是在每填满10ms时就可以取出。
+		if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入延迟 %z32d 毫秒。" ), p_AdoInptDelay );
+
+		//计算音频输出的延迟。
+		p_AdoOtptDelay = MediaPocsThrdPt->m_AdoOtpt.m_Dvc.m_BufSzUnit * 1000 / MediaPocsThrdPt->m_AdoOtpt.m_Dvc.m_WaveFmtExPt->nSamplesPerSec;
+		if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输出延迟 %z32d 毫秒。" ), p_AdoOtptDelay );
+
+		//计算回音延迟。
+		p_Delay = p_AdoInptDelay + p_AdoOtptDelay;
+		if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：回音延迟 %z32d 毫秒。" ), p_Delay );
+
+		#if IsIcludWebRtc
+		if( ( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAecm.m_Pt != NULL ) && ( WebRtcAecmGetDelay( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAecm.m_Pt, &p_TmpInt32 ) == 0 ) ) //如果要使用WebRtc定点版声学回音消除器。
+		{
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：当前WebRtc定点版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
+			if( p_TmpInt32 == 0 ) //如果需要自适应设置回音延迟。
+			{
+				WebRtcAecmSetDelay( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAecm.m_Pt, p_Delay / 2 ); //WebRtc定点版声学回音消除器的回音延迟应为实际回音延迟的二分之一，这样效果最好。
+				WebRtcAecmGetDelay( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAecm.m_Pt, &p_TmpInt32 );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：自适应设置WebRtc定点版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
+			}
+		}
+		if( ( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_Pt != NULL ) && ( WebRtcAecGetDelay( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_Pt, &p_TmpInt32 ) == 0 ) ) //如果要使用WebRtc浮点版声学回音消除器。
+		{
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：当前WebRtc浮点版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
+			if( p_TmpInt32 == 0 ) //如果需要自适应设置回音延迟。
+			{
+				if( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_IsUseDelayAgstcMode == 0 ) //如果WebRtc浮点版声学回音消除器不使用回音延迟不可知模式。
+				{
+					WebRtcAecSetDelay( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_Pt, p_Delay );
+					WebRtcAecGetDelay( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_Pt, &p_TmpInt32 );
+				}
+				else //如果WebRtc浮点版声学回音消除器要使用回音延迟不可知模式。
+				{
+					WebRtcAecSetDelay( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_Pt, 20 );
+					WebRtcAecGetDelay( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_Pt, &p_TmpInt32 );
+				}
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：自适应设置WebRtc浮点版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
+			}
+		}
+		#endif
+		#if IsIcludWebRtc3
+		if( ( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec3.m_Pt != NULL ) && ( WebRtcAec3GetDelay( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec3.m_Pt, &p_TmpInt32 ) == 0 ) ) //如果要使用WebRtc第三版声学回音消除器。
+		{
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：当前WebRtc第三版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
+			if( p_TmpInt32 == 0 ) //如果需要自适应设置回音延迟。
+			{
+				WebRtcAec3SetDelay( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec3.m_Pt, p_Delay );
+				WebRtcAec3GetDelay( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec3.m_Pt, &p_TmpInt32 );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：自适应设置WebRtc第三版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
+			}
+		}
+		#endif
+		#if IsIcludSpeexWebRtcAec
+		if( ( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt != NULL ) && ( SpeexWebRtcAecGetWebRtcAecmDelay( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, &p_TmpInt32 ) == 0 ) ) //如果要使用SpeexWebRtc三重声学回音消除器。
+		{
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：当前SpeexWebRtc三重声学回音消除器的WebRtc定点版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
+			if( p_TmpInt32 == 0 ) //如果需要自适应设置回音延迟。
+			{
+				SpeexWebRtcAecSetWebRtcAecmDelay( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, p_Delay / 2 ); //设置WebRtc定点版声学回音消除器的回音延迟为实际回音延迟的二分之一，这样效果最好。
+				SpeexWebRtcAecGetWebRtcAecmDelay( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, &p_TmpInt32 );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：自适应设置SpeexWebRtc三重声学回音消除器的WebRtc定点版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
+			}
+		}
+		if( ( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt != NULL ) && ( SpeexWebRtcAecGetWebRtcAecDelay( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, &p_TmpInt32 ) == 0 ) ) //如果要使用SpeexWebRtc三重声学回音消除器。
+		{
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：当前SpeexWebRtc三重声学回音消除器的WebRtc浮点版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
+			if( p_TmpInt32 == 0 ) //如果需要自适应设置回音延迟。
+			{
+				if( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_WebRtcAecIsUseDelayAgstcMode == 0 ) //如果SpeexWebRtc三重声学回音消除器的WebRtc浮点版声学回音消除器不使用回音延迟不可知模式。
+				{
+					SpeexWebRtcAecSetWebRtcAecDelay( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, p_Delay );
+					SpeexWebRtcAecGetWebRtcAecDelay( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, &p_TmpInt32 );
+				}
+				else //如果SpeexWebRtc三重声学回音消除器的WebRtc浮点版声学回音消除器要使用回音延迟不可知模式。
+				{
+					SpeexWebRtcAecSetWebRtcAecDelay( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, 20 );
+					SpeexWebRtcAecGetWebRtcAecDelay( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, &p_TmpInt32 );
+				}
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：自适应设置SpeexWebRtc三重声学回音消除器的WebRtc浮点版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
+			}
+		}
+		if( ( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt != NULL ) && ( SpeexWebRtcAecGetWebRtcAec3Delay( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, &p_TmpInt32 ) == 0 ) ) //如果要使用SpeexWebRtc三重声学回音消除器。
+		{
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：当前SpeexWebRtc三重声学回音消除器的WebRtc第三版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
+			if( p_TmpInt32 == 0 ) //如果需要自适应设置回音延迟。
+			{
+				SpeexWebRtcAecSetWebRtcAec3Delay( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, p_Delay );
+				SpeexWebRtcAecGetWebRtcAec3Delay( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, &p_TmpInt32 );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：自适应设置SpeexWebRtc三重声学回音消除器的WebRtc第三版声学回音消除器的回音延迟为 %z32d 毫秒。" ), p_TmpInt32 );
+			}
+		}
+		#endif
+	} //自适应设置回音延迟完毕。
 }
 
 /* * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
@@ -3622,7 +3867,7 @@ int MediaPocsThrdAdoVdoInptOtptAviFileWriterInit( MediaPocsThrd * MediaPocsThrdP
 			MediaPocsThrdPt->m_AdoVdoInptOtptAviFile.m_VdoOtptEncdSrcStrmIdxMapPt = new std::map< uint32_t, uint32_t >;
 			if( MediaPocsThrdPt->m_AdoVdoInptOtptAviFile.m_VdoOtptEncdSrcStrmIdxMapPt == NULL )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：初始化音视频输入输出Avi文件视频输出已编码格式原始流索引映射失败。原因：内存不足。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：初始化音视频输入输出Avi文件视频输出已编码格式原始流索引映射失败。原因：内存不足。" ) );
 				goto Out;
 			}
 		}
@@ -3778,7 +4023,7 @@ int MediaPocsThrdTmpVarInit( MediaPocsThrd * MediaPocsThrdPt )
 			MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt = ( int16_t * )malloc( MediaPocsThrdPt->m_AdoInpt.m_FrmLenByt );
 			if( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt == NULL )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：创建音频输入Pcm格式结果帧内存块失败。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：创建音频输入Pcm格式结果帧内存块失败。" ) );
 				goto Out;
 			}
 		}
@@ -3792,7 +4037,7 @@ int MediaPocsThrdTmpVarInit( MediaPocsThrd * MediaPocsThrdPt )
 			MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt = ( int16_t * )malloc( MediaPocsThrdPt->m_AdoInpt.m_FrmLenByt );
 			if( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt == NULL )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：创建音频输入Pcm格式临时帧内存块失败。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：创建音频输入Pcm格式临时帧内存块失败。" ) );
 				goto Out;
 			}
 		}
@@ -3810,7 +4055,7 @@ int MediaPocsThrdTmpVarInit( MediaPocsThrd * MediaPocsThrdPt )
 				MediaPocsThrdPt->m_Thrd.m_AdoInptEncdRsltFrmPt = ( uint8_t * )malloc( MediaPocsThrdPt->m_AdoInpt.m_FrmLenByt );
 				if( MediaPocsThrdPt->m_Thrd.m_AdoInptEncdRsltFrmPt == NULL )
 				{
-					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：创建音频输入已编码格式结果帧内存块失败。" ) );
+					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：创建音频输入已编码格式结果帧内存块失败。" ) );
 					goto Out;
 				}
 			}
@@ -3863,7 +4108,7 @@ int MediaPocsThrdTmpVarInit( MediaPocsThrd * MediaPocsThrdPt )
 	}
 	MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt = NULL;
 	MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt = NULL;
-	if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：初始化媒体处理线程临时变量成功。" ) );
+	if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：初始化媒体处理线程临时变量成功。" ) );
 
 	p_Rslt = 0; //设置本函数执行成功。
 
@@ -3922,7 +4167,7 @@ void MediaPocsThrdTmpVarDstoy( MediaPocsThrd * MediaPocsThrdPt )
 		MediaPocsThrdPt->m_Thrd.m_AdoInptEncdRsltFrmIsNeedTrans = 0;
 		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt = NULL;
 		MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt = NULL;
-		if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：销毁媒体处理线程临时变量成功。" ) );
+		if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：销毁媒体处理线程临时变量成功。" ) );
 	}
 }
 
@@ -3944,7 +4189,6 @@ int MediaPocsThrdAdoVdoInptOtptInit( MediaPocsThrd * MediaPocsThrdPt )
 	{
 		if( MediaPocsThrdPt->m_AdoOtpt.m_IsInit == 0 ) //如果未初始化音频输出。
 		{
-			MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
 			if( AdoOtptInit( &MediaPocsThrdPt->m_AdoOtpt ) != 0 ) goto Out;
 			MediaPocsThrdPt->m_AdoOtpt.m_IsInit = 1; //设置已初始化音频输出。
 			if( MediaPocsThrdPt->m_AdoInpt.m_IsUse == 0 ) //如果不使用音频输入。
@@ -3959,7 +4203,6 @@ int MediaPocsThrdAdoVdoInptOtptInit( MediaPocsThrd * MediaPocsThrdPt )
 				if( MediaPocsThrdPt->m_AdoInpt.m_IsInit == 0 ) //如果未初始化音频输入。
 				{
 					AdoOtptDvcAndThrdDstoy( &MediaPocsThrdPt->m_AdoOtpt ); //销毁并初始化音频输出设备和线程，因为要音频输入线程去开始音频输出线程。
-					MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
 					if( AdoOtptDvcAndThrdInit( &MediaPocsThrdPt->m_AdoOtpt ) != 0 ) goto Out;
 				} //如果音频输入已初始化，表示音频输入输出都已初始化，无需再销毁并初始化。
 			}
@@ -3978,7 +4221,6 @@ int MediaPocsThrdAdoVdoInptOtptInit( MediaPocsThrd * MediaPocsThrdPt )
 	{
 		if( MediaPocsThrdPt->m_AdoInpt.m_IsInit == 0 ) //如果未初始化音频输入。
 		{
-			MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
 			if( AdoInptInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out; //在音频输出初始化后再初始化音频输入，因为要音频输入线程去开始音频输出线程。
 			MediaPocsThrdPt->m_AdoInpt.m_IsInit = 1; //设置已初始化音频输入。
 			MediaPocsThrdTmpVarInit( MediaPocsThrdPt );
@@ -3989,12 +4231,8 @@ int MediaPocsThrdAdoVdoInptOtptInit( MediaPocsThrd * MediaPocsThrdPt )
 			{
 				if( MediaPocsThrdPt->m_AdoOtpt.m_Thrd.m_ThrdIsStart == 0 ) //如果音频输出线程未开始。
 				{
-					if( MediaPocsThrdPt->m_AdoInpt.m_Thrd.m_IsStartAdoOtptThrd != 0 ) //如果音频输入线程已开始音频输出线程。
-					{
-						AdoInptDvcAndThrdDstoy( &MediaPocsThrdPt->m_AdoInpt ); //销毁并初始化音频输入设备和线程，因为要音频输入线程去开始音频输出线程。
-						MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
-						if( AdoInptDvcAndThrdInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-					} //如果音频输入线程未开始音频输出线程，就不用管，等一会音频输入线程就会开始音频输出线程。
+					AdoInptDvcAndThrdDstoy( &MediaPocsThrdPt->m_AdoInpt ); //销毁并初始化音频输入设备和线程，因为要音频输入线程去开始音频输出线程。
+					if( AdoInptDvcAndThrdInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
 				} //如果音频输出线程已开始，表示音频输入输出都已初始化，无需再销毁并初始化。
 			}
 			else //如果不使用音频输出。
@@ -4002,12 +4240,7 @@ int MediaPocsThrdAdoVdoInptOtptInit( MediaPocsThrd * MediaPocsThrdPt )
 				if( ( MediaPocsThrdPt->m_AdoInpt.m_Dvc.m_SecondSystemAecNsAgcMediaObjPt != NULL ) ) //如果要使用第二种系统自带的声学回音消除器、噪音抑制器和自动增益控制器。
 				{
 					AdoInptDvcAndThrdDstoy( &MediaPocsThrdPt->m_AdoInpt ); //销毁并初始化音频输入设备和线程，因为第二种系统自带的声学回音消除器、噪音抑制器和自动增益控制器没有音频输出无法工作。
-					MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
 					if( AdoInptDvcAndThrdInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-				}
-				else
-				{
-					MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
 				}
 			}
 		}
@@ -4018,10 +4251,11 @@ int MediaPocsThrdAdoVdoInptOtptInit( MediaPocsThrd * MediaPocsThrdPt )
 		{
 			AdoInptDstoy( &MediaPocsThrdPt->m_AdoInpt );
 			MediaPocsThrdPt->m_AdoInpt.m_IsInit = 0; //设置未初始化音频输入。
-			MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
 			MediaPocsThrdTmpVarInit( MediaPocsThrdPt );
 		}
 	}
+
+	MediaPocsThrdUpdtAecParm( MediaPocsThrdPt ); //更新声学回音消除器参数。
 
 	if( MediaPocsThrdPt->m_VdoInpt.m_IsUse != 0 ) //如果要使用视频输入。
 	{
@@ -4149,13 +4383,13 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 
 			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
 			{
-				MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
 				if( MediaPocsThrdPt->m_AdoOtpt.m_IsInit != 0 )
 				{
 					if( AdoOtptDvcAndThrdInit( &MediaPocsThrdPt->m_AdoOtpt ) != 0 ) goto Out;
 				}
 				if( AdoInptInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
 				if( MediaPocsThrdTmpVarInit( MediaPocsThrdPt ) != 0 ) goto Out;
+				MediaPocsThrdUpdtAecParm( MediaPocsThrdPt ); //更新声学回音消除器参数。
 			}
 			break;
 		}
@@ -4181,6 +4415,19 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			}
 			break;
 		}
+		case MediaPocsThrd::ThrdMsgTypAdoInptSetIsUseWebRtcAgc:
+		{
+			MediaPocsThrd::ThrdMsgAdoInptSetIsUseWebRtcAgc * p_ThrdMsgAdoInptSetIsUseWebRtcAgcPt = ( MediaPocsThrd::ThrdMsgAdoInptSetIsUseWebRtcAgc * )MsgParmPt;
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) AdoInptWebRtcAgcDstoy( &MediaPocsThrdPt->m_AdoInpt );
+
+			MediaPocsThrdPt->m_AdoInpt.m_WebRtcAgc.m_IsUseWebRtcAgc = p_ThrdMsgAdoInptSetIsUseWebRtcAgcPt->m_IsUseWebRtcAgc;
+			MediaPocsThrdPt->m_AdoInpt.m_WebRtcAgc.m_TargetLevelDbfs = p_ThrdMsgAdoInptSetIsUseWebRtcAgcPt->m_TargetLevelDbfs;
+			MediaPocsThrdPt->m_AdoInpt.m_WebRtcAgc.m_CompressionGainDb = p_ThrdMsgAdoInptSetIsUseWebRtcAgcPt->m_CompressionGainDb;
+			MediaPocsThrdPt->m_AdoInpt.m_WebRtcAgc.m_IsUseLimiter = p_ThrdMsgAdoInptSetIsUseWebRtcAgcPt->m_IsUseLimiter;
+
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) if( AdoInptWebRtcAgcInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
+			break;
+		}
 		case MediaPocsThrd::ThrdMsgTypAdoInptSetUseNoAec:
 		{
 			MediaPocsThrd::ThrdMsgAdoInptSetUseNoAec * p_ThrdMsgAdoInptSetUseNoAecPt = ( MediaPocsThrd::ThrdMsgAdoInptSetUseNoAec * )MsgParmPt;
@@ -4191,7 +4438,7 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
 			{
 				if( AdoInptAecInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-				MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
+				MediaPocsThrdUpdtAecParm( MediaPocsThrdPt ); //更新声学回音消除器参数。
 			}
 			break;
 		}
@@ -4211,7 +4458,7 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
 			{
 				if( AdoInptAecInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-				MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
+				MediaPocsThrdUpdtAecParm( MediaPocsThrdPt ); //更新声学回音消除器参数。
 			}
 			break;
 		}
@@ -4228,7 +4475,7 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
 			{
 				if( AdoInptAecInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-				MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
+				MediaPocsThrdUpdtAecParm( MediaPocsThrdPt ); //更新声学回音消除器参数。
 			}
 			break;
 		}
@@ -4248,7 +4495,7 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
 			{
 				if( AdoInptAecInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-				MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
+				MediaPocsThrdUpdtAecParm( MediaPocsThrdPt ); //更新声学回音消除器参数。
 			}
 			break;
 		}
@@ -4263,7 +4510,7 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
 			{
 				if( AdoInptAecInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-				MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
+				MediaPocsThrdUpdtAecParm( MediaPocsThrdPt ); //更新声学回音消除器参数。
 			}
 			break;
 		}
@@ -4296,125 +4543,82 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
 			{
 				if( AdoInptAecInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-				MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
+				MediaPocsThrdUpdtAecParm( MediaPocsThrdPt ); //更新声学回音消除器参数。
 			}
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypAdoInptSetUseNoNs:
 		{
 			MediaPocsThrd::ThrdMsgAdoInptSetUseNoNs * p_ThrdMsgAdoInptSetUseNoNsPt = ( MediaPocsThrd::ThrdMsgAdoInptSetUseNoNs * )MsgParmPt;
-			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
-			{
-				AdoInptNsDstoy( &MediaPocsThrdPt->m_AdoInpt );
-				AdoInptSpeexPrpocsDstoy( &MediaPocsThrdPt->m_AdoInpt );
-			}
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) AdoInptNsDstoy( &MediaPocsThrdPt->m_AdoInpt );
 
 			MediaPocsThrdPt->m_AdoInpt.m_UseWhatNs = 0;
 
-			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
-			{
-				if( AdoInptNsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-				if( AdoInptSpeexPrpocsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-			}
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) if( AdoInptNsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
 			break;
 		}
-		case MediaPocsThrd::ThrdMsgTypAdoInptSetUseSpeexPrpocsNs:
+		case MediaPocsThrd::ThrdMsgTypAdoInptSetUseSpeexPrpocs:
 		{
-			MediaPocsThrd::ThrdMsgAdoInptSetUseSpeexPrpocsNs * p_ThrdMsgAdoInptSetUseSpeexPrpocsNsPt = ( MediaPocsThrd::ThrdMsgAdoInptSetUseSpeexPrpocsNs * )MsgParmPt;
-			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
-			{
-				AdoInptNsDstoy( &MediaPocsThrdPt->m_AdoInpt );
-				AdoInptSpeexPrpocsDstoy( &MediaPocsThrdPt->m_AdoInpt );
-			}
+			MediaPocsThrd::ThrdMsgAdoInptSetUseSpeexPrpocs * p_ThrdMsgAdoInptSetUseSpeexPrpocsPt = ( MediaPocsThrd::ThrdMsgAdoInptSetUseSpeexPrpocs * )MsgParmPt;
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) AdoInptNsDstoy( &MediaPocsThrdPt->m_AdoInpt );
 
 			MediaPocsThrdPt->m_AdoInpt.m_UseWhatNs = 1;
-			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocsNs.m_IsUseNs = p_ThrdMsgAdoInptSetUseSpeexPrpocsNsPt->m_IsUseNs;
-			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocsNs.m_NoiseSupes = p_ThrdMsgAdoInptSetUseSpeexPrpocsNsPt->m_NoiseSupes;
-			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocsNs.m_IsUseDereverb = p_ThrdMsgAdoInptSetUseSpeexPrpocsNsPt->m_IsUseDereverb;
+			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseNs = p_ThrdMsgAdoInptSetUseSpeexPrpocsPt->m_IsUseNs;
+			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_NoiseSupes = p_ThrdMsgAdoInptSetUseSpeexPrpocsPt->m_NoiseSupes;
+			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseDereverb = p_ThrdMsgAdoInptSetUseSpeexPrpocsPt->m_IsUseDereverb;
+			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseVad = p_ThrdMsgAdoInptSetUseSpeexPrpocsPt->m_IsUseVad;
+			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_VadProbStart = p_ThrdMsgAdoInptSetUseSpeexPrpocsPt->m_VadProbStart;
+			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_VadProbCntu = p_ThrdMsgAdoInptSetUseSpeexPrpocsPt->m_VadProbCntu;
+			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseAgc = p_ThrdMsgAdoInptSetUseSpeexPrpocsPt->m_IsUseAgc;
+			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_AgcLevel = p_ThrdMsgAdoInptSetUseSpeexPrpocsPt->m_AgcLevel;
+			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_AgcIncrement = p_ThrdMsgAdoInptSetUseSpeexPrpocsPt->m_AgcIncrement;
+			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_AgcDecrement = p_ThrdMsgAdoInptSetUseSpeexPrpocsPt->m_AgcDecrement;
+			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_AgcMaxGain = p_ThrdMsgAdoInptSetUseSpeexPrpocsPt->m_AgcMaxGain;
 
-			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
-			{
-				if( AdoInptNsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-				if( AdoInptSpeexPrpocsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-			}
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) if( AdoInptNsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypAdoInptSetUseWebRtcNsx:
 		{
 			MediaPocsThrd::ThrdMsgAdoInptSetUseWebRtcNsx * p_ThrdMsgAdoInptSetUseWebRtcNsxPt = ( MediaPocsThrd::ThrdMsgAdoInptSetUseWebRtcNsx * )MsgParmPt;
-			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
-			{
-				AdoInptNsDstoy( &MediaPocsThrdPt->m_AdoInpt );
-				AdoInptSpeexPrpocsDstoy( &MediaPocsThrdPt->m_AdoInpt );
-			}
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) AdoInptNsDstoy( &MediaPocsThrdPt->m_AdoInpt );
 
 			MediaPocsThrdPt->m_AdoInpt.m_UseWhatNs = 2;
 			MediaPocsThrdPt->m_AdoInpt.m_WebRtcNsx.m_PolicyMode = p_ThrdMsgAdoInptSetUseWebRtcNsxPt->m_PolicyMode;
 
-			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
-			{
-				if( AdoInptNsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-				if( AdoInptSpeexPrpocsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-			}
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) if( AdoInptNsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypAdoInptSetUseWebRtcNs:
 		{
 			MediaPocsThrd::ThrdMsgAdoInptSetUseWebRtcNs * p_ThrdMsgAdoInptSetUseWebRtcNsPt = ( MediaPocsThrd::ThrdMsgAdoInptSetUseWebRtcNs * )MsgParmPt;
-			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
-			{
-				AdoInptNsDstoy( &MediaPocsThrdPt->m_AdoInpt );
-				AdoInptSpeexPrpocsDstoy( &MediaPocsThrdPt->m_AdoInpt );
-			}
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) AdoInptNsDstoy( &MediaPocsThrdPt->m_AdoInpt );
 
 			MediaPocsThrdPt->m_AdoInpt.m_UseWhatNs = 3;
 			MediaPocsThrdPt->m_AdoInpt.m_WebRtcNs.m_PolicyMode = p_ThrdMsgAdoInptSetUseWebRtcNsPt->m_PolicyMode;
 
-			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
-			{
-				if( AdoInptNsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-				if( AdoInptSpeexPrpocsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-			}
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) if( AdoInptNsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypAdoInptSetUseRNNoise:
 		{
 			MediaPocsThrd::ThrdMsgAdoInptSetUseRNNoise * p_ThrdMsgAdoInptSetUseRNNoisePt = ( MediaPocsThrd::ThrdMsgAdoInptSetUseRNNoise * )MsgParmPt;
-			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
-			{
-				AdoInptNsDstoy( &MediaPocsThrdPt->m_AdoInpt );
-				AdoInptSpeexPrpocsDstoy( &MediaPocsThrdPt->m_AdoInpt );
-			}
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) AdoInptNsDstoy( &MediaPocsThrdPt->m_AdoInpt );
 
 			MediaPocsThrdPt->m_AdoInpt.m_UseWhatNs = 4;
 
-			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
-			{
-				if( AdoInptNsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-				if( AdoInptSpeexPrpocsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-			}
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) if( AdoInptNsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
 			break;
 		}
-		case MediaPocsThrd::ThrdMsgTypAdoInptSetIsUseSpeexPrpocs:
+		case MediaPocsThrd::ThrdMsgTypAdoInptSetIsUseWebRtcVad:
 		{
-			MediaPocsThrd::ThrdMsgAdoInptSetIsUseSpeexPrpocs * p_ThrdMsgAdoInptSetIsUseSpeexPrpocsPt = ( MediaPocsThrd::ThrdMsgAdoInptSetIsUseSpeexPrpocs * )MsgParmPt;
-			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) AdoInptSpeexPrpocsDstoy( &MediaPocsThrdPt->m_AdoInpt );
+			MediaPocsThrd::ThrdMsgAdoInptSetIsUseWebRtcVad * p_ThrdMsgAdoInptSetIsUseWebRtcVadPt = ( MediaPocsThrd::ThrdMsgAdoInptSetIsUseWebRtcVad * )MsgParmPt;
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) AdoInptWebRtcVadDstoy( &MediaPocsThrdPt->m_AdoInpt );
 
-			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseSpeexPrpocs = p_ThrdMsgAdoInptSetIsUseSpeexPrpocsPt->m_IsUseSpeexPrpocs;
-			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseVad = p_ThrdMsgAdoInptSetIsUseSpeexPrpocsPt->m_IsUseVad;
-			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_VadProbStart = p_ThrdMsgAdoInptSetIsUseSpeexPrpocsPt->m_VadProbStart;
-			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_VadProbCntu = p_ThrdMsgAdoInptSetIsUseSpeexPrpocsPt->m_VadProbCntu;
-			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseAgc = p_ThrdMsgAdoInptSetIsUseSpeexPrpocsPt->m_IsUseAgc;
-			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_AgcLevel = p_ThrdMsgAdoInptSetIsUseSpeexPrpocsPt->m_AgcLevel;
-			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_AgcIncrement = p_ThrdMsgAdoInptSetIsUseSpeexPrpocsPt->m_AgcIncrement;
-			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_AgcDecrement = p_ThrdMsgAdoInptSetIsUseSpeexPrpocsPt->m_AgcDecrement;
-			MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_AgcMaxGain = p_ThrdMsgAdoInptSetIsUseSpeexPrpocsPt->m_AgcMaxGain;
+			MediaPocsThrdPt->m_AdoInpt.m_WebRtcVad.m_IsUseWebRtcVad = p_ThrdMsgAdoInptSetIsUseWebRtcVadPt->m_IsUseWebRtcVad;
+			MediaPocsThrdPt->m_AdoInpt.m_WebRtcVad.m_AggressivenessMode = p_ThrdMsgAdoInptSetIsUseWebRtcVadPt->m_AggressivenessMode;
 
-			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
-			{
-				if( AdoInptSpeexPrpocsInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-				MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmVoiceActSts = 1;
-			}
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) if( AdoInptWebRtcVadInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypAdoInptSetUsePcm:
@@ -4454,27 +4658,6 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			MediaPocsThrdTmpVarInit( MediaPocsThrdPt );
 			break;
 		}
-		case MediaPocsThrd::ThrdMsgTypAdoInptSetIsSaveAdoToWaveFile:
-		{
-			MediaPocsThrd::ThrdMsgAdoInptSetIsSaveAdoToWaveFile * p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt = ( MediaPocsThrd::ThrdMsgAdoInptSetIsSaveAdoToWaveFile * )MsgParmPt;
-			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) AdoInptWaveFileWriterDstoy( &MediaPocsThrdPt->m_AdoInpt );
-
-			MediaPocsThrdPt->m_AdoInpt.m_WaveFileWriter.m_IsSave = p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt->m_IsSave;
-			if( p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt->m_SrcFullPathVstrPt != NULL )
-			{
-				VstrCpy( MediaPocsThrdPt->m_AdoInpt.m_WaveFileWriter.m_SrcFullPathVstrPt, p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt->m_SrcFullPathVstrPt, , );
-				VstrDstoy( p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt->m_SrcFullPathVstrPt );
-			}
-			if( p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt->m_RsltFullPathVstrPt != NULL )
-			{
-				VstrCpy( MediaPocsThrdPt->m_AdoInpt.m_WaveFileWriter.m_RsltFullPathVstrPt, p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt->m_RsltFullPathVstrPt, , );
-				VstrDstoy( p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt->m_RsltFullPathVstrPt );
-			}
-			MediaPocsThrdPt->m_AdoInpt.m_WaveFileWriter.m_WrBufSzByt = p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt->m_WrBufSzByt;
-
-			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) if( AdoInptWaveFileWriterInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
-			break;
-		}
 		case MediaPocsThrd::ThrdMsgTypAdoInptSetIsDrawAdoWavfmToWnd:
 		{
 			MediaPocsThrd::ThrdMsgAdoInptSetIsDrawAdoWavfmToWnd * p_ThrdMsgAdoInptSetIsDrawAdoWavfmToWndPt = ( MediaPocsThrd::ThrdMsgAdoInptSetIsDrawAdoWavfmToWnd * )MsgParmPt;
@@ -4485,6 +4668,21 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			MediaPocsThrdPt->m_AdoInpt.m_Wavfm.m_RsltWndHdl = p_ThrdMsgAdoInptSetIsDrawAdoWavfmToWndPt->m_RsltWndHdl;
 
 			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) if( AdoInptWavfmInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
+			break;
+		}
+		case MediaPocsThrd::ThrdMsgTypAdoInptSetIsSaveAdoToWaveFile:
+		{
+			MediaPocsThrd::ThrdMsgAdoInptSetIsSaveAdoToWaveFile * p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt = ( MediaPocsThrd::ThrdMsgAdoInptSetIsSaveAdoToWaveFile * )MsgParmPt;
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) AdoInptWaveFileWriterDstoy( &MediaPocsThrdPt->m_AdoInpt );
+
+			MediaPocsThrdPt->m_AdoInpt.m_WaveFileWriter.m_IsSave = p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt->m_IsSave;
+			VstrCpy( MediaPocsThrdPt->m_AdoInpt.m_WaveFileWriter.m_SrcFullPathVstrPt, p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt->m_SrcFullPathVstrPt, , );
+			VstrDstoy( p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt->m_SrcFullPathVstrPt );
+			VstrCpy( MediaPocsThrdPt->m_AdoInpt.m_WaveFileWriter.m_RsltFullPathVstrPt, p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt->m_RsltFullPathVstrPt, , );
+			VstrDstoy( p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt->m_RsltFullPathVstrPt );
+			MediaPocsThrdPt->m_AdoInpt.m_WaveFileWriter.m_WrBufSzByt = p_ThrdMsgAdoInptSetIsSaveAdoToWaveFilePt->m_WrBufSzByt;
+
+			if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) if( AdoInptWaveFileWriterInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypAdoInptSetUseDvc:
@@ -4533,7 +4731,6 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 
 			if( MediaPocsThrdPt->m_AdoOtpt.m_IsInit != 0 )
 			{
-				MediaPocsThrdSetIsCanUseAec( MediaPocsThrdPt ); //设置是否可以使用声学回音消除器。
 				if( AdoOtptInit( &MediaPocsThrdPt->m_AdoOtpt ) != 0 ) goto Out;
 				if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
 				{
@@ -4543,6 +4740,7 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 				{
 					MediaPocsThrdPt->m_AdoOtpt.m_Thrd.m_ThrdIsStart = 1; //设置音频输出线程已开始。
 				}
+				MediaPocsThrdUpdtAecParm( MediaPocsThrdPt ); //更新声学回音消除器参数。
 			}
 			break;
 		}
@@ -4588,22 +4786,6 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			AdoOtptSetStrmIsUse( &MediaPocsThrdPt->m_AdoOtpt, p_ThrdMsgAdoOtptSetStrmIsUsePt->m_StrmIdx, p_ThrdMsgAdoOtptSetStrmIsUsePt->m_IsUse );
 			break;
 		}
-		case MediaPocsThrd::ThrdMsgTypAdoOtptSetIsSaveAdoToWaveFile:
-		{
-			MediaPocsThrd::ThrdMsgAdoOtptSetIsSaveAdoToWaveFile * p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFilePt = ( MediaPocsThrd::ThrdMsgAdoOtptSetIsSaveAdoToWaveFile * )MsgParmPt;
-			if( MediaPocsThrdPt->m_AdoOtpt.m_IsInit != 0 ) AdoOtptWaveFileWriterDstoy( &MediaPocsThrdPt->m_AdoOtpt );
-
-			MediaPocsThrdPt->m_AdoOtpt.m_WaveFileWriter.m_IsSave = p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFilePt->m_IsSave;
-			if( p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFilePt->m_SrcFullPathVstrPt != NULL )
-			{
-				VstrCpy( MediaPocsThrdPt->m_AdoOtpt.m_WaveFileWriter.m_SrcFullPathVstrPt, p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFilePt->m_SrcFullPathVstrPt, , );
-				VstrDstoy( p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFilePt->m_SrcFullPathVstrPt );
-			}
-			MediaPocsThrdPt->m_AdoOtpt.m_WaveFileWriter.m_WrBufSzByt = p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFilePt->m_WrBufSzByt;
-
-			if( MediaPocsThrdPt->m_AdoOtpt.m_IsInit != 0 ) if( AdoOtptWaveFileWriterInit( &MediaPocsThrdPt->m_AdoOtpt ) != 0 ) goto Out;
-			break;
-		}
 		case MediaPocsThrd::ThrdMsgTypAdoOtptSetIsDrawAdoWavfmToWnd:
 		{
 			MediaPocsThrd::ThrdMsgAdoOtptSetIsDrawAdoWavfmToWnd * p_ThrdMsgAdoOtptSetIsDrawAdoWavfmToWndPt = ( MediaPocsThrd::ThrdMsgAdoOtptSetIsDrawAdoWavfmToWnd * )MsgParmPt;
@@ -4613,6 +4795,19 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			MediaPocsThrdPt->m_AdoOtpt.m_Wavfm.m_SrcWndHdl = p_ThrdMsgAdoOtptSetIsDrawAdoWavfmToWndPt->m_SrcWndHdl;
 
 			if( MediaPocsThrdPt->m_AdoOtpt.m_IsInit != 0 ) if( AdoOtptWavfmInit( &MediaPocsThrdPt->m_AdoOtpt ) != 0 ) goto Out;
+			break;
+		}
+		case MediaPocsThrd::ThrdMsgTypAdoOtptSetIsSaveAdoToWaveFile:
+		{
+			MediaPocsThrd::ThrdMsgAdoOtptSetIsSaveAdoToWaveFile * p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFilePt = ( MediaPocsThrd::ThrdMsgAdoOtptSetIsSaveAdoToWaveFile * )MsgParmPt;
+			if( MediaPocsThrdPt->m_AdoOtpt.m_IsInit != 0 ) AdoOtptWaveFileWriterDstoy( &MediaPocsThrdPt->m_AdoOtpt );
+
+			MediaPocsThrdPt->m_AdoOtpt.m_WaveFileWriter.m_IsSave = p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFilePt->m_IsSave;
+			VstrCpy( MediaPocsThrdPt->m_AdoOtpt.m_WaveFileWriter.m_SrcFullPathVstrPt, p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFilePt->m_SrcFullPathVstrPt, , );
+			VstrDstoy( p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFilePt->m_SrcFullPathVstrPt );
+			MediaPocsThrdPt->m_AdoOtpt.m_WaveFileWriter.m_WrBufSzByt = p_ThrdMsgAdoOtptSetIsSaveAdoToWaveFilePt->m_WrBufSzByt;
+
+			if( MediaPocsThrdPt->m_AdoOtpt.m_IsInit != 0 ) if( AdoOtptWaveFileWriterInit( &MediaPocsThrdPt->m_AdoOtpt ) != 0 ) goto Out;
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypAdoOtptSetUseDvc:
@@ -4646,6 +4841,31 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			MediaPocsThrd::ThrdMsgAdoOtptSetIsMute * p_ThrdMsgAdoOtptSetIsMutePt = ( MediaPocsThrd::ThrdMsgAdoOtptSetIsMute * )MsgParmPt;
 
 			MediaPocsThrdPt->m_AdoOtpt.m_Dvc.m_IsMute = p_ThrdMsgAdoOtptSetIsMutePt->m_IsMute;
+			break;
+		}
+		case MediaPocsThrd::ThrdMsgTypAdoOtptSetPcmSrcFrmPocsDelay:
+		{
+			MediaPocsThrd::ThrdMsgAdoOtptSetPcmSrcFrmPocsDelay * p_ThrdMsgAdoOtptSetPcmSrcFrmPocsDelayPt = ( MediaPocsThrd::ThrdMsgAdoOtptSetPcmSrcFrmPocsDelay * )MsgParmPt;
+			if( MediaPocsThrdPt->m_AdoOtpt.m_IsInit != 0 )
+			{
+				if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 ) AdoInptDvcAndThrdDstoy( &MediaPocsThrdPt->m_AdoInpt );
+				AdoOtptDvcAndThrdDstoy( &MediaPocsThrdPt->m_AdoOtpt );
+			}
+
+			MediaPocsThrdPt->m_AdoOtpt.m_PcmSrcFrmPocsDelay.m_DelayMsec = p_ThrdMsgAdoOtptSetPcmSrcFrmPocsDelayPt->m_DelayMsec;
+
+			if( MediaPocsThrdPt->m_AdoOtpt.m_IsInit != 0 )
+			{
+				if( AdoOtptDvcAndThrdInit( &MediaPocsThrdPt->m_AdoOtpt ) != 0 ) goto Out;
+				if( MediaPocsThrdPt->m_AdoInpt.m_IsInit != 0 )
+				{
+					if( AdoInptDvcAndThrdInit( &MediaPocsThrdPt->m_AdoInpt ) != 0 ) goto Out;
+				}
+				else
+				{
+					MediaPocsThrdPt->m_AdoOtpt.m_Thrd.m_ThrdIsStart = 1; //设置音频输出线程已开始。
+				}
+			}
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypSetVdoInpt:
@@ -4710,51 +4930,51 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 		}
 		case MediaPocsThrd::ThrdMsgTypVdoOtptAddStrm:
 		{
-			MediaPocsThrd::ThrdMsgAddVdoOtptStrm * p_ThrdMsgAddVdoOtptStrmPt = ( MediaPocsThrd::ThrdMsgAddVdoOtptStrm * )MsgParmPt;
+			MediaPocsThrd::ThrdMsgVdoOtptAddStrm * p_ThrdMsgVdoOtptAddStrmPt = ( MediaPocsThrd::ThrdMsgVdoOtptAddStrm * )MsgParmPt;
 
-			VdoOtptAddStrm( &MediaPocsThrdPt->m_VdoOtpt, p_ThrdMsgAddVdoOtptStrmPt->m_StrmIdx );
+			VdoOtptAddStrm( &MediaPocsThrdPt->m_VdoOtpt, p_ThrdMsgVdoOtptAddStrmPt->m_StrmIdx );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypVdoOtptDelStrm:
 		{
-			MediaPocsThrd::ThrdMsgDelVdoOtptStrm * p_ThrdMsgDelVdoOtptStrmPt = ( MediaPocsThrd::ThrdMsgDelVdoOtptStrm * )MsgParmPt;
+			MediaPocsThrd::ThrdMsgVdoOtptDelStrm * p_ThrdMsgVdoOtptDelStrmPt = ( MediaPocsThrd::ThrdMsgVdoOtptDelStrm * )MsgParmPt;
 
-			VdoOtptDelStrm( &MediaPocsThrdPt->m_VdoOtpt, p_ThrdMsgDelVdoOtptStrmPt->m_StrmIdx );
+			VdoOtptDelStrm( &MediaPocsThrdPt->m_VdoOtpt, p_ThrdMsgVdoOtptDelStrmPt->m_StrmIdx );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypVdoOtptSetStrm:
 		{
-			MediaPocsThrd::ThrdMsgSetVdoOtptStrm * p_ThrdMsgSetVdoOtptStrmPt = ( MediaPocsThrd::ThrdMsgSetVdoOtptStrm * )MsgParmPt;
+			MediaPocsThrd::ThrdMsgVdoOtptSetStrm * p_ThrdMsgVdoOtptSetStrmPt = ( MediaPocsThrd::ThrdMsgVdoOtptSetStrm * )MsgParmPt;
 
-			VdoOtptSetStrm( &MediaPocsThrdPt->m_VdoOtpt, p_ThrdMsgSetVdoOtptStrmPt->m_StrmIdx, p_ThrdMsgSetVdoOtptStrmPt->m_DspyWndHdl );
+			VdoOtptSetStrm( &MediaPocsThrdPt->m_VdoOtpt, p_ThrdMsgVdoOtptSetStrmPt->m_StrmIdx, p_ThrdMsgVdoOtptSetStrmPt->m_DspyWndHdl );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypVdoOtptSetStrmUseYu12:
 		{
-			MediaPocsThrd::ThrdMsgSetVdoOtptStrmUseYu12 * p_ThrdMsgSetVdoOtptStrmUseYu12Pt = ( MediaPocsThrd::ThrdMsgSetVdoOtptStrmUseYu12 * )MsgParmPt;
+			MediaPocsThrd::ThrdMsgVdoOtptSetStrmUseYu12 * p_ThrdMsgVdoOtptSetStrmUseYu12Pt = ( MediaPocsThrd::ThrdMsgVdoOtptSetStrmUseYu12 * )MsgParmPt;
 
-			VdoOtptSetStrmUseYu12( &MediaPocsThrdPt->m_VdoOtpt, p_ThrdMsgSetVdoOtptStrmUseYu12Pt->m_StrmIdx );
+			VdoOtptSetStrmUseYu12( &MediaPocsThrdPt->m_VdoOtpt, p_ThrdMsgVdoOtptSetStrmUseYu12Pt->m_StrmIdx );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypVdoOtptSetStrmUseOpenH264Decd:
 		{
-			MediaPocsThrd::ThrdMsgSetVdoOtptStrmUseOpenH264Decd * p_ThrdMsgSetVdoOtptStrmUseOpenH264DecdPt = ( MediaPocsThrd::ThrdMsgSetVdoOtptStrmUseOpenH264Decd * )MsgParmPt;
+			MediaPocsThrd::ThrdMsgVdoOtptSetStrmUseOpenH264Decd * p_ThrdMsgVdoOtptSetStrmUseOpenH264DecdPt = ( MediaPocsThrd::ThrdMsgVdoOtptSetStrmUseOpenH264Decd * )MsgParmPt;
 
-			VdoOtptSetStrmUseOpenH264Decd( &MediaPocsThrdPt->m_VdoOtpt, p_ThrdMsgSetVdoOtptStrmUseOpenH264DecdPt->m_StrmIdx, p_ThrdMsgSetVdoOtptStrmUseOpenH264DecdPt->m_DecdThrdNum );
+			VdoOtptSetStrmUseOpenH264Decd( &MediaPocsThrdPt->m_VdoOtpt, p_ThrdMsgVdoOtptSetStrmUseOpenH264DecdPt->m_StrmIdx, p_ThrdMsgVdoOtptSetStrmUseOpenH264DecdPt->m_DecdThrdNum );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypVdoOtptSetStrmIsBlack:
 		{
-			MediaPocsThrd::ThrdMsgSetVdoOtptStrmIsBlack * p_ThrdMsgSetVdoOtptStrmIsBlackPt = ( MediaPocsThrd::ThrdMsgSetVdoOtptStrmIsBlack * )MsgParmPt;
+			MediaPocsThrd::ThrdMsgVdoOtptSetStrmIsBlack * p_ThrdMsgVdoOtptSetStrmIsBlackPt = ( MediaPocsThrd::ThrdMsgVdoOtptSetStrmIsBlack * )MsgParmPt;
 
-			VdoOtptSetStrmIsBlack( &MediaPocsThrdPt->m_VdoOtpt, p_ThrdMsgSetVdoOtptStrmIsBlackPt->m_StrmIdx, p_ThrdMsgSetVdoOtptStrmIsBlackPt->m_IsBlack );
+			VdoOtptSetStrmIsBlack( &MediaPocsThrdPt->m_VdoOtpt, p_ThrdMsgVdoOtptSetStrmIsBlackPt->m_StrmIdx, p_ThrdMsgVdoOtptSetStrmIsBlackPt->m_IsBlack );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypVdoOtptSetStrmIsUse:
 		{
-			MediaPocsThrd::ThrdMsgSetVdoOtptStrmIsUse * p_ThrdMsgSetVdoOtptStrmIsUsePt = ( MediaPocsThrd::ThrdMsgSetVdoOtptStrmIsUse * )MsgParmPt;
+			MediaPocsThrd::ThrdMsgVdoOtptSetStrmIsUse * p_ThrdMsgVdoOtptSetStrmIsUsePt = ( MediaPocsThrd::ThrdMsgVdoOtptSetStrmIsUse * )MsgParmPt;
 
-			VdoOtptSetStrmIsUse( &MediaPocsThrdPt->m_VdoOtpt, p_ThrdMsgSetVdoOtptStrmIsUsePt->m_StrmIdx, p_ThrdMsgSetVdoOtptStrmIsUsePt->m_IsUse );
+			VdoOtptSetStrmIsUse( &MediaPocsThrdPt->m_VdoOtpt, p_ThrdMsgVdoOtptSetStrmIsUsePt->m_StrmIdx, p_ThrdMsgVdoOtptSetStrmIsUsePt->m_IsUse );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypSetIsUseAdoVdoInptOtpt:
@@ -4774,12 +4994,21 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			}
 			break;
 		}
-		case MediaPocsThrd::ThrdMsgTypSetIsUsePrvntSysSleep:
+		case MediaPocsThrd::ThrdMsgTypSetIsPrintLogShowLogShowToast:
 		{
-			MediaPocsThrd::ThrdMsgSetIsUsePrvntSysSleep * p_ThrdMsgSetIsUsePrvntSysSleepPt = ( MediaPocsThrd::ThrdMsgSetIsUsePrvntSysSleep * )MsgParmPt;
+			MediaPocsThrd::ThrdMsgSetIsPrintLogShowLogShowToast * p_ThrdMsgSetIsPrintLogShowLogShowToastPt = ( MediaPocsThrd::ThrdMsgSetIsPrintLogShowLogShowToast * )MsgParmPt;
 
-			MediaPocsThrdPt->m_IsUsePrvntSysSleep = p_ThrdMsgSetIsUsePrvntSysSleepPt->m_IsUsePrvntSysSleep;
-			MediaPocsThrdPrvntSysSleepInitOrDstoy( MediaPocsThrdPt, MediaPocsThrdPt->m_IsUsePrvntSysSleep );
+			MediaPocsThrdPt->m_IsPrintLog = p_ThrdMsgSetIsPrintLogShowLogShowToastPt->m_IsPrintLog;
+			MediaPocsThrdPt->m_IsShowLog = p_ThrdMsgSetIsPrintLogShowLogShowToastPt->m_IsShowLog;
+			MediaPocsThrdPt->m_IsShowToast = p_ThrdMsgSetIsPrintLogShowLogShowToastPt->m_IsShowToast;
+			break;
+		}
+		case MediaPocsThrd::ThrdMsgTypSetIsUseWakeLock:
+		{
+			MediaPocsThrd::ThrdMsgSetIsUseWakeLock * p_ThrdMsgSetIsUseWakeLockPt = ( MediaPocsThrd::ThrdMsgSetIsUseWakeLock * )MsgParmPt;
+
+			MediaPocsThrdPt->m_IsUseWakeLock = p_ThrdMsgSetIsUseWakeLockPt->m_IsUseWakeLock;
+			MediaPocsThrdWakeLockInitOrDstoy( MediaPocsThrdPt, MediaPocsThrdPt->m_IsUseWakeLock ); //重新初始化唤醒锁。
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypSetIsSaveAdoVdoInptOtptToAviFile:
@@ -4818,10 +5047,10 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			}
 
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_IsPrintLog：%z32d\n" ), MediaPocsThrdPt->m_IsPrintLog );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_IsShowLog：%z32d\n" ), MediaPocsThrdPt->m_IsShowLog );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_IsShowToast：%z32d\n" ), MediaPocsThrdPt->m_IsShowToast );
-			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_ShowToastWndHdl：%#P\n" ), MediaPocsThrdPt->m_ShowToastWndHdl );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
-			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_IsUsePrvntSysSleep：%z32d\n" ), MediaPocsThrdPt->m_IsUsePrvntSysSleep );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_IsUseWakeLock：%z32d\n" ), MediaPocsThrdPt->m_IsUseWakeLock );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoVdoInptOtptAviFile.m_FullPathVstrPt：%vs\n" ), MediaPocsThrdPt->m_AdoVdoInptOtptAviFile.m_FullPathVstrPt );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoVdoInptOtptAviFile.m_WrBufSzByt：%uzd\n" ), MediaPocsThrdPt->m_AdoVdoInptOtptAviFile.m_WrBufSzByt );
@@ -4844,6 +5073,11 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_IsUseFirstSystemAecNsAgc：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_IsUseFirstSystemAecNsAgc );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_IsUseSecondSystemAecNsAgc：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_IsUseSecondSystemAecNsAgc );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_WebRtcAgc.m_IsUseWebRtcAgc：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_WebRtcAgc.m_IsUseWebRtcAgc );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_WebRtcAgc.m_TargetLevelDbfs：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_WebRtcAgc.m_TargetLevelDbfs );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_WebRtcAgc.m_CompressionGainDb：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_WebRtcAgc.m_CompressionGainDb );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_WebRtcAgc.m_IsUseLimiter：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_WebRtcAgc.m_IsUseLimiter );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_UseWhatAec：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_UseWhatAec );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
@@ -4889,15 +5123,9 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_UseWhatNs：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_UseWhatNs );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
-			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_SpeexPrpocsNs.m_IsUseNs：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocsNs.m_IsUseNs );
-			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_SpeexPrpocsNs.m_NoiseSupes：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocsNs.m_NoiseSupes );
-			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_SpeexPrpocsNs.m_IsUseDereverb：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocsNs.m_IsUseDereverb );
-			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
-			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_WebRtcNsx.m_PolicyMode：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_WebRtcNsx.m_PolicyMode );
-			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
-			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_WebRtcNs.m_PolicyMode：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_WebRtcNs.m_PolicyMode );
-			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
-			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_SpeexPrpocs.m_IsUseSpeexPrpocs：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseSpeexPrpocs );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_SpeexPrpocs.m_IsUseNs：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseNs );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_SpeexPrpocs.m_NoiseSupes：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_NoiseSupes );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_SpeexPrpocs.m_IsUseDereverb：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseDereverb );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_SpeexPrpocs.m_IsUseVad：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseVad );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_SpeexPrpocs.m_VadProbStart：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_VadProbStart );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_SpeexPrpocs.m_VadProbCntu：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_VadProbCntu );
@@ -4906,6 +5134,13 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_SpeexPrpocs.m_AgcIncrement：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_AgcIncrement );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_SpeexPrpocs.m_AgcDecrement：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_AgcDecrement );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_SpeexPrpocs.m_AgcMaxGain：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_AgcMaxGain );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_WebRtcNsx.m_PolicyMode：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_WebRtcNsx.m_PolicyMode );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_WebRtcNs.m_PolicyMode：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_WebRtcNs.m_PolicyMode );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_WebRtcVad.m_IsUseWebRtcVad：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_WebRtcVad.m_IsUseWebRtcVad );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_WebRtcVad.m_AggressivenessMode：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_WebRtcVad.m_AggressivenessMode );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoInpt.m_UseWhatEncd：%z32d\n" ), MediaPocsThrdPt->m_AdoInpt.m_UseWhatEncd );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
@@ -4968,6 +5203,8 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoOtpt.m_Dvc.m_BufSzUnit：%uz32d\n" ), MediaPocsThrdPt->m_AdoOtpt.m_Dvc.m_BufSzUnit );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoOtpt.m_Dvc.m_IsMute：%z32d\n" ), MediaPocsThrdPt->m_AdoOtpt.m_Dvc.m_IsMute );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_AdoOtpt.m_PcmSrcFrmPocsDelay.m_DelayMsec：%z32d\n" ), MediaPocsThrdPt->m_AdoOtpt.m_PcmSrcFrmPocsDelay.m_DelayMsec );
+			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
 
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "\n" ) );
 			FileFmtWrite( p_StsFilePt, 0, NULL, Cu8vstr( "m_VdoInpt.m_IsUse：%z32d\n" ), MediaPocsThrdPt->m_VdoInpt.m_IsUse );
@@ -5026,91 +5263,27 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 		{
 			MediaPocsThrd::ThrdMsgRqirExit * p_ThrdMsgRqirExitPt = ( MediaPocsThrd::ThrdMsgRqirExit * )MsgParmPt;
 
-			switch( p_ThrdMsgRqirExitPt->m_ExitFlag )
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：接收退出请求。" ) );
+
+			//执行顺序：媒体销毁，用户销毁。
+			if( MediaPocsThrdPt->m_LastCallUserInitOrDstoy == 0 ) //如果上一次调用了用户定义的初始化函数。
 			{
-				case 1: //请求退出。
+				MediaPocsThrd::ThrdMsgAdoVdoInptOtptDstoy p_ThrdMsgAdoVdoInptOtptDstoy;
+				if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, 1, 0, MediaPocsThrd::ThrdMsgTypAdoVdoInptOtptDstoy, &p_ThrdMsgAdoVdoInptOtptDstoy, sizeof( p_ThrdMsgAdoVdoInptOtptDstoy ), MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
 				{
-					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：接收退出请求：退出。" ) );
-						
-					//执行顺序：媒体销毁，用户销毁。
-					if( MediaPocsThrdPt->m_LastCallUserInitOrDstoy == 0 ) //如果上一次调用了用户定义的初始化函数。
-					{
-						MediaPocsThrd::ThrdMsgAdoVdoInptOtptDstoy p_ThrdMsgAdoVdoInptOtptDstoy;
-						if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, 1, 0, MediaPocsThrd::ThrdMsgTypAdoVdoInptOtptDstoy, &p_ThrdMsgAdoVdoInptOtptDstoy, sizeof( p_ThrdMsgAdoVdoInptOtptDstoy ), MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
-						{
-							if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：发送线程消息失败。原因：%vs" ), MediaPocsThrdPt->m_ErrInfoVstrPt );
-							goto Out;
-						}
-						MediaPocsThrd::ThrdMsgUserDstoy p_ThrdMsgUserDstoy;
-						if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, 1, 0, MediaPocsThrd::ThrdMsgTypUserDstoy, &p_ThrdMsgUserDstoy, sizeof( p_ThrdMsgUserDstoy ), MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
-						{
-							if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：发送线程消息失败。原因：%vs" ), MediaPocsThrdPt->m_ErrInfoVstrPt );
-							goto Out;
-						}
-					}
-					else //如果上一次调用了用户定义的销毁函数，就不再进行媒体销毁，用户销毁。
-					{
-						
-					}
-					break;
+					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：发送线程消息失败。原因：%vs" ), MediaPocsThrdPt->m_ErrInfoVstrPt );
+					goto Out;
 				}
-				case 2: //请求重启。
+				MediaPocsThrd::ThrdMsgUserDstoy p_ThrdMsgUserDstoy;
+				if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, 1, 0, MediaPocsThrd::ThrdMsgTypUserDstoy, &p_ThrdMsgUserDstoy, sizeof( p_ThrdMsgUserDstoy ), MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
 				{
-					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：接收退出请求：重启。" ) );
+					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：发送线程消息失败。原因：%vs" ), MediaPocsThrdPt->m_ErrInfoVstrPt );
+					goto Out;
+				}
+			}
+			else //如果上一次调用了用户定义的销毁函数，就不再进行媒体销毁，用户销毁。
+			{
 
-					//执行顺序：媒体销毁，用户销毁，用户初始化，媒体初始化。
-					if( MediaPocsThrdPt->m_LastCallUserInitOrDstoy == 0 ) //如果上一次调用了用户定义的初始化函数。
-					{
-						MediaPocsThrd::ThrdMsgAdoVdoInptOtptDstoy p_ThrdMsgAdoVdoInptOtptDstoy;
-						if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, 1, 0, MediaPocsThrd::ThrdMsgTypAdoVdoInptOtptDstoy, &p_ThrdMsgAdoVdoInptOtptDstoy, sizeof( p_ThrdMsgAdoVdoInptOtptDstoy ), MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
-						{
-							if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：发送线程消息失败。原因：%vs" ), MediaPocsThrdPt->m_ErrInfoVstrPt );
-							goto Out;
-						}
-						MediaPocsThrd::ThrdMsgUserDstoy p_ThrdMsgUserDstoy;
-						if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, 1, 0, MediaPocsThrd::ThrdMsgTypUserDstoy, &p_ThrdMsgUserDstoy, sizeof( p_ThrdMsgUserDstoy ), MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
-						{
-							if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：发送线程消息失败。原因：%vs" ), MediaPocsThrdPt->m_ErrInfoVstrPt );
-							goto Out;
-						}
-					}
-					else //如果上一次调用了用户定义的销毁函数，就不再进行媒体销毁，用户销毁。
-					{
-						
-					}
-					MediaPocsThrd::ThrdMsgUserInit p_ThrdMsgUserInit;
-					if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, 1, 0, MediaPocsThrd::ThrdMsgTypUserInit, &p_ThrdMsgUserInit, sizeof( p_ThrdMsgUserInit ), MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
-					{
-						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：发送线程消息失败。原因：%vs" ), MediaPocsThrdPt->m_ErrInfoVstrPt );
-						goto Out;
-					}
-					MediaPocsThrd::ThrdMsgAdoVdoInptOtptInit p_ThrdMsgAdoVdoInptOtptInit;
-					if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, 1, 0, MediaPocsThrd::ThrdMsgTypAdoVdoInptOtptInit, &p_ThrdMsgAdoVdoInptOtptInit, sizeof( p_ThrdMsgAdoVdoInptOtptInit ), MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
-					{
-						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：发送线程消息失败。原因：%vs" ), MediaPocsThrdPt->m_ErrInfoVstrPt );
-						goto Out;
-					}
-					break;
-				}
-				case 3: //请求重启但不执行用户定义的UserInit初始化函数和UserDstoy销毁函数。
-				{
-					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：接收退出请求：重启但不调用用户定义的UserInit初始化函数和UserDstoy销毁函数。" ) );
-
-					//执行顺序：媒体销毁，媒体初始化。
-					MediaPocsThrd::ThrdMsgAdoVdoInptOtptDstoy p_ThrdMsgAdoVdoInptOtptDstoy;
-					if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, 1, 0, MediaPocsThrd::ThrdMsgTypAdoVdoInptOtptDstoy, &p_ThrdMsgAdoVdoInptOtptDstoy, sizeof( p_ThrdMsgAdoVdoInptOtptDstoy ), MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
-					{
-						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：发送线程消息失败。原因：%vs" ), MediaPocsThrdPt->m_ErrInfoVstrPt );
-						goto Out;
-					}
-					MediaPocsThrd::ThrdMsgAdoVdoInptOtptInit p_ThrdMsgAdoVdoInptOtptInit;
-					if( MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, 1, 0, MediaPocsThrd::ThrdMsgTypAdoVdoInptOtptInit, &p_ThrdMsgAdoVdoInptOtptInit, sizeof( p_ThrdMsgAdoVdoInptOtptInit ), MediaPocsThrdPt->m_ErrInfoVstrPt ) != 0 )
-					{
-						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：发送线程消息失败。原因：%vs" ), MediaPocsThrdPt->m_ErrInfoVstrPt );
-						goto Out;
-					}
-					break;
-				}
 			}
 			break;
 		}
@@ -5120,7 +5293,7 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 
 			MediaPocsThrdPt->m_LastCallUserInitOrDstoy = 0; //设置上一次调用了用户定义的初始化函数。
 			MediaPocsThrdPt->m_UserInitFuncPt( MediaPocsThrdPt ); //调用用户定义的初始化函数。
-			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：调用用户定义的初始化函数成功。" ) );
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：调用用户定义的初始化函数成功。" ) );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypUserDstoy:
@@ -5129,11 +5302,13 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 
 			MediaPocsThrdPt->m_LastCallUserInitOrDstoy = 1; //设置上一次调用了用户定义的销毁函数。
 			MediaPocsThrdPt->m_UserDstoyFuncPt( MediaPocsThrdPt ); //调用用户定义的销毁函数。
-			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：调用用户定义的销毁函数成功。" ) );
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：调用用户定义的销毁函数成功。" ) );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypAdoVdoInptOtptInit:
 		{
+			MediaPocsThrd::ThrdMsgAdoVdoInptOtptInit * p_ThrdMsgAdoVdoInptOtptInitPt = ( MediaPocsThrd::ThrdMsgAdoVdoInptOtptInit * )MsgParmPt;
+
 			if( MediaPocsThrdPt->m_LastCallUserInitOrDstoy == 0 ) //如果上一次调用了用户定义的初始化函数，就初始化音视频输入输出、音视频输入输出Avi文件写入器。
 			{
 				if( MediaPocsThrdAdoVdoInptOtptInit( MediaPocsThrdPt ) != 0 ) goto Out;
@@ -5143,13 +5318,17 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 		}
 		case MediaPocsThrd::ThrdMsgTypAdoVdoInptOtptDstoy:
 		{
+			MediaPocsThrd::ThrdMsgAdoVdoInptOtptDstoy * p_ThrdMsgAdoVdoInptOtptDstoyPt = ( MediaPocsThrd::ThrdMsgAdoVdoInptOtptDstoy * )MsgParmPt;
+
 			MediaPocsThrdAdoVdoInptOtptAviFileWriterDstoy( MediaPocsThrdPt );
 			MediaPocsThrdAdoVdoInptOtptDstoy( MediaPocsThrdPt );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypAdoInptDvcChg:
 		{
-			MediaPocsThrdPt->m_UserDvcChgFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_AdoInpt.m_Dvc.m_NameVstrPt, NULL, NULL );
+			MediaPocsThrd::ThrdMsgAdoInptDvcChg * p_ThrdMsgAdoInptDvcChgPt = ( MediaPocsThrd::ThrdMsgAdoInptDvcChg * )MsgParmPt;
+
+			MediaPocsThrdPt->m_UserAdoInptDvcChgFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_AdoInpt.m_Dvc.m_NameVstrPt );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypAdoInptDvcClos:
@@ -5160,20 +5339,37 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			MediaPocsThrdGetAdoInptDvcName( &p_AdoInptDvcNameArrPtPt, &p_AdoInptDvcTotal, MediaPocsThrdPt->m_ErrInfoVstrPt );
 			if( p_AdoInptDvcTotal > 0 )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输入设备[%vs]已经关闭，切换到音频输入设备[%vs]。" ), MediaPocsThrdPt->m_AdoInpt.m_Dvc.m_NameVstrPt, p_AdoInptDvcNameArrPtPt[ 0 ] );
-				MediaPocsThrdAdoInptSetUseDvc( MediaPocsThrdPt, 0, p_AdoInptDvcNameArrPtPt[ 0 ], NULL );
+				UINT p_AdoInptDvcId;
+				if( MediaPocsThrdGetAdoInptDvcId( MediaPocsThrdPt->m_AdoInpt.m_Dvc.m_NameVstrPt, &p_AdoInptDvcId, NULL ) == 0 ) //如果当前使用的音频输入设备还能找到。
+				{
+					
+				}
+				else //如果当前使用的音频输入设备没有找到，就使用默认的音频输入设备。
+				{
+					p_AdoInptDvcId = 0;
+				}
+				VstrFmtCpy( MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "媒体处理线程：音频输入设备[%vs]已经关闭，切换到音频输入设备[%vs]。" ), MediaPocsThrdPt->m_AdoInpt.m_Dvc.m_NameVstrPt, p_AdoInptDvcNameArrPtPt[ p_AdoInptDvcId ] );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( MediaPocsThrdPt->m_IsShowLog != 0 ) MediaPocsThrdPt->m_UserShowLogFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( MediaPocsThrdPt->m_IsShowToast != 0 ) MediaPocsThrdPt->m_UserShowToastFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_ErrInfoVstrPt );
+
+				MediaPocsThrdAdoInptSetUseDvc( MediaPocsThrdPt, 0, p_AdoInptDvcNameArrPtPt[ p_AdoInptDvcId ], NULL );
 			}
 			else
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输入设备[%vs]已经关闭，且无音频输入设备，请求退出媒体处理线程。" ), MediaPocsThrdPt->m_AdoInpt.m_Dvc.m_NameVstrPt );
-				MediaPocsThrdRqirExit( MediaPocsThrdPt, 0, 1, NULL );
+				VstrFmtCpy( MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "媒体处理线程：音频输入设备[%vs]已经关闭，且无音频输入设备，请求退出媒体处理线程。" ), MediaPocsThrdPt->m_AdoInpt.m_Dvc.m_NameVstrPt );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( MediaPocsThrdPt->m_IsShowLog != 0 ) MediaPocsThrdPt->m_UserShowLogFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( MediaPocsThrdPt->m_IsShowToast != 0 ) MediaPocsThrdPt->m_UserShowToastFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_ErrInfoVstrPt );
+
+				MediaPocsThrdRqirExit( MediaPocsThrdPt, 0, NULL );
 			}
 			MediaPocsThrdDstoyDvcName( p_AdoInptDvcNameArrPtPt, p_AdoInptDvcTotal, NULL );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypAdoOtptDvcChg:
 		{
-			MediaPocsThrdPt->m_UserDvcChgFuncPt( MediaPocsThrdPt, NULL, MediaPocsThrdPt->m_AdoOtpt.m_Dvc.m_NameVstrPt, NULL );
+			MediaPocsThrdPt->m_UserAdoOtptDvcChgFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_AdoOtpt.m_Dvc.m_NameVstrPt );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypAdoOtptDvcClos:
@@ -5184,37 +5380,61 @@ int MediaPocsThrdThrdMsgPocs( MsgQueue * MsgQueuePt, MediaPocsThrd * MediaPocsTh
 			MediaPocsThrdGetAdoOtptDvcName( &p_AdoOtptDvcNameArrPtPt, &p_AdoOtptDvcTotal, MediaPocsThrdPt->m_ErrInfoVstrPt );
 			if( p_AdoOtptDvcTotal > 0 )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音频输出设备[%vs]已经关闭，切换到音频输出设备[%vs]。" ), MediaPocsThrdPt->m_AdoOtpt.m_Dvc.m_NameVstrPt, p_AdoOtptDvcNameArrPtPt[ 0 ] );
-				MediaPocsThrdAdoOtptSetUseDvc( MediaPocsThrdPt, 0, p_AdoOtptDvcNameArrPtPt[ 0 ], NULL );
+				UINT p_AdoOtptDvcId;
+				if( MediaPocsThrdGetAdoOtptDvcId( MediaPocsThrdPt->m_AdoOtpt.m_Dvc.m_NameVstrPt, &p_AdoOtptDvcId, NULL ) == 0 ) //如果当前使用的音频输出设备还能找到。
+				{
+					
+				}
+				else //如果当前使用的音频输出设备没有找到，就使用默认的音频输出设备。
+				{
+					p_AdoOtptDvcId = 0;
+				}
+				VstrFmtCpy( MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "媒体处理线程：音频输出设备[%vs]已经关闭，切换到音频输出设备[%vs]。" ), MediaPocsThrdPt->m_AdoOtpt.m_Dvc.m_NameVstrPt, p_AdoOtptDvcNameArrPtPt[ p_AdoOtptDvcId ] );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( MediaPocsThrdPt->m_IsShowLog != 0 ) MediaPocsThrdPt->m_UserShowLogFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( MediaPocsThrdPt->m_IsShowToast != 0 ) MediaPocsThrdPt->m_UserShowToastFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_ErrInfoVstrPt );
+
+				MediaPocsThrdAdoOtptSetUseDvc( MediaPocsThrdPt, 0, p_AdoOtptDvcNameArrPtPt[ p_AdoOtptDvcId ], NULL );
 			}
 			else
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：音频输出设备[%vs]已经关闭，且无音频输出设备，请求退出媒体处理线程。" ), MediaPocsThrdPt->m_AdoOtpt.m_Dvc.m_NameVstrPt );
-				MediaPocsThrdRqirExit( MediaPocsThrdPt, 0, 1, NULL );
+				VstrFmtCpy( MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "媒体处理线程：音频输出设备[%vs]已经关闭，且无音频输出设备，请求退出媒体处理线程。" ), MediaPocsThrdPt->m_AdoOtpt.m_Dvc.m_NameVstrPt );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( MediaPocsThrdPt->m_IsShowLog != 0 ) MediaPocsThrdPt->m_UserShowLogFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( MediaPocsThrdPt->m_IsShowToast != 0 ) MediaPocsThrdPt->m_UserShowToastFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_ErrInfoVstrPt );
+				MediaPocsThrdRqirExit( MediaPocsThrdPt, 0, NULL );
 			}
 			MediaPocsThrdDstoyDvcName( p_AdoOtptDvcNameArrPtPt, p_AdoOtptDvcTotal, NULL );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypVdoInptDvcChg:
 		{
-			MediaPocsThrdPt->m_UserDvcChgFuncPt( MediaPocsThrdPt, NULL, NULL, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_NameVstrPt );
+			MediaPocsThrdPt->m_UserVdoInptDvcChgFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_NameVstrPt );
 			break;
 		}
 		case MediaPocsThrd::ThrdMsgTypVdoInptDvcClos:
 		{
+			MediaPocsThrd::ThrdMsgVdoInptDvcClos * p_ThrdMsgVdoInptDvcClosPt = ( MediaPocsThrd::ThrdMsgVdoInptDvcClos * )MsgParmPt;
+			
 			Vstr * * p_VdoInptDvcNameArrPtPt = NULL;
 			UINT p_VdoInptDvcTotal = 0;
 
 			MediaPocsThrdGetVdoInptDvcName( &p_VdoInptDvcNameArrPtPt, &p_VdoInptDvcTotal, MediaPocsThrdPt->m_ErrInfoVstrPt );
 			if( p_VdoInptDvcTotal > 0 )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：视频输入设备[%vs]已经关闭，切换到视频输入设备[%vs]。" ), MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_NameVstrPt, p_VdoInptDvcNameArrPtPt[ 0 ] );
+				VstrFmtCpy( MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "媒体处理线程：视频输入设备[%vs]已经关闭，切换到视频输入设备[%vs]。" ), MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_NameVstrPt, p_VdoInptDvcNameArrPtPt[ 0 ] );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( MediaPocsThrdPt->m_IsShowLog != 0 ) MediaPocsThrdPt->m_UserShowLogFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( MediaPocsThrdPt->m_IsShowToast != 0 ) MediaPocsThrdPt->m_UserShowToastFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_ErrInfoVstrPt );
 				MediaPocsThrdVdoInptSetUseDvc( MediaPocsThrdPt, 0, p_VdoInptDvcNameArrPtPt[ 0 ], NULL );
 			}
 			else
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：视频输入设备[%vs]已经关闭，且无视频输入设备，请求退出媒体处理线程。" ), MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_NameVstrPt );
-				MediaPocsThrdRqirExit( MediaPocsThrdPt, 0, 1, NULL );
+				VstrFmtCpy( MediaPocsThrdPt->m_ErrInfoVstrPt, Cu8vstr( "媒体处理线程：视频输入设备[%vs]已经关闭，且无视频输入设备，请求退出媒体处理线程。" ), MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_NameVstrPt );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( MediaPocsThrdPt->m_IsShowLog != 0 ) MediaPocsThrdPt->m_UserShowLogFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_ErrInfoVstrPt );
+				if( MediaPocsThrdPt->m_IsShowToast != 0 ) MediaPocsThrdPt->m_UserShowToastFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_ErrInfoVstrPt );
+				MediaPocsThrdRqirExit( MediaPocsThrdPt, 0, NULL );
 			}
 			MediaPocsThrdDstoyDvcName( p_VdoInptDvcNameArrPtPt, p_VdoInptDvcTotal, NULL );
 			break;
@@ -5327,6 +5547,22 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 	//处理音频输入帧开始。
 	if( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmSrcFrmPt != NULL )
 	{
+		//使用WebRtc自动增益控制器。
+		if( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAgc.m_IsUseWebRtcAgc != 0 ) //如果要使用WebRtc自动增益控制器。
+		{
+			#if IsIcludWebRtc
+			if( WebRtcAgcPocs( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAgc.m_Pt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ) == 0 )
+			{
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用WebRtc自动增益控制器成功。" ) );
+				SWAPPT( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ); //交换音频输入Pcm格式结果帧和音频输入Pcm格式临时帧。
+			}
+			else
+			#endif
+			{
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：使用WebRtc自动增益控制器失败。" ) );
+			}
+		}
+
 		//使用声学回音消除器。
 		if( MediaPocsThrdPt->m_AdoInpt.m_IsCanUseAec != 0 ) //如果可以使用声学回音消除器。
 		{
@@ -5334,19 +5570,19 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 			{
 				case 0: //如果不使用声学回音消除器。
 				{
-					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：不使用声学回音消除器。" ) );
+					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：不使用声学回音消除器。" ) );
 					break;
 				}
 				case 1: //如果要使用Speex声学回音消除器。
 				{
 					if( SpeexAecPocs( MediaPocsThrdPt->m_AdoInpt.m_SpeexAec.m_Pt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoOtptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ) == 0 )
 					{
-						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用Speex声学回音消除器成功。" ) );
+						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用Speex声学回音消除器成功。" ) );
 						SWAPPT( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ); //交换音频输入Pcm格式结果帧和音频输入Pcm格式临时帧。
 					}
 					else
 					{
-						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：使用Speex声学回音消除器失败。" ) );
+						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：使用Speex声学回音消除器失败。" ) );
 					}
 					break;
 				}
@@ -5355,13 +5591,13 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 					#if IsIcludWebRtc
 					if( WebRtcAecmPocs( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAecm.m_Pt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoOtptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ) == 0 )
 					{
-						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用WebRtc定点版声学回音消除器成功。" ) );
+						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用WebRtc定点版声学回音消除器成功。" ) );
 						SWAPPT( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ); //交换音频输入Pcm格式结果帧和音频输入Pcm格式临时帧。
 					}
 					else
 					#endif
 					{
-						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：使用WebRtc定点版声学回音消除器失败。" ) );
+						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：使用WebRtc定点版声学回音消除器失败。" ) );
 					}
 					break;
 				}
@@ -5370,13 +5606,13 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 					#if IsIcludWebRtc
 					if( ( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_Pt != NULL ) && ( WebRtcAecPocs( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec.m_Pt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoOtptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ) == 0 ) )
 					{
-						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用WebRtc浮点版声学回音消除器成功。" ) );
+						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用WebRtc浮点版声学回音消除器成功。" ) );
 						SWAPPT( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ); //交换音频输入Pcm格式结果帧和音频输入Pcm格式临时帧。
 					}
 					else
 					#endif
 					{
-						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：使用WebRtc浮点版声学回音消除器失败。" ) );
+						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：使用WebRtc浮点版声学回音消除器失败。" ) );
 					}
 					break;
 				}
@@ -5385,13 +5621,13 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 					#if IsIcludWebRtc3
 					if( ( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec3.m_Pt != NULL ) && ( WebRtcAec3Pocs( MediaPocsThrdPt->m_AdoInpt.m_WebRtcAec3.m_Pt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoOtptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ) == 0 ) )
 					{
-						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用WebRtc第三版声学回音消除器成功。" ) );
+						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用WebRtc第三版声学回音消除器成功。" ) );
 						SWAPPT( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ); //交换音频输入Pcm格式结果帧和音频输入Pcm格式临时帧。
 					}
 					else
 					#endif
 					{
-						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：使用WebRtc第三版声学回音消除器失败。" ) );
+						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：使用WebRtc第三版声学回音消除器失败。" ) );
 					}
 					break;
 				}
@@ -5400,13 +5636,13 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 					#if IsIcludSpeexWebRtcAec
 					if( SpeexWebRtcAecPocs( MediaPocsThrdPt->m_AdoInpt.m_SpeexWebRtcAec.m_Pt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoOtptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ) == 0 )
 					{
-						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用SpeexWebRtc三重声学回音消除器成功。" ) );
+						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用SpeexWebRtc三重声学回音消除器成功。" ) );
 						SWAPPT( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ); //交换音频输入Pcm格式结果帧和音频输入Pcm格式临时帧。
 					}
 					else
 					#endif
 					{
-						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：使用SpeexWebRtc三重声学回音消除器失败。" ) );
+						if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：使用SpeexWebRtc三重声学回音消除器失败。" ) );
 					}
 					break;
 				}
@@ -5418,12 +5654,20 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 		{
 			case 0: //如果不使用噪音抑制器。
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：不使用噪音抑制器。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：不使用噪音抑制器。" ) );
 				break;
 			}
 			case 1: //如果要使用Speex预处理器的噪音抑制。
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：在使用Speex预处理器时一起使用噪音抑制。" ) );
+				if( SpeexPrpocsPocs( MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_Pt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt, &MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmVoiceActSts ) == 0 )
+				{
+					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用Speex预处理器成功。语音活动状态：%d" ), MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmVoiceActSts );
+					SWAPPT( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ); //交换音频输入Pcm格式结果帧和音频输入Pcm格式临时帧。
+				}
+				else
+				{
+					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：使用Speex预处理器失败。" ) );
+				}
 				break;
 			}
 			case 2: //如果要使用WebRtc定点版噪音抑制器。
@@ -5431,13 +5675,13 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 				#if IsIcludWebRtc
 				if( WebRtcNsxPocs( MediaPocsThrdPt->m_AdoInpt.m_WebRtcNsx.m_Pt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ) == 0 )
 				{
-					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用WebRtc定点版噪音抑制器成功。" ) );
+					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用WebRtc定点版噪音抑制器成功。" ) );
 					SWAPPT( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ); //交换音频输入Pcm格式结果帧和音频输入Pcm格式临时帧。
 				}
 				else
 				#endif
 				{
-					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：使用WebRtc定点版噪音抑制器失败。" ) );
+					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：使用WebRtc定点版噪音抑制器失败。" ) );
 				}
 				break;
 			}
@@ -5446,13 +5690,13 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 				#if IsIcludWebRtc
 				if( WebRtcNsPocs( MediaPocsThrdPt->m_AdoInpt.m_WebRtcNs.m_Pt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ) == 0 )
 				{
-					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用WebRtc浮点版噪音抑制器成功。" ) );
+					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用WebRtc浮点版噪音抑制器成功。" ) );
 					SWAPPT( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ); //交换音频输入Pcm格式结果帧和音频输入Pcm格式临时帧。
 				}
 				else
 				#endif
 				{
-					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：使用WebRtc浮点版噪音抑制器失败。" ) );
+					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：使用WebRtc浮点版噪音抑制器失败。" ) );
 				}
 				break;
 			}
@@ -5461,29 +5705,30 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 				#if IsIcludRNNoise
 				if( RNNoisePocs( MediaPocsThrdPt->m_AdoInpt.m_RNNoise.m_Pt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ) == 0 )
 				{
-					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用RNNoise噪音抑制器成功。" ) );
+					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用RNNoise噪音抑制器成功。" ) );
 					SWAPPT( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ); //交换音频输入Pcm格式结果帧和音频输入Pcm格式临时帧。
 				}
 				else
 				#endif
 				{
-					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：使用RNNoise噪音抑制器失败。" ) );
+					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：使用RNNoise噪音抑制器失败。" ) );
 				}
 				break;
 			}
 		}
 
-		//使用Speex预处理器。
-		if( ( MediaPocsThrdPt->m_AdoInpt.m_UseWhatNs == 1 ) || ( MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseSpeexPrpocs != 0 ) )
+		//使用WebRtc语音活动检测器。
+		if( MediaPocsThrdPt->m_AdoInpt.m_WebRtcVad.m_IsUseWebRtcVad != 0 ) //如果要使用WebRtc语音活动检测器。
 		{
-			if( SpeexPrpocsPocs( MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_Pt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt, &MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmVoiceActSts ) == 0 )
+			#if IsIcludWebRtc
+			if( WebRtcVadPocs( MediaPocsThrdPt->m_AdoInpt.m_WebRtcVad.m_Pt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, &MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmVoiceActSts ) == 0 )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用Speex预处理器成功。语音活动状态：%d" ), MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmVoiceActSts );
-				SWAPPT( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmTmpFrmPt ); //交换音频输入Pcm格式结果帧和音频输入Pcm格式临时帧。
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用WebRtc语音活动检测器成功。语音活动状态：%d" ), MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmVoiceActSts );
 			}
 			else
+			#endif
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：使用Speex预处理器失败。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：使用WebRtc语音活动检测器失败。" ) );
 			}
 		}
 
@@ -5491,7 +5736,7 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 		if( MediaPocsThrdPt->m_AdoInpt.m_Dvc.m_IsMute != 0 )
 		{
 			memset( MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, 0, MediaPocsThrdPt->m_AdoInpt.m_FrmLenByt );
-			if( ( MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseSpeexPrpocs != 0 ) && ( MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseVad != 0 ) ) //如果要使用Speex预处理器，且要使用语音活动检测。
+			if( ( ( MediaPocsThrdPt->m_AdoInpt.m_UseWhatNs == 1 ) && ( MediaPocsThrdPt->m_AdoInpt.m_SpeexPrpocs.m_IsUseVad != 0 ) ) || ( MediaPocsThrdPt->m_AdoInpt.m_WebRtcVad.m_IsUseWebRtcVad != 0 ) ) //如果要使用Speex预处理器，且要使用语音活动检测，或要使用WebRtc语音活动检测器。
 			{
 				MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmVoiceActSts = 0;
 			}
@@ -5502,7 +5747,7 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 		{
 			case 0: //如果要使用Pcm原始数据。
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用Pcm原始数据。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用Pcm原始数据。" ) );
 				break;
 			}
 			case 1: //如果要使用Speex编码器。
@@ -5515,13 +5760,13 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 				else
 				#endif
 				{
-					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：使用Speex编码器失败。" ) );
+					if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：使用Speex编码器失败。" ) );
 				}
 				break;
 			}
 			case 2: //如果要使用Opus编码器。
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFE( Cu8vstr( "媒体处理线程：暂不支持使用Opus编码器。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGE( Cu8vstr( "媒体处理线程：暂不支持使用Opus编码器。" ) );
 				break;
 			}
 		}
@@ -5532,7 +5777,7 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 			#if IsIcludAdoWavfm
 			if( AdoWavfmDrawToWnd( MediaPocsThrdPt->m_AdoInpt.m_Wavfm.m_SrcPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_AdoInpt.m_FrmLenUnit, MediaPocsThrdPt->m_AdoInpt.m_Wavfm.m_SrcWndHdl, MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用音频输入原始波形器绘制音频输入原始波形到窗口成功。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用音频输入原始波形器绘制音频输入原始波形到窗口成功。" ) );
 			}
 			else
 			#else
@@ -5544,7 +5789,7 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 			#if IsIcludAdoWavfm
 			if( AdoWavfmDrawToWnd( MediaPocsThrdPt->m_AdoInpt.m_Wavfm.m_RsltPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_AdoInpt.m_FrmLenUnit, MediaPocsThrdPt->m_AdoInpt.m_Wavfm.m_RsltWndHdl, MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用音频输入结果波形器绘制音频输入结果波形到窗口成功。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用音频输入结果波形器绘制音频输入结果波形到窗口成功。" ) );
 			}
 			else
 			#else
@@ -5561,7 +5806,7 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 			#if IsIcludMediaFile
 			if( WaveFileWriterWrite( MediaPocsThrdPt->m_AdoInpt.m_WaveFileWriter.m_SrcWriterPt, ( char * )MediaPocsThrdPt->m_Thrd.m_AdoInptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_AdoInpt.m_FrmLenByt, MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用音频输入原始Wave文件写入器写入音频输入Pcm格式原始帧成功。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用音频输入原始Wave文件写入器写入音频输入Pcm格式原始帧成功。" ) );
 			}
 			else
 			#endif
@@ -5571,7 +5816,7 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 			#if IsIcludMediaFile
 			if( WaveFileWriterWrite( MediaPocsThrdPt->m_AdoInpt.m_WaveFileWriter.m_RsltWriterPt, ( char * )MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_AdoInpt.m_FrmLenByt, MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用音频输入结果Wave文件写入器写入音频输入Pcm格式结果帧成功。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用音频输入结果Wave文件写入器写入音频输入Pcm格式结果帧成功。" ) );
 			}
 			else
 			#endif
@@ -5586,7 +5831,7 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 			#if IsIcludMediaFile
 			if( AviFileWriterAdoStrmWrite( MediaPocsThrdPt->m_AdoVdoInptOtptAviFile.m_WriterPt, MediaPocsThrdPt->m_AdoVdoInptOtptAviFile.m_AdoInptPcmSrcStrmIdx, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmSrcFrmPt->m_TimeStampMsec, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_AdoInpt.m_FrmLenByt, MediaPocsThrdPt->m_AdoInpt.m_FrmLenMsec, MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用音视频输入输出Avi文件写入器写入音频输入Pcm格式原始帧成功。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用音视频输入输出Avi文件写入器写入音频输入Pcm格式原始帧成功。" ) );
 			}
 			else
 			#else
@@ -5598,7 +5843,7 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 			#if IsIcludMediaFile
 			if( AviFileWriterAdoStrmWrite( MediaPocsThrdPt->m_AdoVdoInptOtptAviFile.m_WriterPt, MediaPocsThrdPt->m_AdoVdoInptOtptAviFile.m_AdoInptPcmRsltStrmIdx, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmSrcFrmPt->m_TimeStampMsec, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_AdoInpt.m_FrmLenByt, MediaPocsThrdPt->m_AdoInpt.m_FrmLenMsec, MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用音视频输入输出Avi文件写入器写入音频输入Pcm格式结果帧成功。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用音视频输入输出Avi文件写入器写入音频输入Pcm格式结果帧成功。" ) );
 			}
 			else
 			#else
@@ -5627,7 +5872,7 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 			#if IsIcludAdoWavfm
 			if( AdoWavfmDrawToWnd( MediaPocsThrdPt->m_AdoOtpt.m_Wavfm.m_SrcPt, MediaPocsThrdPt->m_Thrd.m_AdoOtptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_AdoOtpt.m_FrmLenUnit, MediaPocsThrdPt->m_AdoOtpt.m_Wavfm.m_SrcWndHdl, MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用音频输出原始波形器绘制音频输出原始波形到窗口成功。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用音频输出原始波形器绘制音频输出原始波形到窗口成功。" ) );
 			}
 			else
 			#else
@@ -5644,7 +5889,7 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 			#if IsIcludMediaFile
 			if( WaveFileWriterWrite( MediaPocsThrdPt->m_AdoOtpt.m_WaveFileWriter.m_SrcPt, ( char * )MediaPocsThrdPt->m_Thrd.m_AdoOtptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_AdoOtpt.m_FrmLenByt, MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用音频输出原始Wave文件写入器写入音频输出Pcm格式原始帧成功。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用音频输出原始Wave文件写入器写入音频输出Pcm格式原始帧成功。" ) );
 			}
 			else
 			#endif
@@ -5659,7 +5904,7 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 			#if IsIcludMediaFile
 			if( AviFileWriterAdoStrmWrite( MediaPocsThrdPt->m_AdoVdoInptOtptAviFile.m_WriterPt, MediaPocsThrdPt->m_AdoVdoInptOtptAviFile.m_AdoOtptPcmSrcStrmIdx, MediaPocsThrdPt->m_Thrd.m_AdoOtptPcmSrcFrmPt->m_TimeStampMsec, MediaPocsThrdPt->m_Thrd.m_AdoOtptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_AdoOtpt.m_FrmLenByt, MediaPocsThrdPt->m_AdoOtpt.m_FrmLenMsec, MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用音视频输入输出Avi文件写入器写入音频输出Pcm格式原始帧成功。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用音视频输入输出Avi文件写入器写入音频输出Pcm格式原始帧成功。" ) );
 			}
 			else
 			#else
@@ -5687,6 +5932,15 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 	{
 		MediaPocsThrdPt->m_VdoInpt.m_FrmCntnr.GetHead( &MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt, NULL, 1, 1, NULL ); //从视频输入帧容器中取出并删除第一个帧。
 		if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：从视频输入帧容器中取出并删除第一个帧，视频输入帧容器元素总数：%uzd。" ), p_TmpSz1 );
+		
+		//判断视频输入帧的大小是否改变。
+		if( MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmSzChgInfoPt != NULL )
+		{
+			MediaPocsThrdPt->m_UserVdoInptFrmSzChgFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmSzChgInfoPt->m_OldYu12RsltFrmWidth, MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmSzChgInfoPt->m_OldYu12RsltFrmHeight, MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmSzChgInfoPt->m_NewYu12RsltFrmWidth, MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmSzChgInfoPt->m_NewYu12RsltFrmHeight ); //调用用户定义的视频输入帧的大小改变函数。
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：调用用户定义的视频输入帧的大小改变函数。旧宽度：%z32d，旧高度：%z32d，新宽度：%z32d，新高度：%z32d。" ), MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmSzChgInfoPt->m_OldYu12RsltFrmWidth, MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmSzChgInfoPt->m_OldYu12RsltFrmHeight, MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmSzChgInfoPt->m_NewYu12RsltFrmWidth, MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmSzChgInfoPt->m_NewYu12RsltFrmHeight );
+			free( MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmSzChgInfoPt );
+			MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmSzChgInfoPt = NULL;
+		}
 
 		//使用音视频输入输出Avi文件。
 		if( ( MediaPocsThrdPt->m_AdoVdoInptOtptAviFile.m_IsSaveVdoInpt != 0 ) && ( MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_EncdRsltFrmLenByt != 0 ) )
@@ -5694,7 +5948,7 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 			#if IsIcludMediaFile
 			if( AviFileWriterVdoStrmWrite( MediaPocsThrdPt->m_AdoVdoInptOtptAviFile.m_WriterPt, MediaPocsThrdPt->m_AdoVdoInptOtptAviFile.m_VdoInptEncdRsltStrmIdx, MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_TimeStampMsec, MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_EncdRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_EncdRsltFrmLenByt, MediaPocsThrdPt->m_ErrInfoVstrPt ) == 0 )
 			{
-				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：使用音视频输入输出Avi文件写入器写入视频输入已编码格式结果帧成功。" ) );
+				if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：使用音视频输入输出Avi文件写入器写入视频输入已编码格式结果帧成功。" ) );
 			}
 			else
 			#else
@@ -5713,7 +5967,7 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 			p_LastTickMsec = p_NowTickMsec;
 		}
 	} //处理视频输入帧结束。
-				
+
 	//处理视频输出帧开始。
 	if( MediaPocsThrdPt->m_VdoOtpt.m_FrmCntnr.m_Pt != NULL ) MediaPocsThrdPt->m_VdoOtpt.m_FrmCntnr.GetTotal( &p_TmpSz1, 1, NULL ); //获取视频输出帧容器元素总数。
 	else p_TmpSz1 = 0;
@@ -5721,6 +5975,15 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 	{
 		MediaPocsThrdPt->m_VdoOtpt.m_FrmCntnr.GetHead( &MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt, NULL, 1, 1, NULL ); //从视频输出帧容器中取出并删除第一个帧。
 		if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：从视频输出帧容器中取出并删除第一个帧，视频输出帧容器元素总数：%uzd。" ), p_TmpSz1 );
+		
+		//判断视频输出帧的大小是否改变。
+		if( MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt->m_Yu12SrcFrmSzChgInfoPt != NULL )
+		{
+			MediaPocsThrdPt->m_UserVdoOtptFrmSzChgFuncPt( MediaPocsThrdPt, MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt->m_StrmIdx, MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt->m_Yu12SrcFrmSzChgInfoPt->m_OldYu12SrcFrmWidth, MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt->m_Yu12SrcFrmSzChgInfoPt->m_OldYu12SrcFrmHeight, MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt->m_Yu12SrcFrmSzChgInfoPt->m_NewYu12SrcFrmWidth, MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt->m_Yu12SrcFrmSzChgInfoPt->m_NewYu12SrcFrmHeight ); //调用用户定义的视频输出帧的大小改变函数。
+			if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：调用用户定义的视频输出帧的大小改变函数。视频输出流索引%uz32d：旧宽度：%z32d，旧高度：%z32d，新宽度：%z32d，新高度：%z32d。" ), MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt->m_StrmIdx, MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt->m_Yu12SrcFrmSzChgInfoPt->m_OldYu12SrcFrmWidth, MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt->m_Yu12SrcFrmSzChgInfoPt->m_OldYu12SrcFrmHeight, MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt->m_Yu12SrcFrmSzChgInfoPt->m_NewYu12SrcFrmWidth, MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt->m_Yu12SrcFrmSzChgInfoPt->m_NewYu12SrcFrmHeight );
+			free( MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt->m_Yu12SrcFrmSzChgInfoPt );
+			MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt->m_Yu12SrcFrmSzChgInfoPt = NULL;
+		}
 
 		//使用音视频输入输出Avi文件。
 		if( ( MediaPocsThrdPt->m_AdoVdoInptOtptAviFile.m_IsSaveVdoOtpt != 0 ) && ( MediaPocsThrdPt->m_Thrd.m_VdoOtptFrmPt->m_EncdSrcFrmLenByt != 0 ) )
@@ -5789,8 +6052,8 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 						MediaPocsThrdPt->m_UserReadAdoVdoInptFrmFuncPt( MediaPocsThrdPt,
 																		MediaPocsThrdPt->m_Thrd.m_AdoInptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_AdoInpt.m_FrmLenUnit, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmVoiceActSts,
 																		MediaPocsThrdPt->m_Thrd.m_AdoInptEncdRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptEncdRsltFrmLenByt, MediaPocsThrdPt->m_Thrd.m_AdoInptEncdRsltFrmIsNeedTrans,
-																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_BgraSrcFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmHeight, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmLenByt,
-																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmScaleWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmScaleHeight, MediaPocsThrdPt->m_VdoInpt.m_Yu12FrmLenByt,
+																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Bgra8888SrcFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmHeight, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmLenByt,
+																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmScaleWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmScaleHeight, MediaPocsThrdPt->m_VdoInpt.m_Yu12FrmLenByt,
 																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_EncdRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_EncdRsltFrmLenByt );
 					}
 					else //如果没有视频输入已编码格式结果帧。
@@ -5798,8 +6061,8 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 						MediaPocsThrdPt->m_UserReadAdoVdoInptFrmFuncPt( MediaPocsThrdPt,
 																		MediaPocsThrdPt->m_Thrd.m_AdoInptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_AdoInpt.m_FrmLenUnit, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmVoiceActSts,
 																		MediaPocsThrdPt->m_Thrd.m_AdoInptEncdRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptEncdRsltFrmLenByt, MediaPocsThrdPt->m_Thrd.m_AdoInptEncdRsltFrmIsNeedTrans,
-																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_BgraSrcFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmHeight, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmLenByt,
-																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmScaleWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmScaleHeight, MediaPocsThrdPt->m_VdoInpt.m_Yu12FrmLenByt,
+																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Bgra8888SrcFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmHeight, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmLenByt,
+																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmScaleWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmScaleHeight, MediaPocsThrdPt->m_VdoInpt.m_Yu12FrmLenByt,
 																		NULL, 0 );
 					}
 				}
@@ -5822,8 +6085,8 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 						MediaPocsThrdPt->m_UserReadAdoVdoInptFrmFuncPt( MediaPocsThrdPt,
 																		MediaPocsThrdPt->m_Thrd.m_AdoInptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_AdoInpt.m_FrmLenUnit, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmVoiceActSts,
 																		NULL, 0, 0,
-																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_BgraSrcFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmHeight, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmLenByt,
-																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmScaleWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmScaleHeight, MediaPocsThrdPt->m_VdoInpt.m_Yu12FrmLenByt,
+																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Bgra8888SrcFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmHeight, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmLenByt,
+																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmScaleWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmScaleHeight, MediaPocsThrdPt->m_VdoInpt.m_Yu12FrmLenByt,
 																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_EncdRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_EncdRsltFrmLenByt );
 					}
 					else //如果没有视频输入已编码格式结果帧。
@@ -5831,8 +6094,8 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 						MediaPocsThrdPt->m_UserReadAdoVdoInptFrmFuncPt( MediaPocsThrdPt,
 																		MediaPocsThrdPt->m_Thrd.m_AdoInptPcmSrcFrmPt->m_PcmFrmPt, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmPt, MediaPocsThrdPt->m_AdoInpt.m_FrmLenUnit, MediaPocsThrdPt->m_Thrd.m_AdoInptPcmRsltFrmVoiceActSts,
 																		NULL, 0, 0,
-																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_BgraSrcFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmHeight, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmLenByt,
-																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmScaleWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmScaleHeight, MediaPocsThrdPt->m_VdoInpt.m_Yu12FrmLenByt,
+																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Bgra8888SrcFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmHeight, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmLenByt,
+																		MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmScaleWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmScaleHeight, MediaPocsThrdPt->m_VdoInpt.m_Yu12FrmLenByt,
 																		NULL, 0 );
 					}
 				}
@@ -5856,8 +6119,8 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 					MediaPocsThrdPt->m_UserReadAdoVdoInptFrmFuncPt( MediaPocsThrdPt,
 																	NULL, NULL, 0, 0,
 																	NULL, 0, 0,
-																	MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_BgraSrcFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmHeight, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmLenByt,
-																	MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmScaleWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmScaleHeight, MediaPocsThrdPt->m_VdoInpt.m_Yu12FrmLenByt,
+																	MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Bgra8888SrcFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmHeight, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmLenByt,
+																	MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmScaleWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmScaleHeight, MediaPocsThrdPt->m_VdoInpt.m_Yu12FrmLenByt,
 																	MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_EncdRsltFrmPt, MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_EncdRsltFrmLenByt );
 				}
 				else //如果没有视频输入已编码格式结果帧。
@@ -5865,8 +6128,8 @@ void MediaPocsThrdAdoVdoInptOtptFrmPocs( MediaPocsThrd * MediaPocsThrdPt )
 					MediaPocsThrdPt->m_UserReadAdoVdoInptFrmFuncPt( MediaPocsThrdPt,
 																	NULL, NULL, 0, 0,
 																	NULL, 0, 0,
-																	MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_BgraSrcFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmHeight, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmLenByt,
-																	MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmScaleWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_BgraSrcFrmScaleHeight, MediaPocsThrdPt->m_VdoInpt.m_Yu12FrmLenByt,
+																	MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Bgra8888SrcFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmHeight, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmLenByt,
+																	MediaPocsThrdPt->m_Thrd.m_VdoInptFrmPt->m_Yu12RsltFrmPt, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmScaleWidth, MediaPocsThrdPt->m_VdoInpt.m_Dvc.m_Bgra8888SrcFrmScaleHeight, MediaPocsThrdPt->m_VdoInpt.m_Yu12FrmLenByt,
 																	NULL, 0 );
 				}
 			}
@@ -5951,7 +6214,6 @@ DWORD WINAPI MediaPocsThrdRun( MediaPocsThrd * MediaPocsThrdPt )
 
 	if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：本地代码指令集名称：%s。" ), ( sizeof( size_t ) == 4 ) ? "x86" : "x64" );
 
-	MediaPocsThrdPt->m_RunFlag = MediaPocsThrd::RunFlagRun; //设置本线程运行标记为正在运行。
 	if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：开始准备音视频输入输出帧处理。" ) );
 
 	MediaPocsThrd::ThrdMsgUserInit p_ThrdMsgUserInit;
@@ -5959,7 +6221,7 @@ DWORD WINAPI MediaPocsThrdRun( MediaPocsThrd * MediaPocsThrdPt )
 	MediaPocsThrd::ThrdMsgAdoVdoInptOtptInit p_ThrdMsgAdoVdoInptOtptInit;
 	MsgQueueSendMsg( MediaPocsThrdPt->m_ThrdMsgQueuePt, 0, 1, MediaPocsThrd::ThrdMsgTypAdoVdoInptOtptInit, &p_ThrdMsgAdoVdoInptOtptInit, sizeof( p_ThrdMsgAdoVdoInptOtptInit ), MediaPocsThrdPt->m_ErrInfoVstrPt );
 
-	//媒体处理循环开始。
+	//媒体处理线程循环开始。
 	while( true )
 	{
 		while( MsgQueueMsgPocsThrdMsgPocs( MediaPocsThrdPt->m_ThrdMsgQueuePt, NULL ) == 0 ); //进行消息处理，直到线程消息队列为空。
@@ -5972,13 +6234,12 @@ DWORD WINAPI MediaPocsThrdRun( MediaPocsThrd * MediaPocsThrdPt )
 		//if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGFI( Cu8vstr( "媒体处理线程：音视频输入输出帧处理全部完毕，耗时 %uz64d 毫秒。" ), FuncGetTickAsMsec() - p_LastTickMsec );
 
 		SleepMsec( 1 ); //暂停一下，避免CPU使用率过高。
-	} //媒体处理循环结束。
+	} //媒体处理线程循环结束。
 	
 	MediaPocsThrdTmpVarDstoy( MediaPocsThrdPt );
 	
-	MediaPocsThrdPrvntSysSleepInitOrDstoy( MediaPocsThrdPt, 0 ); //销毁阻止系统睡眠。
+	MediaPocsThrdWakeLockInitOrDstoy( MediaPocsThrdPt, 0 ); //销毁唤醒锁。
 
-	MediaPocsThrdPt->m_RunFlag = MediaPocsThrd::RunFlagExit; //设置本线程运行标记为已经退出。
 	if( MediaPocsThrdPt->m_IsPrintLog != 0 ) LOGI( Cu8vstr( "媒体处理线程：本线程已退出。" ) );
 
 	CoUninitialize(); //销毁COM库。
@@ -6010,10 +6271,52 @@ extern "C" int __cdecl MediaPocsThrdClsUserMsg( MediaPocsThrd * MediaPocsThrdPt,
 	return ( ( MediaPocsThrdCls * )MediaPocsThrdPt->m_UserDataPt )->UserMsg( MsgTyp, MsgParmPt, MsgParmLenByt );
 }
 
-//回调MediaPocsThrdCls类的用户定义的设备改变函数。
-extern "C" void __cdecl MediaPocsThrdClsUserDvcChg( MediaPocsThrd * MediaPocsThrdPt, Vstr * AdoInptDvcNameVstrPt, Vstr * AdoOtptDvcNameVstrPt, Vstr * VdoInptDvcNameVstrPt )
+//回调MediaPocsThrdCls类的用户定义的显示日志函数。
+static void __cdecl MediaPocsThrdClsUserShowLog( MediaPocsThrd * MediaPocsThrdPt, Vstr * InfoVstrPt )
 {
-	return ( ( MediaPocsThrdCls * )MediaPocsThrdPt->m_UserDataPt )->UserDvcChg( AdoInptDvcNameVstrPt, AdoOtptDvcNameVstrPt, VdoInptDvcNameVstrPt );
+	( ( MediaPocsThrdCls * )MediaPocsThrdPt->m_UserDataPt )->UserShowLog( InfoVstrPt );
+}
+
+//回调MediaPocsThrdCls类的用户定义的显示Toast函数。
+static void __cdecl MediaPocsThrdClsUserShowToast( MediaPocsThrd * MediaPocsThrdPt, Vstr * InfoVstrPt )
+{
+	( ( MediaPocsThrdCls * )MediaPocsThrdPt->m_UserDataPt )->UserShowToast( InfoVstrPt );
+}
+
+//回调MediaPocsThrdCls类的用户定义的振动函数。
+static void __cdecl MediaPocsThrdClsUserVibrate( MediaPocsThrd * MediaPocsThrdPt )
+{
+	( ( MediaPocsThrdCls * )MediaPocsThrdPt->m_UserDataPt )->UserVibrate();
+}
+
+//回调MediaPocsThrdCls类的用户定义的音频输入设备改变函数。
+extern "C" void __cdecl MediaPocsThrdClsUserAdoInptDvcChg( MediaPocsThrd * MediaPocsThrdPt, Vstr * AdoInptDvcNameVstrPt )
+{
+	return ( ( MediaPocsThrdCls * )MediaPocsThrdPt->m_UserDataPt )->UserAdoInptDvcChg( AdoInptDvcNameVstrPt );
+}
+
+//回调MediaPocsThrdCls类的用户定义的音频输出设备改变函数。
+extern "C" void __cdecl MediaPocsThrdClsUserAdoOtptDvcChg( MediaPocsThrd * MediaPocsThrdPt, Vstr * AdoOtptDvcNameVstrPt )
+{
+	return ( ( MediaPocsThrdCls * )MediaPocsThrdPt->m_UserDataPt )->UserAdoOtptDvcChg( AdoOtptDvcNameVstrPt );
+}
+
+//回调MediaPocsThrdCls类的用户定义的视频输出设备改变函数。
+extern "C" void __cdecl MediaPocsThrdClsUserVdoInptDvcChg( MediaPocsThrd * MediaPocsThrdPt, Vstr * VdoInptDvcNameVstrPt )
+{
+	return ( ( MediaPocsThrdCls * )MediaPocsThrdPt->m_UserDataPt )->UserVdoInptDvcChg( VdoInptDvcNameVstrPt );
+}
+
+//回调MediaPocsThrdCls类的用户定义的视频输入帧的大小改变函数。
+extern "C" void __cdecl MediaPocsThrdClsUserVdoInptFrmSzChg( MediaPocsThrd * MediaPocsThrdPt, int32_t OldYu12RsltFrmWidth, int32_t OldYu12RsltFrmHeight, int32_t NewYu12RsltFrmWidth, int32_t NewYu12RsltFrmHeight )
+{
+	return ( ( MediaPocsThrdCls * )MediaPocsThrdPt->m_UserDataPt )->UserVdoInptFrmSzChg( OldYu12RsltFrmWidth, OldYu12RsltFrmHeight, NewYu12RsltFrmWidth, NewYu12RsltFrmHeight );
+}
+
+//回调MediaPocsThrdCls类的用户定义的视频输出帧的大小改变函数。
+extern "C" void __cdecl MediaPocsThrdClsUserVdoOtptFrmSzChg( MediaPocsThrd * MediaPocsThrdPt, int32_t VdoOtptStrmIdx, int32_t OldYu12SrcFrmWidth, int32_t OldYu12SrcFrmHeight, int32_t NewYu12SrcFrmWidth, int32_t NewYu12SrcFrmHeight )
+{
+	return ( ( MediaPocsThrdCls * )MediaPocsThrdPt->m_UserDataPt )->UserVdoOtptFrmSzChg( VdoOtptStrmIdx, OldYu12SrcFrmWidth, OldYu12SrcFrmHeight, NewYu12SrcFrmWidth, NewYu12SrcFrmHeight );
 }
 
 //回调MediaPocsThrdCls类的用户定义的读取音视频输入帧函数。
@@ -6050,7 +6353,7 @@ extern "C" void MediaPocsThrdClsUserGetAdoOtptFrm( MediaPocsThrd * MediaPocsThrd
 }
 
 //回调MediaPocsThrdCls类的用户定义的写入视频输出帧函数。
-extern "C" void MediaPocsThrdClsUserWriteVdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt, uint32_t VdoOtptStrmIdx,
+extern "C" void MediaPocsThrdClsUserWriteVdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt, int32_t VdoOtptStrmIdx,
 													 uint8_t * VdoOtptYu12SrcFrmPt, int32_t * VdoOtptYu12SrcFrmWidthPt, int32_t * VdoOtptYu12SrcFrmHeightPt,
 													 uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmSzByt, size_t * VdoOtptEncdSrcFrmLenBytPt )
 {
@@ -6060,7 +6363,7 @@ extern "C" void MediaPocsThrdClsUserWriteVdoOtptFrm( MediaPocsThrd * MediaPocsTh
 }
 
 //回调MediaPocsThrdCls类的用户定义的获取视频输出帧函数。
-extern "C" void MediaPocsThrdClsUserGetVdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt, uint32_t VdoOtptStrmIdx,
+extern "C" void MediaPocsThrdClsUserGetVdoOtptFrm( MediaPocsThrd * MediaPocsThrdPt, int32_t VdoOtptStrmIdx,
 												   uint8_t * VdoOtptYu12SrcFrmPt, int32_t VdoOtptYu12SrcFrmWidth, int32_t VdoOtptYu12SrcFrmHeight,
 												   uint8_t * VdoOtptEncdSrcFrmPt, size_t VdoOtptEncdSrcFrmLenByt )
 {
@@ -6073,7 +6376,9 @@ int MediaPocsThrdCls::Init( const void * LicnCodePt, Vstr * ErrInfoVstrPt )
 {
 	return MediaPocsThrdInit( &m_MediaPocsThrdPt, LicnCodePt, this,
 							  MediaPocsThrdClsUserInit, MediaPocsThrdClsUserDstoy,
-							  MediaPocsThrdClsUserPocs, MediaPocsThrdClsUserMsg, MediaPocsThrdClsUserDvcChg,
+							  MediaPocsThrdClsUserPocs, MediaPocsThrdClsUserMsg,
+							  MediaPocsThrdClsUserShowLog, MediaPocsThrdClsUserShowToast, MediaPocsThrdClsUserVibrate,
+							  MediaPocsThrdClsUserAdoInptDvcChg, MediaPocsThrdClsUserAdoOtptDvcChg, MediaPocsThrdClsUserVdoInptDvcChg, MediaPocsThrdClsUserVdoInptFrmSzChg, MediaPocsThrdClsUserVdoOtptFrmSzChg,
 							  MediaPocsThrdClsUserReadAdoVdoInptFrm,
 							  MediaPocsThrdClsUserWriteAdoOtptFrm, MediaPocsThrdClsUserGetAdoOtptFrm,
 							  MediaPocsThrdClsUserWriteVdoOtptFrm, MediaPocsThrdClsUserGetVdoOtptFrm,

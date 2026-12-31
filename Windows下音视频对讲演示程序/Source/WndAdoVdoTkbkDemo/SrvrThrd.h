@@ -14,7 +14,8 @@ typedef struct SrvrThrd //服务端线程。
 {
 	typedef enum ThrdMsgTyp //线程消息。
 	{
-		ThrdMsgTypSetIsUsePrvntSysSleep,
+		ThrdMsgTypSetIsPrintLogShowLogShowToast,
+		ThrdMsgTypSetIsUseWakeLock,
 		ThrdMsgTypSetIsTstNtwkDly,
 
 		ThrdMsgTypSrvrInit,
@@ -23,13 +24,22 @@ typedef struct SrvrThrd //服务端线程。
 		ThrdMsgTypCnctDstoy,
 
 		ThrdMsgTypRqirExit,
+		
+		ThrdMsgTypUserInit,
+		ThrdMsgTypUserDstoy,
 
 		ThrdMsgTypUserMsgMinVal = 100, //用户消息的最小值。
 	} ThrdMsgTyp;
 	typedef struct
 	{
-		int32_t m_IsUsePrvntSysSleep;
-	} ThrdMsgSetIsUsePrvntSysSleep;
+		int32_t m_IsPrintLog;
+		int32_t m_IsShowLog;
+		int32_t m_IsShowToast;
+	} ThrdMsgSetIsPrintLogShowLogShowToast;
+	typedef struct
+	{
+		int32_t m_IsUseWakeLock;
+	} ThrdMsgSetIsUseWakeLock;
 	typedef struct
 	{
 		int32_t m_IsTcpOrAudpPrtcl;
@@ -53,6 +63,12 @@ typedef struct SrvrThrd //服务端线程。
 	typedef struct
 	{
 	} ThrdMsgRqirExit;
+	typedef struct
+	{
+	} ThrdMsgUserInit;
+	typedef struct
+	{
+	} ThrdMsgUserDstoy;
 	typedef struct
 	{
 		uint8_t m_UserMsgArr[];
@@ -91,15 +107,15 @@ typedef struct SrvrThrd //服务端线程。
 		CnctStsDsct, //已断开。
 	} CnctSts;
 	
-	int32_t m_IsRqirExit; //存放是否请求退出，为0表示未请求退出，为1表示已请求退出。
-	
+	int32_t m_LastCallUserInitOrDstoy; //存放上一次调用了用户定义的初始化函数或销毁函数，为0表示初始化函数，为1表示销毁函数。
+
 	const void * m_LicnCodePt; //存放授权码的指针。
-
-	int32_t m_IsPrintLog; //存放是否打印Log日志，为非0表示要打印，为0表示不打印。
+	
+	int32_t m_IsPrintLog; //存放是否打印日志，为非0表示要打印，为0表示不打印。
+	int32_t m_IsShowLog; //存放是否显示日志，为非0表示要显示，为0表示不显示。
 	int32_t m_IsShowToast; //存放是否显示Toast，为非0表示要显示，为0表示不显示。
-	HWND m_ShowToastWndHdl; //存放显示Toast窗口的句柄，为NULL表示桌面窗口。
 
-	int32_t m_IsUsePrvntSysSleep; //存放是否使用阻止系统睡眠，为非0表示要使用，为0表示不使用。
+	int32_t m_IsUseWakeLock; //存放是否使用唤醒锁，为非0表示要使用，为0表示不使用。
 	
 	struct TstNtwkDly //存放测试网络延迟。
 	{
@@ -123,7 +139,6 @@ typedef struct SrvrThrd //服务端线程。
 		Vstr * m_RmtNodeSrvcVstrPt; //存放远端套接字绑定的远端节点服务动态字符串的指针。
 		TcpClntSokt * m_TcpClntSoktPt; //存放本端Tcp协议客户端套接字的指针。
 		size_t m_AudpClntCnctIdx; //存放本端高级Udp协议客户端连接索引。
-		int32_t m_IsRqstDstoy; //存放是否请求销毁，为0表示未请求，为1表示已请求。
 		
 		int32_t m_CurCnctSts; //存放当前连接状态，为[-m_MaxCnctTimes,0]表示等待远端接受连接。
 		int32_t m_RmtTkbkMode; //存放远端对讲模式。
@@ -184,6 +199,10 @@ typedef struct SrvrThrd //服务端线程。
 	typedef void( __cdecl * SrvrThrdUserShowToastFuncPt )( SrvrThrd * SrvrThrdPt, Vstr * InfoVstrPt );
 	SrvrThrdUserShowToastFuncPt m_UserShowToastFuncPt;
 	
+	//用户定义的振动函数。
+	typedef void( __cdecl * SrvrThrdUserVibrateFuncPt )( SrvrThrd * SrvrThrdPt );
+	SrvrThrdUserVibrateFuncPt m_UserVibrateFuncPt;
+	
 	//用户定义的服务端初始化函数。
 	typedef void( __cdecl * SrvrThrdUserSrvrInitFuncPt )( SrvrThrd * SrvrThrdPt );
 	SrvrThrdUserSrvrInitFuncPt m_UserSrvrInitFuncPt;
@@ -217,22 +236,22 @@ extern const char * const g_TkbkModeU8strArrPt[ 17 ];
 __WNDADOVDOTKBK_DLLAPI__ int SrvrThrdInit( SrvrThrd * * SrvrThrdPtPt, const void * LicnCodePt, void * UserDataPt,
 										   SrvrThrd::SrvrThrdUserInitFuncPt UserInitFuncPt, SrvrThrd::SrvrThrdUserDstoyFuncPt UserDstoyFuncPt,
 										   SrvrThrd::SrvrThrdUserPocsFuncPt UserPocsFuncPt, SrvrThrd::SrvrThrdUserMsgFuncPt UserMsgFuncPt,
-										   SrvrThrd::SrvrThrdUserShowLogFuncPt UserShowLogFuncPt, SrvrThrd::SrvrThrdUserShowToastFuncPt UserShowToastFuncPt,
+										   SrvrThrd::SrvrThrdUserShowLogFuncPt UserShowLogFuncPt, SrvrThrd::SrvrThrdUserShowToastFuncPt UserShowToastFuncPt, SrvrThrd::SrvrThrdUserVibrateFuncPt UserVibrateFuncPt,
 										   SrvrThrd::SrvrThrdUserSrvrInitFuncPt UserSrvrInitFuncPt, SrvrThrd::SrvrThrdUserSrvrDstoyFuncPt UserSrvrDstoyFuncPt,
 										   SrvrThrd::SrvrThrdUserCnctInitFuncPt UserCnctInitFuncPt, SrvrThrd::SrvrThrdUserCnctDstoyFuncPt UserCnctDstoyFuncPt, SrvrThrd::SrvrThrdUserCnctStsFuncPt UserCnctStsFuncPt, SrvrThrd::SrvrThrdUserCnctRmtTkbkModeFuncPt UserCnctRmtTkbkModeFuncPt, SrvrThrd::SrvrThrdUserCnctTstNtwkDlyFuncPt UserCnctTstNtwkDlyFuncPt,
 										   Vstr * ErrInfoVstrPt );
 __WNDADOVDOTKBK_DLLAPI__ int SrvrThrdDstoy( SrvrThrd * SrvrThrdPt, Vstr * ErrInfoVstrPt );
 
-__WNDADOVDOTKBK_DLLAPI__ int SrvrThrdSetIsPrintLogShowToast( SrvrThrd * SrvrThrdPt, int32_t IsPrintLog, int32_t IsShowToast, HWND ShowToastWndHdl, Vstr * ErrInfoVstrPt );
-__WNDADOVDOTKBK_DLLAPI__ int SrvrThrdSendSetIsUsePrvntSysSleepMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsUsePrvntSysSleep, Vstr * ErrInfoVstrPt );
-__WNDADOVDOTKBK_DLLAPI__ int SrvrThrdSendSetIsTstNtwkDlyMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsTstNtwkDly, uint64_t SendIntvlMsec, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int SrvrThrdSetIsPrintLogShowLogShowToast( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsPrintLog, int32_t IsShowLog, int32_t IsShowToast, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int SrvrThrdSetIsUseWakeLock( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsUseWakeLock, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int SrvrThrdSetIsTstNtwkDly( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsTstNtwkDly, uint64_t SendIntvlMsec, Vstr * ErrInfoVstrPt );
 
-__WNDADOVDOTKBK_DLLAPI__ int SrvrThrdSendSrvrInitMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * LclNodeNameVstrPt, Vstr * LclNodeSrvcVstrPt, int32_t MaxCnctNum, int32_t IsAutoRqirExit, Vstr * ErrInfoVstrPt );
-__WNDADOVDOTKBK_DLLAPI__ int SrvrThrdSendSrvrDstoyMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt );
-__WNDADOVDOTKBK_DLLAPI__ int SrvrThrdSendCnctDstoyMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t CnctNum, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int SrvrThrdSrvrInit( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * LclNodeNameVstrPt, Vstr * LclNodeSrvcVstrPt, int32_t MaxCnctNum, int32_t IsAutoRqirExit, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int SrvrThrdSrvrDstoy( SrvrThrd * SrvrThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int SrvrThrdCnctDstoy( SrvrThrd * SrvrThrdPt, int IsBlockWait, int32_t CnctNum, Vstr * ErrInfoVstrPt );
 
 __WNDADOVDOTKBK_DLLAPI__ int SrvrThrdStart( SrvrThrd * SrvrThrdPt, Vstr * ErrInfoVstrPt );
-__WNDADOVDOTKBK_DLLAPI__ int SrvrThrdSendRqirExitMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt );
+__WNDADOVDOTKBK_DLLAPI__ int SrvrThrdRqirExit( SrvrThrd * SrvrThrdPt, int IsBlockWait, Vstr * ErrInfoVstrPt );
 __WNDADOVDOTKBK_DLLAPI__ int SrvrThrdSendUserMsg( SrvrThrd * SrvrThrdPt, int IsBlockWait, unsigned int MsgTyp, void * MsgParmPt, size_t MsgParmLenByt, Vstr * ErrInfoVstrPt );
 
 #ifdef __cplusplus
@@ -266,6 +285,9 @@ public:
 	//用户定义的显示Toast函数。
 	virtual void UserShowToast( Vstr * InfoVstrPt ) = 0;
 	
+	//用户定义的振动函数。
+	virtual void UserVibrate() = 0;
+
 	//用户定义的服务端初始化函数。
 	virtual void UserSrvrInit() = 0;
 
@@ -290,16 +312,16 @@ public:
 	int Init( const void * LicnCodePt, Vstr * ErrInfoVstrPt );
 	int Dstoy( Vstr * ErrInfoVstrPt ) { int p_Rslt = SrvrThrdDstoy( m_SrvrThrdPt, ErrInfoVstrPt ); m_SrvrThrdPt = NULL; return p_Rslt; }
 
-	int SetIsPrintLogShowToast( int32_t IsPrintLog, int32_t IsShowToast, HWND ShowToastWndHdl, Vstr * ErrInfoVstrPt ) { return SrvrThrdSetIsPrintLogShowToast( m_SrvrThrdPt, IsPrintLog, IsShowToast, ShowToastWndHdl, ErrInfoVstrPt ); }
-	int SendSetIsUsePrvntSysSleepMsg( int IsBlockWait, int32_t IsUsePrvntSysSleep, Vstr * ErrInfoVstrPt ) { return SrvrThrdSendSetIsUsePrvntSysSleepMsg( m_SrvrThrdPt, IsBlockWait, IsUsePrvntSysSleep, ErrInfoVstrPt ); }
-	int SendSetIsTstNtwkDlyMsg( int IsBlockWait, int32_t IsTstNtwkDly, uint64_t SendIntvlMsec, Vstr * ErrInfoVstrPt ) { return SrvrThrdSendSetIsTstNtwkDlyMsg( m_SrvrThrdPt, IsBlockWait, IsTstNtwkDly, SendIntvlMsec, ErrInfoVstrPt ); }
+	int SetIsPrintLogShowLogShowToast( int IsBlockWait, int32_t IsPrintLog, int32_t IsShowLog, int32_t IsShowToast, Vstr * ErrInfoVstrPt ) { return SrvrThrdSetIsPrintLogShowLogShowToast( m_SrvrThrdPt, IsBlockWait, IsPrintLog, IsShowLog, IsShowToast, ErrInfoVstrPt ); }
+	int SetIsUseWakeLock( int IsBlockWait, int32_t IsUseWakeLock, Vstr * ErrInfoVstrPt ) { return SrvrThrdSetIsUseWakeLock( m_SrvrThrdPt, IsBlockWait, IsUseWakeLock, ErrInfoVstrPt ); }
+	int SetIsTstNtwkDly( int IsBlockWait, int32_t IsTstNtwkDly, uint64_t SendIntvlMsec, Vstr * ErrInfoVstrPt ) { return SrvrThrdSetIsTstNtwkDly( m_SrvrThrdPt, IsBlockWait, IsTstNtwkDly, SendIntvlMsec, ErrInfoVstrPt ); }
 
-	int SendSrvrInitMsg( int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * LclNodeNameVstrPt, Vstr * LclNodeSrvcVstrPt, int32_t MaxCnctNum, int32_t IsAutoRqirExit, Vstr * ErrInfoVstrPt ) { return SrvrThrdSendSrvrInitMsg( m_SrvrThrdPt, IsBlockWait, IsTcpOrAudpPrtcl, LclNodeNameVstrPt, LclNodeSrvcVstrPt, MaxCnctNum, IsAutoRqirExit, ErrInfoVstrPt ); }
-	int SendSrvrDstoyMsg( int IsBlockWait, Vstr * ErrInfoVstrPt ) { return SrvrThrdSendSrvrDstoyMsg( m_SrvrThrdPt, IsBlockWait, ErrInfoVstrPt ); }
-	int SendCnctDstoyMsg( int IsBlockWait, int32_t CnctNum, Vstr * ErrInfoVstrPt ) { return SrvrThrdSendCnctDstoyMsg( m_SrvrThrdPt, IsBlockWait, CnctNum, ErrInfoVstrPt ); }
+	int SrvrInit( int IsBlockWait, int32_t IsTcpOrAudpPrtcl, Vstr * LclNodeNameVstrPt, Vstr * LclNodeSrvcVstrPt, int32_t MaxCnctNum, int32_t IsAutoRqirExit, Vstr * ErrInfoVstrPt ) { return SrvrThrdSrvrInit( m_SrvrThrdPt, IsBlockWait, IsTcpOrAudpPrtcl, LclNodeNameVstrPt, LclNodeSrvcVstrPt, MaxCnctNum, IsAutoRqirExit, ErrInfoVstrPt ); }
+	int SrvrDstoy( int IsBlockWait, Vstr * ErrInfoVstrPt ) { return SrvrThrdSrvrDstoy( m_SrvrThrdPt, IsBlockWait, ErrInfoVstrPt ); }
+	int CnctDstoy( int IsBlockWait, int32_t CnctNum, Vstr * ErrInfoVstrPt ) { return SrvrThrdCnctDstoy( m_SrvrThrdPt, IsBlockWait, CnctNum, ErrInfoVstrPt ); }
 
 	int Start( Vstr * ErrInfoVstrPt ) { return SrvrThrdStart( m_SrvrThrdPt, ErrInfoVstrPt ); }
-	int SendRqirExitMsg( int IsBlockWait, Vstr * ErrInfoVstrPt ) { return SrvrThrdSendRqirExitMsg( m_SrvrThrdPt, IsBlockWait, ErrInfoVstrPt ); }
+	int RqirExit( int IsBlockWait, Vstr * ErrInfoVstrPt ) { return SrvrThrdRqirExit( m_SrvrThrdPt, IsBlockWait, ErrInfoVstrPt ); }
 	int SendUserMsg( int IsBlockWait, unsigned int MsgTyp, void * MsgParmPt, size_t MsgParmLenByt, Vstr * ErrInfoVstrPt ) { return SrvrThrdSendUserMsg( m_SrvrThrdPt, IsBlockWait, MsgTyp, MsgParmPt, MsgParmLenByt, ErrInfoVstrPt ); }
 };
 #endif
